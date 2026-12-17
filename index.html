@@ -56,5 +56,734 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 
+      gap: 1rem;
+    }
 
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .logo-wrap img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #fff;
+      padding: 2px;
+    }
+
+    .logo-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent-gold);
+    }
+
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      gap: 1.25rem;
+    }
+
+    nav a {
+      color: #F4EFE6;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      position: relative;
+      padding: 0.25rem 0;
+      transition: color 0.25s ease;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 0;
+      height: 2px;
+      background: var(--accent-gold);
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover { color: var(--accent-gold); }
+    nav a:hover::after { width: 100%; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary-deep) 0%, var(--primary) 60%, #2A1E24 100%);
+      color: #fff;
+      padding: 5.5rem 1.5rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      right: -120px;
+      top: -120px;
+      width: 420px;
+      height: 420px;
+      border: 2px solid rgba(230, 196, 122, 0.16);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      border: 1px solid rgba(230, 196, 122, 0.5);
+      border-radius: 999px;
+      color: var(--accent-gold);
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 span { color: var(--accent-gold); }
+
+    .hero p {
+      color: var(--bg-beige);
+      font-size: 1.08rem;
+      max-width: 580px;
+      margin-bottom: 2rem;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.6rem;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      border: none;
+      font-size: 0.95rem;
+    }
+
+    .btn-gold {
+      background: var(--accent-gold);
+      color: var(--primary);
+      box-shadow: 0 10px 25px rgba(230, 196, 122, 0.25);
+    }
+
+    .btn-gold:hover { transform: translateY(-2px); background: #edd08e; }
+
+    .btn-outline {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(217, 203, 184, 0.45);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      transform: translateY(-2px);
+    }
+
+    .hero-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(230, 196, 122, 0.28);
+      border-radius: 20px;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+      text-align: center;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .hero-card img {
+      width: 150px;
+      height: 150px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(230, 196, 122, 0.2);
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--bg-beige); }
+
+    section {
+      padding: 4.5rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      margin-bottom: 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .section-tag {
+      color: var(--accent-crimson);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      color: var(--primary);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 36px rgba(30, 42, 58, 0.08);
+      border-color: var(--accent-gold);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .bg-sand { background: rgba(217, 203, 184, 0.28); }
+
+    .filter-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary);
+      color: var(--accent-gold);
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: var(--primary);
+      color: var(--accent-gold);
+      padding: 1rem 1.25rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(230, 196, 122, 0.08); }
+
+    .rank-pill {
+      display: inline-flex;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: var(--bg-beige);
+      color: var(--primary);
+    }
+
+    .rank-1 { background: var(--accent-gold); }
+    .rank-2 { background: var(--accent-crimson); color: #fff; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+    }
+
+    .status-open { background: rgba(168, 56, 59, 0.12); color: var(--accent-crimson); }
+    .status-live { background: rgba(230, 196, 122, 0.35); color: var(--primary); }
+
+    .meta-list {
+      list-style: none;
+      margin: 1rem 0 1.4rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .meta-list li { margin-bottom: 0.35rem; }
+
+    .archive-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .org-box {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+      border: 1px solid rgba(230, 196, 122, 0.3);
+    }
+
+    .org-form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .org-form input, .org-form select, .org-form textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(230, 196, 122, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .org-form input::placeholder, .org-form textarea::placeholder {
+      color: rgba(217, 203, 184, 0.7);
+    }
+
+    .org-form option { color: var(--primary); }
+
+    footer {
+      background: var(--primary-deep);
+      color: var(--bg-beige);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(230, 196, 122, 0.2);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      animation: fadeUp 0.65s ease both;
+    }
+
+    @media (max-width: 860px) {
+      .hero-inner, .org-box { grid-template-columns: 1fr; }
+      nav ul { gap: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo-wrap">
+        <img src="logo.png" alt="КАГАНАТ логотиби" onerror="this.style.display='none'">
+        <span class="logo-title brand-font">КАГАНАТ</span>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="#about">Биз жөнүндө</a></li>
+          <li><a href="#rating">Рейтинг</a></li>
+          <li><a href="#tournaments">Турнирлер</a></li>
+          <li><a href="#archive">Архив</a></li>
+          <li><a href="#tab">Теб</a></li>
+          <li><a href="#organize">Турнир уюштуруу</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero kyrgyz-pattern">
+    <div class="hero-inner">
+      <div class="reveal">
+        <span class="badge">Кыргызстан дебат коомчулугу • kaganat.kg</span>
+        <h1>Ойлордун таймашы. <span>Аргументтин күчү.</span></h1>
+        <p>КАГАНАТ — өлкөдөгү дебат клубдарын, спикерлерди, расмий рейтингдерди жана Tabbycat турнирдик тэбдерин бириктирген бирдиктүү санариптик мейкиндик.</p>
+        <div class="btn-group">
+          <a href="#tournaments" class="btn btn-gold">Жакынкы турнирлер</a>
+          <a href="#tab" class="btn btn-outline">Тэбдерди көрүү</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <img src="logo.png" alt="КАГАНАТ герби" onerror="this.style.display='none'">
+        <h3 class="brand-font" style="color: var(--accent-gold); font-size: 1.4rem;">КАГАНАТ ЛИГАСЫ</h3>
+        <p style="font-size: 0.9rem; color: var(--bg-beige); margin-top: 0.4rem;">БПФ • АПФ • Мектеп жана Студенттик лигалар</p>
+        <div class="stats-row">
+          <div>
+            <div class="stat-num" data-target="24">24+</div>
+            <div class="stat-label">Дебат клубдар</div>
+          </div>
+          <div>
+            <div class="stat-num" data-target="480">480+</div>
+            <div class="stat-label">Активдүү спикер</div>
+          </div>
+          <div>
+            <div class="stat-num" data-target="36">36+</div>
+            <div class="stat-label">Өткөн турнирлер</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Биз жөнүндө -->
+  <section id="about">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-tag">Коомчулук</span>
+          <h2>Биз жөнүндө</h2>
+        </div>
+      </div>
+      <div class="about-grid">
+        <div class="card reveal">
+          <div class="card-icon">I</div>
+          <h3>Ачык дебат экосистемасы</h3>
+          <p style="color: var(--text-muted); margin-top: 0.5rem;">Бишкек жана аймактардагы университеттик, мектептик дебат клубдарын бир платформага бириктирип, маалымат алмашууну жеңилдетебиз.</p>
+        </div>
+        <div class="card reveal">
+          <div class="card-icon">II</div>
+          <h3>Адилеттүү рейтинг жана статистика</h3>
+          <p style="color: var(--text-muted); margin-top: 0.5rem;">Ар бир расмий турнирдин жыйынтыгы боюнча спикерлердин жана клубдардын сезондук упайлары автоматтык түрдө жаңыланып турат.</p>
+        </div>
+        <div class="card reveal">
+          <div class="card-icon">III</div>
+          <h3>Улуттук нарк жана заманбап риторика</h3>
+          <p style="color: var(--text-muted); margin-top: 0.5rem;">Кыргыз тилиндеги дебат маданиятын өнүктүрүү, жаш аналитиктерди жана калыстар коллегиясын даярдоо — биздин негизги максат.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Рейтинг -->
+  <section id="rating" class="bg-sand">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-tag">Сезон 2026</span>
+          <h2>Рейтинг</h2>
+        </div>
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="filterLeague('all', this)">Баары</button>
+          <button class="tab-btn" onclick="filterLeague('ky', this)">Кыргыз лигасы</button>
+          <button class="tab-btn" onclick="filterLeague('ru', this)">Орус лигасы</button>
+        </div>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table id="ratingTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Спикер</th>
+              <th>Клуб</th>
+              <th>Лига</th>
+              <th>Упай</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-league="ky">
+              <td><span class="rank-pill rank-1">1</span></td>
+              <td><strong>Айбек Токтогулов</strong></td>
+              <td>Манас ДК</td>
+              <td>Кыргыз лигасы</td>
+              <td><strong>1 240</strong></td>
+            </tr>
+            <tr data-league="ru">
+              <td><span class="rank-pill rank-2">2</span></td>
+              <td><strong>Алина Сатыбалдиева</strong></td>
+              <td>АУЦА ДК</td>
+              <td>Орус лигасы</td>
+              <td><strong>1 195</strong></td>
+            </tr>
+            <tr data-league="ky">
+              <td><span class="rank-pill">3</span></td>
+              <td><strong>Нурсултан Эсенов</strong></td>
+              <td>КУУ Каганат</td>
+              <td>Кыргыз лигасы</td>
+              <td><strong>1 150</strong></td>
+            </tr>
+            <tr data-league="ru">
+              <td><span class="rank-pill">4</span></td>
+              <td><strong>Данияр Касымов</strong></td>
+              <td>КРСУ ДК</td>
+              <td>Орус лигасы</td>
+              <td><strong>1 110</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Турнирлер -->
+  <section id="tournaments">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-tag">Календарь</span>
+          <h2>Турнирлер</h2>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card reveal">
+          <span class="status-pill status-open">Каттоо ачык</span>
+          <h3>Kaganat Open Cup 2026</h3>
+          <ul class="meta-list">
+            <li>📅 Датасы: 28–29-декабрь, 2026</li>
+            <li>📍 Жайы: Бишкек ш.</li>
+            <li>⚖️ Формат: БПФ (Кыргыз жана Орус тректери)</li>
+          </ul>
+          <a href="#organize" class="btn btn-gold" style="width: 100%;">Команда каттоо</a>
+        </div>
+
+        <div class="card reveal">
+          <span class="status-pill status-live">Даярданууда</span>
+          <h3>Жаш Калыстар Лигасы</h3>
+          <ul class="meta-list">
+            <li>📅 Датасы: 17-январь, 2027</li>
+            <li>📍 Жайы: Ош / Бишкек (Онлайн + Офлайн)</li>
+            <li>⚖️ Формат: АПФ (Мектеп окуучулары)</li>
+          </ul>
+          <a href="#organize" class="btn btn-outline" style="width: 100%; color: var(--primary); border-color: var(--primary);">Толук маалымат</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Архив -->
+  <section id="archive" class="bg-sand">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-tag">Тарых жана резолюциялар</span>
+          <h2>Архив</h2>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="archive-item">
+          <div>
+            <strong>Күзгү Кубок 2026 — Финалдык резолюциялар жыйнагы</strong>
+            <div style="font-size: 0.88rem; color: var(--text-muted);">64 команда • Жеңүүчү: «Ала-Тоо Аргумент»</div>
+          </div>
+          <a href="#tab" class="tab-btn">Жыйынтыкты ачуу →</a>
+        </div>
+        <div class="archive-item">
+          <div>
+            <strong>Бишкек Парламенттик Лигасы 2026</strong>
+            <div style="font-size: 0.88rem; color: var(--text-muted);">48 команда • Мыкты спикер: Айбек Токтогулов</div>
+          </div>
+          <a href="#tab" class="tab-btn">Жыйынтыкты ачуу →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Теб (Tabbycat) -->
+  <section id="tab">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-tag">Tabbycat интеграциясы</span>
+          <h2>Теб</h2>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card reveal">
+          <span class="status-pill status-live">Live Tab</span>
+          <h3>Kaganat Winter Tab</h3>
+          <p style="color: var(--text-muted); margin: 0.6rem 0 1.2rem;">Учурдагы раунддардын сеткасы, калыстар бөлүштүрүүсү жана спикердик баллдар түз эфирде.</p>
+          <a href="https://kaganat.kg" target="_blank" class="btn btn-gold">Tabbycat ачуу ↗</a>
+        </div>
+        <div class="card reveal">
+          <span class="status-pill" style="background: rgba(30,42,58,0.1); color: var(--primary);">Архивдик тэб</span>
+          <h3>Kaganat Autumn Cup Tab</h3>
+          <p style="color: var(--text-muted); margin: 0.6rem 0 1.2rem;">Бардык раунддардын толук таблицасы, брейк тизмеси жана командалык статистика.</p>
+          <a href="https://kaganat.kg" target="_blank" class="btn btn-outline" style="color: var(--primary); border-color: var(--primary);">Тэбди көрүү ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Турнир уюштуруу -->
+  <section id="organize">
+    <div class="container">
+      <div class="org-box reveal">
+        <div>
+          <span class="badge">Уюштуруучулар үчүн</span>
+          <h2 style="color: #fff; font-size: 2.1rem; margin-bottom: 1rem;">Турнир уюштуруу</h2>
+          <p style="color: var(--bg-beige); margin-bottom: 1.2rem;">Өз клубуңуздун же университетиңиздин дебат турнирин КАГАНАТ календарына кошуп, расмий рейтинг жана тэб колдоосун алыңыз.</p>
+          <ul style="list-style: none; color: var(--accent-gold); font-size: 0.92rem;">
+            <li>✓ Календарга жана анонсторго жарыялоо</li>
+            <li>✓ Tabbycat тэбин туташтырууга жардам</li>
+            <li>✓ Расмий сезондук рейтингге упай кошуу</li>
+          </ul>
+        </div>
+
+        <form class="org-form" onsubmit="submitTournament(event)">
+          <input type="text" placeholder="Турнирдин аталышы" required />
+          <input type="text" placeholder="Клуб же уюштуруучунун аты" required />
+          <select required>
+            <option value="">Форматты тандаңыз</option>
+            <option value="bpf">БПФ (Британский парламентский)</option>
+            <option value="apf">АПФ (Американский парламентский)</option>
+            <option value="wsdc">WSDC (Мектеп форматы)</option>
+          </select>
+          <input type="text" placeholder="Telegram же WhatsApp байланыш" required />
+          <button type="submit" class="btn btn-gold">Өтүнмө жөнөтүү</button>
+          <p id="formNotice" style="font-size: 0.85rem; color: var(--accent-gold); display: none;">Өтүнмөңүз кабыл алынды! Жакында байланышабыз.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 КАГАНАТ — Дебат коомчулугунун платформасы (kaganat.kg)</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.stat-num').forEach((counter) => {
+      const target = +counter.getAttribute('data-target');
+      let current = 0;
+      const step = Math.ceil(target / 40);
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          counter.textContent = target + '+';
+          clearInterval(timer);
+        } else {
+          counter.textContent = current;
+        }
+      }, 30);
+    });
+
+    function filterLeague(league, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#ratingTable tbody tr').forEach(row => {
+        row.style.display = (league === 'all' || row.dataset.league === league) ? '' : 'none';
+      });
+    }
+
+    function submitTournament(e) {
+      e.preventDefault();
+      document.getElementById('formNotice').style.display = 'block';
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>
