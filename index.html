@@ -6,28 +6,32 @@
   <title>КАГАНАТ — Дебат коомчулугунун платформасы</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #1E2A3A;
-      --primary-deep: #141D29;
-      --accent-gold: #E6C47A;
-      --accent-crimson: #A8383B;
-      --bg-beige: #D9CBB8;
-      --bg-light: #F8F5F0;
-      --surface: #FFFFFF;
-      --text-main: #1E2A3A;
-      --text-muted: #526071;
-      --border: rgba(30, 42, 58, 0.12);
+      --bg-dark: #070B14;
+      --bg-section: #0D1424;
+      --surface: rgba(20, 30, 52, 0.78);
+      --surface-hover: rgba(28, 41, 70, 0.92);
+      --gold: #F4C44E;
+      --gold-bright: #FFE08A;
+      --crimson: #D92B3A;
+      --crimson-glow: rgba(217, 43, 58, 0.28);
+      --royal: #2563EB;
+      --royal-glow: rgba(37, 99, 235, 0.25);
+      --text-main: #F8FAFC;
+      --text-muted: #9FB0C9;
+      --border: rgba(244, 196, 78, 0.18);
+      --border-strong: rgba(244, 196, 78, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Inter', sans-serif;
-      background-color: var(--bg-light);
+      background-color: var(--bg-dark);
       color: var(--text-main);
-      line-height: 1.6;
+      line-height: 1.65;
       overflow-x: hidden;
     }
 
@@ -35,24 +39,20 @@
       font-family: 'Playfair Display', serif;
     }
 
-    .kyrgyz-pattern {
-      background-image: radial-gradient(rgba(230, 196, 122, 0.18) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-
+    /* Навигация */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(30, 42, 58, 0.96);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(230, 196, 122, 0.25);
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
     }
 
     .nav-container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 0.85rem 1.5rem;
+      padding: 0.9rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -68,35 +68,38 @@
     }
 
     .logo-wrap img {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       object-fit: contain;
-      border-radius: 6px;
+      border-radius: 10px;
       background: #fff;
-      padding: 2px;
+      padding: 3px;
+      box-shadow: 0 0 18px rgba(244, 196, 78, 0.35);
     }
 
     .logo-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--accent-gold);
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #FFFFFF 0%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     nav ul {
       display: flex;
       flex-wrap: wrap;
       list-style: none;
-      gap: 1.25rem;
+      gap: 1.4rem;
     }
 
     nav a {
-      color: #F4EFE6;
+      color: #E2E8F0;
       text-decoration: none;
       font-size: 0.92rem;
-      font-weight: 500;
+      font-weight: 600;
       position: relative;
-      padding: 0.25rem 0;
+      padding: 0.3rem 0;
       transition: color 0.25s ease;
     }
 
@@ -107,34 +110,49 @@
       bottom: -2px;
       width: 0;
       height: 2px;
-      background: var(--accent-gold);
+      background: linear-gradient(90deg, var(--gold), var(--crimson));
       transition: width 0.3s ease;
     }
 
-    nav a:hover { color: var(--accent-gold); }
+    nav a:hover { color: var(--gold); }
     nav a:hover::after { width: 100%; }
 
+    .menu-toggle {
+      display: none;
+      background: rgba(244, 196, 78, 0.12);
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    /* Hero с эффектом противостояния (синий vs красный) */
     .hero {
-      background: linear-gradient(135deg, var(--primary-deep) 0%, var(--primary) 60%, #2A1E24 100%);
-      color: #fff;
-      padding: 5.5rem 1.5rem 5rem;
       position: relative;
+      padding: 6rem 1.5rem 5.5rem;
       overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 25%, var(--royal-glow) 0%, transparent 45%),
+        radial-gradient(circle at 85% 30%, var(--crimson-glow) 0%, transparent 48%),
+        radial-gradient(circle at 50% 100%, rgba(244, 196, 78, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #070B14 0%, #0D1424 100%);
     }
 
     .hero::before {
       content: '';
       position: absolute;
-      right: -120px;
-      top: -120px;
-      width: 420px;
-      height: 420px;
-      border: 2px solid rgba(230, 196, 122, 0.16);
-      transform: rotate(45deg);
+      inset: 0;
+      background-image: radial-gradient(rgba(244, 196, 78, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.45;
       pointer-events: none;
     }
 
     .hero-inner {
+      position: relative;
+      z-index: 2;
       max-width: 1200px;
       margin: 0 auto;
       display: grid;
@@ -144,30 +162,49 @@
     }
 
     .badge {
-      display: inline-block;
-      padding: 0.35rem 0.9rem;
-      border: 1px solid rgba(230, 196, 122, 0.5);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      background: rgba(217, 43, 58, 0.14);
+      border: 1px solid rgba(217, 43, 58, 0.45);
       border-radius: 999px;
-      color: var(--accent-gold);
-      font-size: 0.82rem;
-      letter-spacing: 0.05em;
+      color: #FCA5A5;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .badge::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+      animation: pulse 1.8s infinite;
     }
 
     .hero h1 {
-      font-size: clamp(2.2rem, 4vw, 3.4rem);
-      line-height: 1.15;
+      font-size: clamp(2.35rem, 4.4vw, 3.6rem);
+      line-height: 1.12;
       margin-bottom: 1.25rem;
+      color: #FFFFFF;
     }
 
-    .hero h1 span { color: var(--accent-gold); }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold), #F59E0B);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
 
     .hero p {
-      color: var(--bg-beige);
+      color: #CBD5E1;
       font-size: 1.08rem;
       max-width: 580px;
-      margin-bottom: 2rem;
+      margin-bottom: 2.2rem;
     }
 
     .btn-group { display: flex; flex-wrap: wrap; gap: 1rem; }
@@ -176,77 +213,113 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.85rem 1.6rem;
-      border-radius: 10px;
-      font-weight: 600;
+      padding: 0.9rem 1.7rem;
+      border-radius: 12px;
+      font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
       border: none;
       font-size: 0.95rem;
     }
 
     .btn-gold {
-      background: var(--accent-gold);
-      color: var(--primary);
-      box-shadow: 0 10px 25px rgba(230, 196, 122, 0.25);
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 55%, #D99B26 100%);
+      color: #070B14;
+      box-shadow: 0 10px 28px rgba(244, 196, 78, 0.3);
     }
 
-    .btn-gold:hover { transform: translateY(-2px); background: #edd08e; }
+    .btn-gold:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 34px rgba(244, 196, 78, 0.45);
+    }
+
+    .btn-crimson {
+      background: linear-gradient(135deg, #E63946 0%, var(--crimson) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 10px 26px rgba(217, 43, 58, 0.32);
+    }
+
+    .btn-crimson:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(217, 43, 58, 0.5);
+    }
 
     .btn-outline {
-      background: transparent;
-      color: #fff;
-      border: 1px solid rgba(217, 203, 184, 0.45);
+      background: rgba(255, 255, 255, 0.04);
+      color: #FFFFFF;
+      border: 1px solid var(--border-strong);
     }
 
     .btn-outline:hover {
-      border-color: var(--accent-gold);
-      color: var(--accent-gold);
-      transform: translateY(-2px);
+      background: rgba(244, 196, 78, 0.1);
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-3px);
     }
 
     .hero-card {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(230, 196, 122, 0.28);
-      border-radius: 20px;
-      padding: 2rem;
-      backdrop-filter: blur(8px);
+      position: relative;
+      background: linear-gradient(145deg, rgba(22, 34, 62, 0.9), rgba(15, 20, 36, 0.95));
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 2.2rem 2rem;
+      backdrop-filter: blur(12px);
       text-align: center;
-      animation: fadeUp 0.7s ease both;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(37, 99, 235, 0.12);
+      animation: floatCard 6s ease-in-out infinite;
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--royal), var(--gold), var(--crimson));
+      border-radius: 999px;
     }
 
     .hero-card img {
-      width: 150px;
-      height: 150px;
+      width: 155px;
+      height: 155px;
       object-fit: contain;
-      background: #fff;
-      border-radius: 16px;
+      background: #FFFFFF;
+      border-radius: 20px;
       padding: 10px;
       margin-bottom: 1.25rem;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 25px rgba(244, 196, 78, 0.25);
     }
 
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.75rem;
-      margin-top: 1.25rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid rgba(230, 196, 122, 0.2);
+      margin-top: 1.4rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid rgba(244, 196, 78, 0.2);
     }
 
     .stat-num {
       font-family: 'Playfair Display', serif;
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--accent-gold);
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--gold);
     }
 
-    .stat-label { font-size: 0.78rem; color: var(--bg-beige); }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.15rem; }
 
+    /* Секции */
     section {
-      padding: 4.5rem 1.5rem;
+      padding: 5rem 1.5rem;
+      position: relative;
+    }
+
+    .section-alt {
+      background: linear-gradient(180deg, #0D1424 0%, #111B30 50%, #0D1424 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     .container {
@@ -255,185 +328,264 @@
     }
 
     .section-head {
-      margin-bottom: 2.5rem;
+      margin-bottom: 2.75rem;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 1.2rem;
     }
 
     .section-tag {
-      color: var(--accent-crimson);
+      color: var(--gold);
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      display: block;
-      margin-bottom: 0.35rem;
+      letter-spacing: 0.12em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .section-tag::before {
+      content: '';
+      width: 24px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--crimson), var(--gold));
     }
 
     .section-head h2 {
-      font-size: clamp(1.8rem, 3vw, 2.4rem);
-      color: var(--primary);
+      font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+      color: #FFFFFF;
     }
 
-    .about-grid {
+    /* Карточки */
+    .about-grid, .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 1.5rem;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.75rem;
-      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      border-radius: 18px;
+      padding: 1.85rem;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
     }
 
     .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 18px 36px rgba(30, 42, 58, 0.08);
-      border-color: var(--accent-gold);
+      transform: translateY(-6px);
+      background: var(--surface-hover);
+      border-color: var(--gold);
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.42), 0 0 24px rgba(244, 196, 78, 0.12);
+    }
+
+    .card h3 {
+      font-size: 1.35rem;
+      color: #FFFFFF;
+      margin-bottom: 0.55rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
     }
 
     .card-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: var(--accent-gold);
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(217, 43, 58, 0.25));
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      margin-bottom: 1rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 1.15rem;
       font-family: 'Playfair Display', serif;
     }
 
-    .bg-sand { background: rgba(217, 203, 184, 0.28); }
-
+    /* Рейтинг */
     .filter-tabs {
       display: flex;
-      gap: 0.5rem;
+      gap: 0.6rem;
       flex-wrap: wrap;
     }
 
     .tab-btn {
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
+      padding: 0.55rem 1.1rem;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--primary);
+      background: rgba(255, 255, 255, 0.04);
+      color: #E2E8F0;
       font-weight: 600;
+      font-size: 0.9rem;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.25s ease;
       text-decoration: none;
     }
 
     .tab-btn.active, .tab-btn:hover {
-      background: var(--primary);
-      color: var(--accent-gold);
-      border-color: var(--primary);
+      background: linear-gradient(135deg, var(--gold), #D99B26);
+      color: #070B14;
+      border-color: var(--gold);
+      box-shadow: 0 6px 18px rgba(244, 196, 78, 0.25);
     }
 
     .table-wrap {
       background: var(--surface);
-      border-radius: 16px;
+      border-radius: 18px;
       border: 1px solid var(--border);
       overflow-x: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       text-align: left;
+      min-width: 560px;
     }
 
     th {
-      background: var(--primary);
-      color: var(--accent-gold);
-      padding: 1rem 1.25rem;
-      font-size: 0.85rem;
+      background: rgba(7, 11, 20, 0.85);
+      color: var(--gold);
+      padding: 1.1rem 1.35rem;
+      font-size: 0.82rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--border);
     }
 
     td {
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.95rem;
+      padding: 1.1rem 1.35rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.96rem;
+      color: #E2E8F0;
     }
 
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(230, 196, 122, 0.08); }
+    tr:hover td { background: rgba(244, 196, 78, 0.07); }
 
     .rank-pill {
       display: inline-flex;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      background: var(--bg-beige);
-      color: var(--primary);
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.09);
+      color: #FFFFFF;
     }
 
-    .rank-1 { background: var(--accent-gold); }
-    .rank-2 { background: var(--accent-crimson); color: #fff; }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 1.5rem;
+    .rank-1 {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #070B14;
+      box-shadow: 0 0 14px rgba(244, 196, 78, 0.5);
     }
 
+    .rank-2 {
+      background: linear-gradient(135deg, #F87171, var(--crimson));
+      color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(217, 43, 58, 0.45);
+    }
+
+    .rank-3 {
+      background: linear-gradient(135deg, #60A5FA, var(--royal));
+      color: #FFFFFF;
+    }
+
+    .score-val {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    /* Статусы */
     .status-pill {
       display: inline-block;
-      padding: 0.25rem 0.7rem;
-      border-radius: 6px;
+      padding: 0.3rem 0.8rem;
+      border-radius: 8px;
       font-size: 0.78rem;
-      font-weight: 600;
-      margin-bottom: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 1rem;
     }
 
-    .status-open { background: rgba(168, 56, 59, 0.12); color: var(--accent-crimson); }
-    .status-live { background: rgba(230, 196, 122, 0.35); color: var(--primary); }
+    .status-open {
+      background: rgba(217, 43, 58, 0.2);
+      color: #FDA4AF;
+      border: 1px solid rgba(217, 43, 58, 0.45);
+    }
+
+    .status-live {
+      background: rgba(244, 196, 78, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid rgba(244, 196, 78, 0.45);
+    }
+
+    .status-archive {
+      background: rgba(37, 99, 235, 0.2);
+      color: #93C5FD;
+      border: 1px solid rgba(37, 99, 235, 0.45);
+    }
 
     .meta-list {
       list-style: none;
-      margin: 1rem 0 1.4rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
+      margin: 1rem 0 1.5rem;
+      color: #CBD5E1;
+      font-size: 0.92rem;
     }
 
-    .meta-list li { margin-bottom: 0.35rem; }
+    .meta-list li { margin-bottom: 0.45rem; }
 
+    /* Архив */
     .archive-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      padding: 1.25rem 1.5rem;
+      gap: 1.25rem;
+      padding: 1.4rem 1.65rem;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 0.85rem;
+      border-radius: 14px;
+      margin-bottom: 1rem;
       flex-wrap: wrap;
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
 
+    .archive-item:hover {
+      border-color: var(--gold);
+      transform: translateX(4px);
+    }
+
+    /* Форма организации турнира */
     .org-box {
-      background: var(--primary);
-      color: #fff;
-      border-radius: 24px;
-      padding: 3rem 2.5rem;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.24), transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(217, 43, 58, 0.24), transparent 50%),
+        #111A2E;
+      border-radius: 26px;
+      padding: 3.2rem 2.6rem;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 2.5rem;
       align-items: center;
-      border: 1px solid rgba(230, 196, 122, 0.3);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .org-list {
+      list-style: none;
+      color: var(--gold-bright);
+      font-size: 0.94rem;
+      display: grid;
+      gap: 0.55rem;
     }
 
     .org-form {
@@ -441,44 +593,66 @@
       gap: 1rem;
     }
 
-    .org-form input, .org-form select, .org-form textarea {
+    .org-form input, .org-form select {
       width: 100%;
-      padding: 0.85rem 1rem;
-      border-radius: 10px;
-      border: 1px solid rgba(230, 196, 122, 0.3);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
+      padding: 0.95rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(244, 196, 78, 0.28);
+      background: rgba(7, 11, 20, 0.72);
+      color: #FFFFFF;
       font-family: inherit;
       font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .org-form input::placeholder, .org-form textarea::placeholder {
-      color: rgba(217, 203, 184, 0.7);
+    .org-form input:focus, .org-form select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(244, 196, 78, 0.16);
     }
 
-    .org-form option { color: var(--primary); }
+    .org-form input::placeholder {
+      color: #8295B2;
+    }
+
+    .org-form option {
+      background: #0D1424;
+      color: #FFFFFF;
+    }
 
     footer {
-      background: var(--primary-deep);
-      color: var(--bg-beige);
+      background: #050810;
+      color: var(--text-muted);
       padding: 2.5rem 1.5rem;
       text-align: center;
       font-size: 0.9rem;
-      border-top: 1px solid rgba(230, 196, 122, 0.2);
+      border-top: 1px solid var(--border);
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
+    footer span { color: var(--gold); font-weight: 700; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
     }
 
-    .reveal {
-      animation: fadeUp 0.65s ease both;
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
     }
 
     @media (max-width: 860px) {
       .hero-inner, .org-box { grid-template-columns: 1fr; }
-      nav ul { gap: 0.8rem; }
+      .org-box { padding: 2.2rem 1.5rem; }
+      .menu-toggle { display: block; }
+      nav {
+        display: none;
+        width: 100%;
+        padding-top: 0.8rem;
+      }
+      nav.open { display: block; }
+      .nav-container { flex-wrap: wrap; }
+      nav ul { flex-direction: column; gap: 0.75rem; }
     }
   </style>
 </head>
@@ -490,35 +664,37 @@
         <img src="logo.png" alt="КАГАНАТ логотиби" onerror="this.style.display='none'">
         <span class="logo-title brand-font">КАГАНАТ</span>
       </a>
-      <nav>
+      <button class="menu-toggle" onclick="toggleMenu()" aria-label="Меню">☰</button>
+      <nav id="mainNav">
         <ul>
-          <li><a href="#about">Биз жөнүндө</a></li>
-          <li><a href="#rating">Рейтинг</a></li>
-          <li><a href="#tournaments">Турнирлер</a></li>
-          <li><a href="#archive">Архив</a></li>
-          <li><a href="#tab">Теб</a></li>
-          <li><a href="#organize">Турнир уюштуруу</a></li>
+          <li><a href="#about" onclick="closeMenu()">Биз жөнүндө</a></li>
+          <li><a href="#rating" onclick="closeMenu()">Рейтинг</a></li>
+          <li><a href="#tournaments" onclick="closeMenu()">Турнирлер</a></li>
+          <li><a href="#archive" onclick="closeMenu()">Архив</a></li>
+          <li><a href="#tab" onclick="closeMenu()">Теб</a></li>
+          <li><a href="#organize" onclick="closeMenu()">Турнир уюштуруу</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <section class="hero kyrgyz-pattern">
+  <section class="hero">
     <div class="hero-inner">
-      <div class="reveal">
+      <div>
         <span class="badge">Кыргызстан дебат коомчулугу • kaganat.kg</span>
         <h1>Ойлордун таймашы. <span>Аргументтин күчү.</span></h1>
-        <p>КАГАНАТ — өлкөдөгү дебат клубдарын, спикерлерди, расмий рейтингдерди жана Tabbycat турнирдик тэбдерин бириктирген бирдиктүү санариптик мейкиндик.</p>
+        <p>КАГАНАТ — өлкөдөгү дебат клубдарын, спикерлерди, расмий рейтингдерди жана Tabbycat турнирдик тэбдерин бириктирген заманбап санариптик арена.</p>
         <div class="btn-group">
           <a href="#tournaments" class="btn btn-gold">Жакынкы турнирлер</a>
-          <a href="#tab" class="btn btn-outline">Тэбдерди көрүү</a>
+          <a href="#tab" class="btn btn-crimson">Тэбдерди көрүү</a>
+          <a href="#organize" class="btn btn-outline">Турнир уюштуруу</a>
         </div>
       </div>
 
       <div class="hero-card">
         <img src="logo.png" alt="КАГАНАТ герби" onerror="this.style.display='none'">
-        <h3 class="brand-font" style="color: var(--accent-gold); font-size: 1.4rem;">КАГАНАТ ЛИГАСЫ</h3>
-        <p style="font-size: 0.9rem; color: var(--bg-beige); margin-top: 0.4rem;">БПФ • АПФ • Мектеп жана Студенттик лигалар</p>
+        <h3 class="brand-font" style="color: var(--gold); font-size: 1.45rem; letter-spacing: 0.04em;">КАГАНАТ ЛИГАСЫ</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.35rem;">БПФ • АПФ • Мектеп жана Студенттик лигалар</p>
         <div class="stats-row">
           <div>
             <div class="stat-num" data-target="24">24+</div>
@@ -540,36 +716,36 @@
   <!-- 1. Биз жөнүндө -->
   <section id="about">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <div>
           <span class="section-tag">Коомчулук</span>
           <h2>Биз жөнүндө</h2>
         </div>
       </div>
       <div class="about-grid">
-        <div class="card reveal">
+        <div class="card">
           <div class="card-icon">I</div>
           <h3>Ачык дебат экосистемасы</h3>
-          <p style="color: var(--text-muted); margin-top: 0.5rem;">Бишкек жана аймактардагы университеттик, мектептик дебат клубдарын бир платформага бириктирип, маалымат алмашууну жеңилдетебиз.</p>
+          <p>Бишкек жана аймактардагы университеттик, мектептик дебат клубдарын бир платформага бириктирип, маалымат алмашууну жеңилдетебиз.</p>
         </div>
-        <div class="card reveal">
+        <div class="card">
           <div class="card-icon">II</div>
           <h3>Адилеттүү рейтинг жана статистика</h3>
-          <p style="color: var(--text-muted); margin-top: 0.5rem;">Ар бир расмий турнирдин жыйынтыгы боюнча спикерлердин жана клубдардын сезондук упайлары автоматтык түрдө жаңыланып турат.</p>
+          <p>Ар бир расмий турнирдин жыйынтыгы боюнча спикерлердин жана клубдардын сезондук упайлары ачык-айкын эсептелип турат.</p>
         </div>
-        <div class="card reveal">
+        <div class="card">
           <div class="card-icon">III</div>
           <h3>Улуттук нарк жана заманбап риторика</h3>
-          <p style="color: var(--text-muted); margin-top: 0.5rem;">Кыргыз тилиндеги дебат маданиятын өнүктүрүү, жаш аналитиктерди жана калыстар коллегиясын даярдоо — биздин негизги максат.</p>
+          <p>Кыргыз тилиндеги дебат маданиятын өнүктүрүү, жаш аналитиктерди жана калыстар коллегиясын даярдоо — биздин башкы миссия.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- 2. Рейтинг -->
-  <section id="rating" class="bg-sand">
+  <section id="rating" class="section-alt">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <div>
           <span class="section-tag">Сезон 2026</span>
           <h2>Рейтинг</h2>
@@ -581,7 +757,7 @@
         </div>
       </div>
 
-      <div class="table-wrap reveal">
+      <div class="table-wrap">
         <table id="ratingTable">
           <thead>
             <tr>
@@ -598,28 +774,28 @@
               <td><strong>Айбек Токтогулов</strong></td>
               <td>Манас ДК</td>
               <td>Кыргыз лигасы</td>
-              <td><strong>1 240</strong></td>
+              <td class="score-val">1 240</td>
             </tr>
             <tr data-league="ru">
               <td><span class="rank-pill rank-2">2</span></td>
               <td><strong>Алина Сатыбалдиева</strong></td>
               <td>АУЦА ДК</td>
               <td>Орус лигасы</td>
-              <td><strong>1 195</strong></td>
+              <td class="score-val">1 195</td>
             </tr>
             <tr data-league="ky">
-              <td><span class="rank-pill">3</span></td>
+              <td><span class="rank-pill rank-3">3</span></td>
               <td><strong>Нурсултан Эсенов</strong></td>
               <td>КУУ Каганат</td>
               <td>Кыргыз лигасы</td>
-              <td><strong>1 150</strong></td>
+              <td class="score-val">1 150</td>
             </tr>
             <tr data-league="ru">
               <td><span class="rank-pill">4</span></td>
               <td><strong>Данияр Касымов</strong></td>
               <td>КРСУ ДК</td>
               <td>Орус лигасы</td>
-              <td><strong>1 110</strong></td>
+              <td class="score-val">1 110</td>
             </tr>
           </tbody>
         </table>
@@ -630,7 +806,7 @@
   <!-- 3. Турнирлер -->
   <section id="tournaments">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <div>
           <span class="section-tag">Календарь</span>
           <h2>Турнирлер</h2>
@@ -638,7 +814,7 @@
       </div>
 
       <div class="cards-grid">
-        <div class="card reveal">
+        <div class="card">
           <span class="status-pill status-open">Каттоо ачык</span>
           <h3>Kaganat Open Cup 2026</h3>
           <ul class="meta-list">
@@ -649,7 +825,7 @@
           <a href="#organize" class="btn btn-gold" style="width: 100%;">Команда каттоо</a>
         </div>
 
-        <div class="card reveal">
+        <div class="card">
           <span class="status-pill status-live">Даярданууда</span>
           <h3>Жаш Калыстар Лигасы</h3>
           <ul class="meta-list">
@@ -657,34 +833,34 @@
             <li>📍 Жайы: Ош / Бишкек (Онлайн + Офлайн)</li>
             <li>⚖️ Формат: АПФ (Мектеп окуучулары)</li>
           </ul>
-          <a href="#organize" class="btn btn-outline" style="width: 100%; color: var(--primary); border-color: var(--primary);">Толук маалымат</a>
+          <a href="#organize" class="btn btn-outline" style="width: 100%;">Толук маалымат</a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- 4. Архив -->
-  <section id="archive" class="bg-sand">
+  <section id="archive" class="section-alt">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <div>
           <span class="section-tag">Тарых жана резолюциялар</span>
           <h2>Архив</h2>
         </div>
       </div>
 
-      <div class="reveal">
+      <div>
         <div class="archive-item">
           <div>
-            <strong>Күзгү Кубок 2026 — Финалдык резолюциялар жыйнагы</strong>
-            <div style="font-size: 0.88rem; color: var(--text-muted);">64 команда • Жеңүүчү: «Ала-Тоо Аргумент»</div>
+            <strong style="font-size: 1.05rem; color: #FFFFFF;">Күзгү Кубок 2026 — Финалдык резолюциялар жыйнагы</strong>
+            <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.25rem;">64 команда • Жеңүүчү: «Ала-Тоо Аргумент»</div>
           </div>
           <a href="#tab" class="tab-btn">Жыйынтыкты ачуу →</a>
         </div>
         <div class="archive-item">
           <div>
-            <strong>Бишкек Парламенттик Лигасы 2026</strong>
-            <div style="font-size: 0.88rem; color: var(--text-muted);">48 команда • Мыкты спикер: Айбек Токтогулов</div>
+            <strong style="font-size: 1.05rem; color: #FFFFFF;">Бишкек Парламенттик Лигасы 2026</strong>
+            <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.25rem;">48 команда • Мыкты спикер: Айбек Токтогулов</div>
           </div>
           <a href="#tab" class="tab-btn">Жыйынтыкты ачуу →</a>
         </div>
@@ -695,7 +871,7 @@
   <!-- 5. Теб (Tabbycat) -->
   <section id="tab">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <div>
           <span class="section-tag">Tabbycat интеграциясы</span>
           <h2>Теб</h2>
@@ -703,17 +879,17 @@
       </div>
 
       <div class="cards-grid">
-        <div class="card reveal">
+        <div class="card">
           <span class="status-pill status-live">Live Tab</span>
           <h3>Kaganat Winter Tab</h3>
-          <p style="color: var(--text-muted); margin: 0.6rem 0 1.2rem;">Учурдагы раунддардын сеткасы, калыстар бөлүштүрүүсү жана спикердик баллдар түз эфирде.</p>
-          <a href="https://kaganat.kg" target="_blank" class="btn btn-gold">Tabbycat ачуу ↗</a>
+          <p style="margin: 0.6rem 0 1.4rem;">Учурдагы раунддардын сеткасы, калыстар бөлүштүрүүсү жана спикердик баллдар түз эфирде.</p>
+          <a href="https://kaganat.kg" target="_blank" class="btn btn-crimson">Tabbycat ачуу ↗</a>
         </div>
-        <div class="card reveal">
-          <span class="status-pill" style="background: rgba(30,42,58,0.1); color: var(--primary);">Архивдик тэб</span>
+        <div class="card">
+          <span class="status-pill status-archive">Архивдик тэб</span>
           <h3>Kaganat Autumn Cup Tab</h3>
-          <p style="color: var(--text-muted); margin: 0.6rem 0 1.2rem;">Бардык раунддардын толук таблицасы, брейк тизмеси жана командалык статистика.</p>
-          <a href="https://kaganat.kg" target="_blank" class="btn btn-outline" style="color: var(--primary); border-color: var(--primary);">Тэбди көрүү ↗</a>
+          <p style="margin: 0.6rem 0 1.4rem;">Бардык раунддардын толук таблицасы, брейк тизмеси жана командалык статистика.</p>
+          <a href="https://kaganat.kg" target="_blank" class="btn btn-outline">Тэбди көрүү ↗</a>
         </div>
       </div>
     </div>
@@ -722,12 +898,12 @@
   <!-- 6. Турнир уюштуруу -->
   <section id="organize">
     <div class="container">
-      <div class="org-box reveal">
+      <div class="org-box">
         <div>
           <span class="badge">Уюштуруучулар үчүн</span>
-          <h2 style="color: #fff; font-size: 2.1rem; margin-bottom: 1rem;">Турнир уюштуруу</h2>
-          <p style="color: var(--bg-beige); margin-bottom: 1.2rem;">Өз клубуңуздун же университетиңиздин дебат турнирин КАГАНАТ календарына кошуп, расмий рейтинг жана тэб колдоосун алыңыз.</p>
-          <ul style="list-style: none; color: var(--accent-gold); font-size: 0.92rem;">
+          <h2 style="color: #fff; font-size: 2.2rem; margin-bottom: 1rem;">Турнир уюштуруу</h2>
+          <p style="color: #CBD5E1; margin-bottom: 1.4rem;">Өз клубуңуздун же университетиңиздин дебат турнирин КАГАНАТ календарына кошуп, расмий рейтинг жана тэб колдоосун алыңыз.</p>
+          <ul class="org-list">
             <li>✓ Календарга жана анонсторго жарыялоо</li>
             <li>✓ Tabbycat тэбин туташтырууга жардам</li>
             <li>✓ Расмий сезондук рейтингге упай кошуу</li>
@@ -745,17 +921,25 @@
           </select>
           <input type="text" placeholder="Telegram же WhatsApp байланыш" required />
           <button type="submit" class="btn btn-gold">Өтүнмө жөнөтүү</button>
-          <p id="formNotice" style="font-size: 0.85rem; color: var(--accent-gold); display: none;">Өтүнмөңүз кабыл алынды! Жакында байланышабыз.</p>
+          <p id="formNotice" style="font-size: 0.88rem; color: var(--gold-bright); display: none; font-weight: 600;">Өтүнмөңүз кабыл алынды! Жакында байланышабыз.</p>
         </form>
       </div>
     </div>
   </section>
 
   <footer>
-    <p>© 2026 КАГАНАТ — Дебат коомчулугунун платформасы (kaganat.kg)</p>
+    <p>© 2026 <span>КАГАНАТ</span> — Дебат коомчулугунун платформасы (kaganat.kg)</p>
   </footer>
 
   <script>
+    function toggleMenu() {
+      document.getElementById('mainNav').classList.toggle('open');
+    }
+
+    function closeMenu() {
+      document.getElementById('mainNav').classList.remove('open');
+    }
+
     document.querySelectorAll('.stat-num').forEach((counter) => {
       const target = +counter.getAttribute('data-target');
       let current = 0;
@@ -768,7 +952,7 @@
         } else {
           counter.textContent = current;
         }
-      }, 30);
+      }, 28);
     });
 
     function filterLeague(league, btn) {
