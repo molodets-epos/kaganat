@@ -12,12 +12,10 @@
       --bg-dark: #070B14;
       --bg-section: #0D1424;
       --surface: rgba(20, 30, 52, 0.82);
-      --surface-hover: rgba(28, 41, 70, 0.95);
       --gold: #F4C44E;
       --gold-bright: #FFE08A;
       --crimson: #D92B3A;
       --crimson-glow: rgba(217, 43, 58, 0.28);
-      --royal: #2563EB;
       --royal-glow: rgba(37, 99, 235, 0.25);
       --text-main: #F8FAFC;
       --text-muted: #9FB0C9;
@@ -111,28 +109,15 @@
       cursor: pointer;
       border: none;
       font-size: 0.9rem;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease;
     }
 
     .btn-sm { padding: 0.5rem 0.9rem; font-size: 0.84rem; }
-
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: #070B14;
-    }
-
-    .btn-crimson {
-      background: linear-gradient(135deg, #E63946, var(--crimson));
-      color: #fff;
-    }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.05);
-      color: #fff;
-      border: 1px solid var(--border-strong);
-    }
-
+    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #070B14; }
+    .btn-crimson { background: linear-gradient(135deg, #E63946, var(--crimson)); color: #fff; }
+    .btn-outline { background: rgba(255, 255, 255, 0.05); color: #fff; border: 1px solid var(--border-strong); }
     .btn:hover { transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
     .hero {
       padding: 5.5rem 1.5rem 4.8rem;
@@ -271,6 +256,9 @@
     option { background: #0D1424; color: #fff; }
 
     .notice { font-size: 0.88rem; color: var(--gold-bright); min-height: 1.2rem; }
+    .step-box { display: none; gap: 0.75rem; }
+    .step-box.active { display: grid; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.9rem; }
 
     .modal-backdrop {
       position: fixed;
@@ -369,7 +357,6 @@
     </div>
   </section>
 
-  <!-- 1. Биз жөнүндө -->
   <section id="about">
     <div class="container">
       <div class="section-head"><div><span class="section-tag">Коомчулук</span><h2>Биз жөнүндө</h2></div></div>
@@ -381,7 +368,6 @@
     </div>
   </section>
 
-  <!-- 2. Рейтинг -->
   <section id="rating" class="section-alt">
     <div class="container">
       <div class="section-head">
@@ -401,7 +387,6 @@
     </div>
   </section>
 
-  <!-- 3. Турнирлер -->
   <section id="tournaments">
     <div class="container">
       <div class="section-head"><div><span class="section-tag">Календарь</span><h2>Турнирлер</h2></div></div>
@@ -409,7 +394,6 @@
     </div>
   </section>
 
-  <!-- 4. Архив -->
   <section id="archive" class="section-alt">
     <div class="container">
       <div class="section-head"><div><span class="section-tag">Тарых</span><h2>Архив</h2></div></div>
@@ -417,7 +401,6 @@
     </div>
   </section>
 
-  <!-- 5. Теб -->
   <section id="tab">
     <div class="container">
       <div class="section-head"><div><span class="section-tag">Tabbycat</span><h2>Теб</h2></div></div>
@@ -425,7 +408,6 @@
     </div>
   </section>
 
-  <!-- 6. Турнир уюштуруу -->
   <section id="organize" class="section-alt">
     <div class="container">
       <div class="org-box">
@@ -479,22 +461,54 @@
 
   <footer>© 2026 КАГАНАТ — kaganat.kg</footer>
 
+  <!-- Модалка входа / регистрации (Почта -> Код -> Пароль) -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <button class="modal-close" onclick="closeModal('authModal')">×</button>
-      <h3 style="color: var(--gold); margin-bottom: 1rem;">Дебатер аккаунту</h3>
-      <form id="authForm">
-        <input type="email" id="authEmail" placeholder="Электрондук почта" required />
-        <input type="password" id="authPassword" placeholder="Сыр сөз (мин. 6 символ)" required />
-        <div class="auth-bar">
-          <button type="submit" class="btn btn-gold" style="flex:1;">Кирүү</button>
-          <button type="button" class="btn btn-outline" style="flex:1;" onclick="registerUser()">Катталуу</button>
-        </div>
-        <div class="notice" id="authNotice"></div>
+      <h3 style="color: var(--gold); margin-bottom: 0.85rem;">Дебатер аккаунту</h3>
+
+      <div class="mode-switch">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthMode('login')">Кирүү</button>
+        <button type="button" class="tab-btn" id="tabRegister" onclick="switchAuthMode('register')">Катталуу</button>
+      </div>
+
+      <!-- Режим входа -->
+      <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Электрондук почта" required />
+        <input type="password" id="loginPassword" placeholder="Сыр сөз" required />
+        <button type="submit" class="btn btn-gold">Кирүү</button>
+        <div class="notice" id="loginNotice"></div>
       </form>
+
+      <!-- Режим регистрации: Почта -> Код -> Пароль -->
+      <div id="registerFlow" style="display: none;">
+        <div class="step-box active" id="stepEmail">
+          <input type="email" id="regEmail" placeholder="Электрондук почта" required />
+          <button type="button" class="btn btn-gold" id="btnSendCode" onclick="sendOtpCode()">6 орундуу код жөнөтүү</button>
+        </div>
+
+        <div class="step-box" id="stepCode">
+          <div style="font-size: 0.85rem; color: var(--text-muted);">Код жөнөтүлдү: <strong id="regEmailLabel" style="color:#fff;"></strong></div>
+          <input type="text" id="regCode" maxlength="6" inputmode="numeric" placeholder="Почтадагы 6 орундуу код" />
+          <div class="auth-bar">
+            <button type="button" class="btn btn-gold" style="flex:1;" id="btnVerifyCode" onclick="verifyOtpCode()">Кодду текшерүү</button>
+            <button type="button" class="btn btn-outline" onclick="sendOtpCode()">Кайра</button>
+          </div>
+        </div>
+
+        <div class="step-box" id="stepPassword">
+          <div style="font-size: 0.85rem; color: var(--gold-bright);">Почта ырасталды. Эми сыр сөз ойлоп табыңыз:</div>
+          <input type="password" id="regPassword" minlength="6" placeholder="Сыр сөз (мин. 6 символ)" />
+          <input type="password" id="regPassword2" minlength="6" placeholder="Сыр сөздү кайталаңыз" />
+          <button type="button" class="btn btn-crimson" id="btnCompleteReg" onclick="completeRegistration()">Аккаунт түзүү</button>
+        </div>
+
+        <div class="notice" id="regNotice" style="margin-top: 0.65rem;"></div>
+      </div>
     </div>
   </div>
 
+  <!-- Модалка профиля дебатера -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal">
       <button class="modal-close" onclick="closeModal('profileModal')">×</button>
@@ -529,10 +543,9 @@
       getFirestore, collection, getDocs, addDoc, doc, setDoc, getDoc
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ЗАМЕНИ НА СВОЮ АДМИНСКУЮ ПОЧТУ:
-    const ADMIN_EMAIL = "aristotelkg@gmail.com";
+    const ADMIN_EMAIL = "admin@kaganat.kg";
+    const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0bE2mmVt_i8IaqjcxgRBK1CMUpIhFJKzIcPnVD1Wi049a4xlL9NPQbUdMwWGjh3tUwg/exec";
 
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
     const firebaseConfig = {
       apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
       authDomain: "kaganat-debate.firebaseapp.com",
@@ -549,6 +562,7 @@
 
     let currentUser = null;
     let currentLeagueFilter = "all";
+    let verifiedEmail = "";
     let ratingCache = [
       { name: "Айбек Токтогулов", club: "Манас ДК", league: "ky", points: 1240 },
       { name: "Алина Сатыбалдиева", club: "АУЦА ДК", league: "ru", points: 1195 },
@@ -557,6 +571,117 @@
 
     window.openModal = (id) => document.getElementById(id).classList.add("open");
     window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+    function showRegStep(stepId) {
+      ["stepEmail", "stepCode", "stepPassword"].forEach(id => {
+        document.getElementById(id).classList.toggle("active", id === stepId);
+      });
+    }
+
+    window.switchAuthMode = (mode) => {
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("loginForm").style.display = isLogin ? "grid" : "none";
+      document.getElementById("registerFlow").style.display = isLogin ? "none" : "block";
+      document.getElementById("loginNotice").textContent = "";
+      document.getElementById("regNotice").textContent = "";
+      if (!isLogin) {
+        verifiedEmail = "";
+        showRegStep("stepEmail");
+      }
+    };
+
+    async function callOtpScript(payload) {
+      const res = await fetch(OTP_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    window.sendOtpCode = async () => {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const notice = document.getElementById("regNotice");
+      const btn = document.getElementById("btnSendCode");
+      if (!email || !email.includes("@")) {
+        notice.textContent = "Туура электрондук почта жазыңыз.";
+        return;
+      }
+      btn.disabled = true;
+      notice.textContent = "Код жөнөтүлүүдө...";
+      try {
+        const data = await callOtpScript({ action: "send", email });
+        if (!data.ok) throw new Error(data.error || "Жөнөтүү катасы");
+        document.getElementById("regEmailLabel").textContent = email;
+        showRegStep("stepCode");
+        notice.textContent = "6 орундуу код жөнөтүлдү (Спам папкасын да текшериңиз).";
+      } catch (err) {
+        notice.textContent = "Ката: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.verifyOtpCode = async () => {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const code = document.getElementById("regCode").value.trim();
+      const notice = document.getElementById("regNotice");
+      const btn = document.getElementById("btnVerifyCode");
+      if (code.length < 4) {
+        notice.textContent = "Кодду толук жазыңыз.";
+        return;
+      }
+      btn.disabled = true;
+      notice.textContent = "Код текшерилүүдө...";
+      try {
+        const data = await callOtpScript({ action: "verify", email, code });
+        if (!data.ok) throw new Error(data.error || "Код туура эмес");
+        verifiedEmail = email;
+        showRegStep("stepPassword");
+        notice.textContent = "Код туура! Эми сыр сөз коюңуз.";
+      } catch (err) {
+        notice.textContent = "Ката: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.completeRegistration = async () => {
+      const notice = document.getElementById("regNotice");
+      const pass1 = document.getElementById("regPassword").value;
+      const pass2 = document.getElementById("regPassword2").value;
+      if (!verifiedEmail) {
+        notice.textContent = "Алгач почтаны код менен ырастаңыз.";
+        return;
+      }
+      if (pass1.length < 6) {
+        notice.textContent = "Сыр сөз кеминде 6 символ болушу керек.";
+        return;
+      }
+      if (pass1 !== pass2) {
+        notice.textContent = "Сыр сөздөр дал келген жок.";
+        return;
+      }
+      const btn = document.getElementById("btnCompleteReg");
+      btn.disabled = true;
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, verifiedEmail, pass1);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          email: cred.user.email,
+          emailVerifiedByOtp: true,
+          createdAt: Date.now()
+        });
+        verifiedEmail = "";
+        closeModal("authModal");
+        openProfile();
+      } catch (err) {
+        notice.textContent = "Катталуу катасы: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
 
     function renderRating() {
       const tbody = document.getElementById("ratingBody");
@@ -577,7 +702,7 @@
 
     window.filterLeague = (league, btn) => {
       currentLeagueFilter = league;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#rating .tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       renderRating();
     };
@@ -585,9 +710,7 @@
     async function loadPublicData() {
       try {
         const rSnap = await getDocs(collection(db, "ratings"));
-        if (!rSnap.empty) {
-          ratingCache = rSnap.docs.map(d => d.data());
-        }
+        if (!rSnap.empty) ratingCache = rSnap.docs.map(d => d.data());
       } catch (_) {}
       renderRating();
 
@@ -633,28 +756,16 @@
       }
     });
 
-    document.getElementById("authForm").addEventListener("submit", async (e) => {
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const notice = document.getElementById("authNotice");
+      const notice = document.getElementById("loginNotice");
       try {
-        await signInWithEmailAndPassword(auth, authEmail.value, authPassword.value);
+        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
         closeModal("authModal");
       } catch (err) {
         notice.textContent = "Кирүү катасы: " + err.message;
       }
     });
-
-    window.registerUser = async () => {
-      const notice = document.getElementById("authNotice");
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, authEmail.value, authPassword.value);
-        await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, createdAt: Date.now() });
-        closeModal("authModal");
-        openProfile();
-      } catch (err) {
-        notice.textContent = "Катталуу катасы: " + err.message;
-      }
-    };
 
     window.logoutUser = () => signOut(auth);
 
