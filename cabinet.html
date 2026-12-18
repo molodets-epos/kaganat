@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ky" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Жеке кабинетим — КАГАНАТ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070B14;
+      --bg-section: #0D1424;
+      --surface: rgba(20, 30, 52, 0.88);
+      --gold: #F4C44E;
+      --gold-bright: #FFE08A;
+      --crimson: #D92B3A;
+      --text-main: #F8FAFC;
+      --text-muted: #9FB0C9;
+      --border: rgba(244, 196, 78, 0.2);
+      --border-strong: rgba(244, 196, 78, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(217, 43, 58, 0.2) 0%, transparent 45%),
+        var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, .brand-font { font-family: 'Playfair Display', serif; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--gold);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1.25rem;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: #fff;
+      padding: 3px;
+      object-fit: contain;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.62rem 1.05rem;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #070B14; }
+    .btn-crimson { background: linear-gradient(135deg, #E63946, var(--crimson)); color: #fff; }
+    .btn-outline { background: rgba(255,255,255,0.06); color: #fff; border: 1px solid var(--border-strong); }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .hero-cab {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta { color: var(--text-muted); font-size: 0.92rem; margin-top: 0.25rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+    }
+    .kpi-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.15;
+    }
+    .kpi-lbl { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.3rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+    }
+    .panel h2 { font-size: 1.35rem; color: var(--gold); margin-bottom: 1rem; }
+
+    form { display: grid; gap: 0.8rem; }
+    label { font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem; }
+    input, select {
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid rgba(244, 196, 78, 0.28);
+      background: rgba(7, 11, 20, 0.82);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.93rem;
+    }
+    option { background: #0D1424; color: #fff; }
+
+    .ach-list { display: grid; gap: 0.75rem; }
+    .ach-item {
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(244, 196, 78, 0.16);
+      border-radius: 14px;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .ach-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(244, 196, 78, 0.16);
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+    .ach-title { font-weight: 700; font-size: 0.98rem; }
+    .ach-sub { color: var(--text-muted); font-size: 0.84rem; margin-top: 0.2rem; }
+
+    .notice { color: var(--gold-bright); font-size: 0.88rem; min-height: 1.2rem; margin-top: 0.4rem; }
+
+    .gate {
+      max-width: 480px;
+      margin: 4rem auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
+        <span class="brand-font">КАГАНАТ</span>
+      </a>
+      <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-outline">Башкы бет</a>
+        <a href="index.html#rating" class="btn btn-outline">Рейтинг</a>
+        <button type="button" class="btn btn-crimson" id="btnLogout" style="display:none;">Чыгуу</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="gate" id="authGate">
+      <h1 style="color:var(--gold);margin-bottom:0.6rem;">Жеке кабинетим</h1>
+      <p class="meta" style="margin-bottom:1.25rem;">Профилди жана жетишкендиктерди көрүү үчүн аккаунтка кириңиз.</p>
+      <a href="index.html" class="btn btn-gold">Кирүү / Катталууга өтүү</a>
+    </div>
+
+    <div id="cabinetApp" style="display:none;">
+      <section class="hero-cab">
+        <div>
+          <h1 id="cabName">Дебатер</h1>
+          <div class="meta" id="cabMeta">Клуб • Лига • Роль</div>
+          <div class="meta" id="cabEmail"></div>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <a href="index.html#tournaments" class="btn btn-gold">Турнирлер</a>
+        </div>
+      </section>
+
+      <section class="kpi-grid">
+        <div class="kpi"><div class="kpi-val" id="kpiCups">0</div><div class="kpi-lbl">Утулган кубоктор</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpiBestSpeaker">0</div><div class="kpi-lbl">Мыкты спикер</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpiBestJudge">0</div><div class="kpi-lbl">Мыкты калыс</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpiTournaments">0</div><div class="kpi-lbl">Катышкан турнирлер</div></div>
+      </section>
+
+      <div class="layout">
+        <section class="panel">
+          <h2>Профилди өзгөртүү</h2>
+          <form id="profileForm">
+            <div>
+              <label for="pName">Аты-жөнү</label>
+              <input type="text" id="pName" required />
+            </div>
+            <div>
+              <label for="pClub">Дебат клубу</label>
+              <input type="text" id="pClub" required />
+            </div>
+            <div>
+              <label for="pLeague">Лига</label>
+              <select id="pLeague">
+                <option value="Кыргыз лигасы">Кыргыз лигасы</option>
+                <option value="Орус лигасы">Орус лигасы</option>
+                <option value="Англис лигасы">Англис лигасы</option>
+              </select>
+            </div>
+            <div>
+              <label for="pRole">Роль</label>
+              <select id="pRole">
+                <option value="Спикер">Спикер</option>
+                <option value="Калыс">Калыс</option>
+                <option value="Спикер жана калыс">Спикер жана калыс</option>
+              </select>
+            </div>
+            <div>
+              <label for="pPhone">Телефон / Telegram</label>
+              <input type="text" id="pPhone" />
+            </div>
+            <button type="submit" class="btn btn-gold">Сактоо</button>
+            <div class="notice" id="profileNotice"></div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2>Жетишкендиктер жана турнирлер</h2>
+          <div class="ach-list" id="achList"></div>
+
+          <form id="achForm" style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border);">
+            <strong style="color:var(--gold-bright);font-size:0.95rem;">Жаңы жетишкендик / турнир кошуу</strong>
+            <input type="text" id="aTournament" placeholder="Турнирдин аталышы (мис. Kaganat Open 2026)" required />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;">
+              <select id="aType">
+                <option value="cup">Кубок / Чемпион</option>
+                <option value="speaker">Мыкты спикер</option>
+                <option value="judge">Мыкты калыс</option>
+                <option value="final">Финалист / Катышуу</option>
+              </select>
+              <input type="text" id="aYear" placeholder="Жылы (мис. 2026)" required />
+            </div>
+            <input type="text" id="aNote" placeholder="Кошумча (мис. 1-орун, орточо спикердик 78.4)" />
+            <button type="submit" class="btn btn-crimson">Тизмеге кошуу</button>
+            <div class="notice" id="achNotice"></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
+      authDomain: "kaganat-debate.firebaseapp.com",
+      projectId: "kaganat-debate",
+      storageBucket: "kaganat-debate.firebasestorage.app",
+      messagingSenderId: "114321917284",
+      appId: "1:114321917284:web:eaca33c6e488b61b422671",
+      measurementId: "G-26WZ9D46ZP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const TYPE_LABELS = {
+      cup: "Кубок",
+      speaker: "Мыкты спикер",
+      judge: "Мыкты калыс",
+      final: "Турнир"
+    };
+
+    let currentUser = null;
+
+    function renderHeaderSummary(data, email) {
+      cabName.textContent = data.name || "Дебатер";
+      cabMeta.textContent = `${data.club || "Клуб көрсөтүлгөн эмес"} • ${data.league || "Кыргыз лигасы"} • ${data.role || "Спикер"}`;
+      cabEmail.textContent = email || "";
+    }
+
+    async function loadAchievements(uid) {
+      const snap = await getDocs(collection(db, "users", uid, "achievements"));
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      const cups = items.filter(i => i.type === "cup").length;
+      const bestSpeaker = items.filter(i => i.type === "speaker").length;
+      const bestJudge = items.filter(i => i.type === "judge").length;
+      const tournaments = new Set(items.map(i => (i.tournament || "").trim()).filter(Boolean)).size;
+
+      kpiCups.textContent = cups;
+      kpiBestSpeaker.textContent = bestSpeaker;
+      kpiBestJudge.textContent = bestJudge;
+      kpiTournaments.textContent = tournaments;
+
+      await setDoc(doc(db, "users", uid), {
+        stats: { cups, bestSpeaker, bestJudge, tournaments }
+      }, { merge: true });
+
+      if (!items.length) {
+        achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер жок. Төмөнкү форма аркылуу турнир же сыйлык кошуңуз.</div>`;
+        return;
+      }
+
+      achList.innerHTML = items.map(item => `
+        <div class="ach-item">
+          <div>
+            <div class="ach-title">${item.tournament} (${item.year || ""})</div>
+            <div class="ach-sub">${item.note || ""}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.45rem;">
+            <span class="ach-badge">${TYPE_LABELS[item.type] || "Жетишкендик"}</span>
+            <button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${item.id}">×</button>
+          </div>
+        </div>
+      `).join("");
+
+      achList.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await deleteDoc(doc(db, "users", uid, "achievements", btn.dataset.del));
+          loadAchievements(uid);
+        });
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!user) {
+        authGate.style.display = "block";
+        cabinetApp.style.display = "none";
+        btnLogout.style.display = "none";
+        return;
+      }
+
+      authGate.style.display = "none";
+      cabinetApp.style.display = "block";
+      btnLogout.style.display = "inline-flex";
+
+      const snap = await getDoc(doc(db, "users", user.uid));
+      const data = snap.exists() ? snap.data() : {};
+
+      pName.value = data.name || "";
+      pClub.value = data.club || "";
+      pLeague.value = data.league || "Кыргыз лигасы";
+      pRole.value = data.role || "Спикер";
+      pPhone.value = data.phone || "";
+
+      renderHeaderSummary(data, user.email);
+      loadAchievements(user.uid);
+    });
+
+    profileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const payload = {
+        email: (currentUser.email || "").toLowerCase(),
+        name: pName.value.trim(),
+        club: pClub.value.trim(),
+        league: pLeague.value,
+        role: pRole.value,
+        phone: pPhone.value.trim()
+      };
+      await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
+      renderHeaderSummary(payload, currentUser.email);
+      profileNotice.textContent = "Профиль сакталды!";
+    });
+
+    achForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      await addDoc(collection(db, "users", currentUser.uid, "achievements"), {
+        tournament: aTournament.value.trim(),
+        type: aType.value,
+        year: aYear.value.trim(),
+        note: aNote.value.trim(),
+        createdAt: Date.now()
+      });
+      e.target.reset();
+      achNotice.textContent = "Кошулду!";
+      loadAchievements(currentUser.uid);
+    });
+
+    btnLogout.addEventListener("click", async () => {
+      await signOut(auth);
+      location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
