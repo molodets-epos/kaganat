@@ -351,6 +351,7 @@
           <li><a href="#archive">Архив</a></li>
           <li><a href="#tab">Теб</a></li>
           <li><a href="#organize">Турнир уюштуруу</a></li>
+          <li><a href="#clubs">Клубдар</a></li>
         </ul>
       </nav>
       <div class="auth-bar" id="authBar">
@@ -392,8 +393,20 @@
       </div>
     </div>
   </section>
+    </div>
+  </section>
 
-  <section id="rating" class="section-alt">
+  <!-- ВСТАВИТЬ СЮДА -->
+  <section id="clubs" class="section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="section-tag">Командалар</span><h2>Клубдар</h2></div>
+      </div>
+      <div class="grid-2" id="clubsGrid"></div>
+    </div>
+  </section>
+  
+  <section id="rating">
     <div class="container">
       <div class="section-head">
         <div><span class="section-tag">Жалпы сезондор</span><h2>Рейтинг</h2></div>
@@ -478,6 +491,16 @@
             <input type="url" id="tTabUrl" placeholder="Tabbycat шилтемеси (https://...)" />
             <button type="submit" class="btn btn-crimson">Жарыялоо</button>
           </form>
+                    <form id="addClubForm" style="margin-top: 1.25rem; grid-column: 1 / -1;">
+            <strong>Жаңы клуб түзүү жана координатор дайындоо</strong>
+            <div class="grid-3">
+              <input type="text" id="cName" placeholder="Клубдун аталышы (мис. Манас ДК)" required />
+              <input type="email" id="cCoordEmail" placeholder="Координатордун почтасы" required />
+              <input type="text" id="cCoordName" placeholder="Координатордун ФИО" required />
+            </div>
+            <button type="submit" class="btn btn-gold">Клубду кошуу</button>
+          </form>
+
         </div>
         <div class="notice" id="adminNotice" style="margin-top: 0.75rem;"></div>
       </div>
@@ -772,7 +795,54 @@
         <div class="card"><h3>Kaganat Winter Tab</h3><p style="margin:0.5rem 0 1rem;">Tabbycat сеткасы жана спикердик упайлар.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-crimson btn-sm">Tabbycat ↗</a></div>
         <div class="card"><h3>Архивдик тэб</h3><p style="margin:0.5rem 0 1rem;">Өткөн раунддардын протоколу.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-outline btn-sm">Көрүү ↗</a></div>
       `;
+            const cGrid = document.getElementById("clubsGrid");
+      if (cGrid) {
+        let clubs = [];
+        let members = [];
+        try {
+          const cSnap = await getDocs(collection(db, "clubs"));
+          clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const mSnap = await getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved")));
+          members = mSnap.docs.map(d => d.data());
+        } catch (_) {}
+
+        const allClubs = [
+          ...clubs,
+          { id: "free", name: "Эркин спикерлер", coordinatorName: "Клубсуз дебатерлер", isFree: true }
+        ];
+
+        cGrid.innerHTML = allClubs.map(c => {
+          const clubMembers = members.filter(m => m.clubId === c.id);
+          const membersHtml = clubMembers.length
+            ? `<ul style="margin-top:0.6rem;padding-left:1.2rem;color:#E2E8F0;">${clubMembers.map(m => `<li>${m.fullName}</li>`).join("")}</ul>`
+            : `<p style="margin-top:0.5rem;font-size:0.88rem;color:var(--text-muted);">Азырынча мүчөлөр жок</p>`;
+
+          return `
+            <div class="card">
+              <h3 style="color:var(--gold);">${c.name}</h3>
+              <div style="margin:0.5rem 0 0.8rem;padding:0.55rem 0.8rem;background:rgba(244,196,78,0.1);border-left:3px solid var(--gold);border-radius:6px;font-size:0.9rem;">
+                <strong>${c.isFree ? "Статус:" : "Координатор:"}</strong> ${c.coordinatorName || "Дайындала элек"}
+              </div>
+              <div style="font-size:0.84rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Клуб мүчөлөрү (${clubMembers.length}):</div>
+              ${membersHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
     }
+    document.getElementById("addClubForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "clubs"), {
+        name: cName.value.trim(),
+        coordinatorEmail: cCoordEmail.value.trim().toLowerCase(),
+        coordinatorName: cCoordName.value.trim(),
+        createdAt: Date.now()
+      });
+      adminNotice.textContent = "Клуб жана координатор ийгиликтүү кошулду!";
+      e.target.reset();
+      loadPublicData();
+    });
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
