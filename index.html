@@ -498,9 +498,9 @@
 
       <!-- Режим входа -->
       <form id="loginForm">
-        <input type="email" id="loginEmail" placeholder="Электрондук почта" required />
+        <input type="email" id="loginEmail" autocomplete="username" placeholder="Электрондук почта" required />
         <div class="pass-wrap">
-          <input type="password" id="loginPassword" placeholder="Сыр сөз" required />
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Сыр сөз" required />
           <button type="button" class="eye-btn" onclick="togglePass('loginPassword')" title="Көрсөтүү">👁</button>
         </div>
         <button type="button" class="link-btn" onclick="resetUserPassword()">Сыр сөздү унуттуңузбу?</button>
@@ -511,13 +511,13 @@
       <!-- Режим регистрации: Почта -> Код -> Пароль -->
       <div id="registerFlow" style="display: none;">
         <div class="step-box active" id="stepEmail">
-          <input type="email" id="regEmail" placeholder="Электрондук почта" required />
+          <input type="email" id="regEmail" autocomplete="email" placeholder="Электрондук почта" required />
           <button type="button" class="btn btn-gold" id="btnSendCode" onclick="sendOtpCode()">6 орундуу код жөнөтүү</button>
         </div>
 
         <div class="step-box" id="stepCode">
           <div style="font-size: 0.85rem; color: var(--text-muted);">Код жөнөтүлдү: <strong id="regEmailLabel" style="color:#fff;"></strong></div>
-          <input type="text" id="regCode" maxlength="6" inputmode="numeric" placeholder="Почтадагы 6 орундуу код" />
+          <input type="text" id="regCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="Почтадагы 6 орундуу код" />
           <div class="auth-bar">
             <button type="button" class="btn btn-gold" style="flex:1;" id="btnVerifyCode" onclick="verifyOtpCode()">Кодду текшерүү</button>
             <button type="button" class="btn btn-outline" onclick="sendOtpCode()">Кайра</button>
@@ -527,11 +527,11 @@
         <div class="step-box" id="stepPassword">
           <div style="font-size: 0.85rem; color: var(--gold-bright);">Почта ырасталды. Эми сыр сөз ойлоп табыңыз:</div>
           <div class="pass-wrap">
-            <input type="password" id="regPassword" minlength="6" placeholder="Сыр сөз (мин. 6 символ)" />
+            <input type="password" id="regPassword" minlength="6" autocomplete="new-password" placeholder="Сыр сөз (мин. 6 символ)" />
             <button type="button" class="eye-btn" onclick="togglePass('regPassword')" title="Көрсөтүү">👁</button>
           </div>
           <div class="pass-wrap">
-            <input type="password" id="regPassword2" minlength="6" placeholder="Сыр сөздү кайталаңыз" />
+            <input type="password" id="regPassword2" minlength="6" autocomplete="new-password" placeholder="Сыр сөздү кайталаңыз" />
             <button type="button" class="eye-btn" onclick="togglePass('regPassword2')" title="Көрсөтүү">👁</button>
           </div>
           <button type="button" class="btn btn-crimson" id="btnCompleteReg" onclick="completeRegistration()">Аккаунт түзүү</button>
