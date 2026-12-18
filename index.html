@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Жеке кабинетим — КАГАНАТ</title>
+  <title>КАГАНАТ — Дебат коомчулугунун платформасы</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
@@ -11,13 +11,15 @@
     :root {
       --bg-dark: #070B14;
       --bg-section: #0D1424;
-      --surface: rgba(20, 30, 52, 0.88);
+      --surface: rgba(20, 30, 52, 0.82);
       --gold: #F4C44E;
       --gold-bright: #FFE08A;
       --crimson: #D92B3A;
+      --crimson-glow: rgba(217, 43, 58, 0.28);
+      --royal-glow: rgba(37, 99, 235, 0.25);
       --text-main: #F8FAFC;
       --text-muted: #9FB0C9;
-      --border: rgba(244, 196, 78, 0.2);
+      --border: rgba(244, 196, 78, 0.18);
       --border-strong: rgba(244, 196, 78, 0.45);
     }
 
@@ -25,13 +27,10 @@
 
     body {
       font-family: 'Inter', sans-serif;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.18) 0%, transparent 42%),
-        radial-gradient(circle at 88% 15%, rgba(217, 43, 58, 0.2) 0%, transparent 45%),
-        var(--bg-dark);
+      background-color: var(--bg-dark);
       color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.6;
+      line-height: 1.65;
+      overflow-x: hidden;
     }
 
     h1, h2, h3, .brand-font { font-family: 'Playfair Display', serif; }
@@ -39,280 +38,520 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 100;
       background: rgba(7, 11, 20, 0.92);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
 
-    .nav-wrap {
-      max-width: 1140px;
+    .nav-container {
+      max-width: 1240px;
       margin: 0 auto;
       padding: 0.85rem 1.25rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.85rem;
       flex-wrap: wrap;
     }
 
-    .brand {
+    .logo-wrap {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.7rem;
       text-decoration: none;
-      color: var(--gold);
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      font-size: 1.25rem;
+      color: #fff;
     }
 
-    .brand img {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
+    .logo-wrap img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      border-radius: 10px;
       background: #fff;
       padding: 3px;
-      object-fit: contain;
     }
+
+    .logo-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      gap: 1.15rem;
+      align-items: center;
+    }
+
+    nav a {
+      color: #E2E8F0;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    nav a:hover { color: var(--gold); }
+
+    .auth-bar { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.62rem 1.05rem;
+      padding: 0.72rem 1.25rem;
       border-radius: 10px;
-      border: none;
       font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
       text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font-size: 0.9rem;
+      transition: transform 0.2s ease;
     }
+
+    .btn-sm { padding: 0.5rem 0.9rem; font-size: 0.84rem; }
     .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #070B14; }
     .btn-crimson { background: linear-gradient(135deg, #E63946, var(--crimson)); color: #fff; }
-    .btn-outline { background: rgba(255,255,255,0.06); color: #fff; border: 1px solid var(--border-strong); }
+    .btn-outline { background: rgba(255, 255, 255, 0.05); color: #fff; border: 1px solid var(--border-strong); }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
-    .container {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
+    .hero {
+      padding: 5.5rem 1.5rem 4.8rem;
+      background:
+        radial-gradient(circle at 15% 25%, var(--royal-glow) 0%, transparent 45%),
+        radial-gradient(circle at 85% 30%, var(--crimson-glow) 0%, transparent 48%),
+        linear-gradient(180deg, #070B14 0%, #0D1424 100%);
     }
 
-    .hero-cab {
-      background: var(--surface);
+    .hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .hero h1 { font-size: clamp(2.2rem, 4.2vw, 3.4rem); line-height: 1.12; margin-bottom: 1.1rem; }
+    .hero h1 span { color: var(--gold); }
+    .hero p { color: #CBD5E1; font-size: 1.05rem; margin-bottom: 1.8rem; max-width: 580px; }
+
+    .hero-card {
+      background: rgba(17, 26, 46, 0.92);
       border: 1px solid var(--border-strong);
       border-radius: 22px;
-      padding: 1.75rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-      margin-bottom: 1.5rem;
-    }
-
-    .meta { color: var(--text-muted); font-size: 0.92rem; margin-top: 0.25rem; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.25rem;
-    }
-    .kpi-val {
-      font-family: 'Playfair Display', serif;
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--gold);
-      line-height: 1.15;
-    }
-    .kpi-lbl { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.3rem; }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 1.35fr;
-      gap: 1.5rem;
-      align-items: start;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 1.5rem;
-    }
-    .panel h2 { font-size: 1.35rem; color: var(--gold); margin-bottom: 1rem; }
-
-    form { display: grid; gap: 0.8rem; }
-    label { font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem; }
-    input, select {
-      width: 100%;
-      padding: 0.8rem 0.95rem;
-      border-radius: 10px;
-      border: 1px solid rgba(244, 196, 78, 0.28);
-      background: rgba(7, 11, 20, 0.82);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.93rem;
-    }
-    option { background: #0D1424; color: #fff; }
-
-    .ach-list { display: grid; gap: 0.75rem; }
-    .ach-item {
-      background: rgba(7, 11, 20, 0.65);
-      border: 1px solid rgba(244, 196, 78, 0.16);
-      border-radius: 14px;
-      padding: 0.95rem 1.1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
-    .ach-badge {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-      background: rgba(244, 196, 78, 0.16);
-      color: var(--gold-bright);
-      white-space: nowrap;
-    }
-    .ach-title { font-weight: 700; font-size: 0.98rem; }
-    .ach-sub { color: var(--text-muted); font-size: 0.84rem; margin-top: 0.2rem; }
-
-    .notice { color: var(--gold-bright); font-size: 0.88rem; min-height: 1.2rem; margin-top: 0.4rem; }
-
-    .gate {
-      max-width: 480px;
-      margin: 4rem auto;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
       padding: 2rem;
       text-align: center;
     }
 
+    .hero-card img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 18px;
+      padding: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1.2rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 800; color: var(--gold); }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); }
+
+    section { padding: 4.5rem 1.5rem; }
+    .section-alt { background: var(--bg-section); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .section-tag { color: var(--gold); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.3rem; }
+    .section-head h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.35rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.35rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.65rem;
+    }
+
+    .card h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .card p { color: var(--text-muted); font-size: 0.94rem; }
+
+    .filter-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: #E2E8F0;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tab-btn.active, .tab-btn:hover { background: var(--gold); color: #070B14; border-color: var(--gold); }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; }
+    th { background: rgba(7,11,20,0.85); color: var(--gold); padding: 1rem 1.2rem; text-align: left; font-size: 0.82rem; text-transform: uppercase; }
+    td { padding: 0.95rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    tr:last-child td { border-bottom: none; }
+
+    .archive-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+
+    .org-box {
+      background: #111A2E;
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    form { display: grid; gap: 0.85rem; }
+    input, select {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(244,196,78,0.28);
+      background: rgba(7,11,20,0.78);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+    input::placeholder { color: #8295B2; }
+    option { background: #0D1424; color: #fff; }
+
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-right: 2.8rem; }
+    .eye-btn {
+      position: absolute;
+      right: 0.75rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .eye-btn:hover { color: var(--gold); }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      text-decoration: underline;
+      cursor: pointer;
+      text-align: right;
+      justify-self: end;
+    }
+    .link-btn:hover { color: var(--gold); }
+
+    .notice { font-size: 0.88rem; color: var(--gold-bright); min-height: 1.2rem; }
+    .step-box { display: none; gap: 0.75rem; }
+    .step-box.active { display: grid; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.9rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #0F172A;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 1.8rem;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .admin-panel {
+      display: none;
+      margin-top: 2rem;
+      background: rgba(217, 43, 58, 0.08);
+      border: 1px solid rgba(244, 196, 78, 0.45);
+      border-radius: 20px;
+      padding: 1.8rem;
+    }
+    .admin-panel.visible { display: block; }
+
+    footer { background: #050810; color: var(--text-muted); padding: 2rem 1.5rem; text-align: center; border-top: 1px solid var(--border); }
+
     @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; }
+      .hero-inner, .org-box { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+
   <header>
-    <div class="nav-wrap">
-      <a href="index.html" class="brand">
+    <div class="nav-container">
+      <a href="#" class="logo-wrap">
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
-        <span class="brand-font">КАГАНАТ</span>
+        <span class="logo-title brand-font">КАГАНАТ</span>
       </a>
-      <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
-        <a href="index.html" class="btn btn-outline">Башкы бет</a>
-        <a href="index.html#rating" class="btn btn-outline">Рейтинг</a>
-        <button type="button" class="btn btn-crimson" id="btnLogout" style="display:none;">Чыгуу</button>
+      <nav>
+        <ul>
+          <li><a href="#about">Биз жөнүндө</a></li>
+          <li><a href="#rating">Рейтинг</a></li>
+          <li><a href="#tournaments">Турнирлер</a></li>
+          <li><a href="#archive">Архив</a></li>
+          <li><a href="#tab">Теб</a></li>
+          <li><a href="#organize">Турнир уюштуруу</a></li>
+        </ul>
+      </nav>
+      <div class="auth-bar" id="authBar">
+        <button class="btn btn-sm btn-gold" onclick="openModal('authModal')">Кирүү / Каттоо</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <div class="gate" id="authGate">
-      <h1 style="color:var(--gold);margin-bottom:0.6rem;">Жеке кабинетим</h1>
-      <p class="meta" style="margin-bottom:1.25rem;">Профилди жана жетишкендиктерди көрүү үчүн аккаунтка кириңиз.</p>
-      <a href="index.html" class="btn btn-gold">Кирүү / Катталууга өтүү</a>
-    </div>
-
-    <div id="cabinetApp" style="display:none;">
-      <section class="hero-cab">
-        <div>
-          <h1 id="cabName">Дебатер</h1>
-          <div class="meta" id="cabMeta">Клуб • Лига • Роль</div>
-          <div class="meta" id="cabEmail"></div>
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>Ойлордун таймашы. <span>Аргументтин күчү.</span></h1>
+        <p>КАГАНАТ — дебат клубдарын, спикерлерди, рейтингдерди жана Tabbycat тэбдерин бириктирген санариптик платформа.</p>
+        <div class="auth-bar">
+          <a href="#tournaments" class="btn btn-gold">Жакынкы турнирлер</a>
+          <a href="#tab" class="btn btn-crimson">Тэбдерди көрүү</a>
+          <button class="btn btn-outline" onclick="openModal('authModal')">Дебатер кабинети</button>
         </div>
-        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-          <a href="index.html#tournaments" class="btn btn-gold">Турнирлер</a>
+      </div>
+      <div class="hero-card">
+        <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
+        <h3 class="brand-font" style="color: var(--gold);">КАГАНАТ ЛИГАСЫ</h3>
+        <div class="stats-row">
+          <div><div class="stat-num" id="statClubs">24+</div><div class="stat-label">Клубдар</div></div>
+          <div><div class="stat-num" id="statSpeakers">480+</div><div class="stat-label">Спикерлер</div></div>
+          <div><div class="stat-num" id="statTournaments">36+</div><div class="stat-label">Турнирлер</div></div>
         </div>
-      </section>
-
-      <section class="kpi-grid">
-        <div class="kpi"><div class="kpi-val" id="kpiCups">0</div><div class="kpi-lbl">Утулган кубоктор</div></div>
-        <div class="kpi"><div class="kpi-val" id="kpiBestSpeaker">0</div><div class="kpi-lbl">Мыкты спикер</div></div>
-        <div class="kpi"><div class="kpi-val" id="kpiBestJudge">0</div><div class="kpi-lbl">Мыкты калыс</div></div>
-        <div class="kpi"><div class="kpi-val" id="kpiTournaments">0</div><div class="kpi-lbl">Катышкан турнирлер</div></div>
-      </section>
-
-      <div class="layout">
-        <section class="panel">
-          <h2>Профилди өзгөртүү</h2>
-          <form id="profileForm">
-            <div>
-              <label for="pName">Аты-жөнү</label>
-              <input type="text" id="pName" required />
-            </div>
-            <div>
-              <label for="pClub">Дебат клубу</label>
-              <input type="text" id="pClub" required />
-            </div>
-            <div>
-              <label for="pLeague">Лига</label>
-              <select id="pLeague">
-                <option value="Кыргыз лигасы">Кыргыз лигасы</option>
-                <option value="Орус лигасы">Орус лигасы</option>
-                <option value="Англис лигасы">Англис лигасы</option>
-              </select>
-            </div>
-            <div>
-              <label for="pRole">Роль</label>
-              <select id="pRole">
-                <option value="Спикер">Спикер</option>
-                <option value="Калыс">Калыс</option>
-                <option value="Спикер жана калыс">Спикер жана калыс</option>
-              </select>
-            </div>
-            <div>
-              <label for="pPhone">Телефон / Telegram</label>
-              <input type="text" id="pPhone" />
-            </div>
-            <button type="submit" class="btn btn-gold">Сактоо</button>
-            <div class="notice" id="profileNotice"></div>
-          </form>
-        </section>
-
-        <section class="panel">
-          <h2>Жетишкендиктер жана турнирлер</h2>
-          <div class="ach-list" id="achList"></div>
-
-          <form id="achForm" style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border);">
-            <strong style="color:var(--gold-bright);font-size:0.95rem;">Жаңы жетишкендик / турнир кошуу</strong>
-            <input type="text" id="aTournament" placeholder="Турнирдин аталышы (мис. Kaganat Open 2026)" required />
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;">
-              <select id="aType">
-                <option value="cup">Кубок / Чемпион</option>
-                <option value="speaker">Мыкты спикер</option>
-                <option value="judge">Мыкты калыс</option>
-                <option value="final">Финалист / Катышуу</option>
-              </select>
-              <input type="text" id="aYear" placeholder="Жылы (мис. 2026)" required />
-            </div>
-            <input type="text" id="aNote" placeholder="Кошумча (мис. 1-орун, орточо спикердик 78.4)" />
-            <button type="submit" class="btn btn-crimson">Тизмеге кошуу</button>
-            <div class="notice" id="achNotice"></div>
-          </form>
-        </section>
       </div>
     </div>
-  </main>
+  </section>
+
+  <section id="about">
+    <div class="container">
+      <div class="section-head"><div><span class="section-tag">Коомчулук</span><h2>Биз жөнүндө</h2></div></div>
+      <div class="grid-3">
+        <div class="card"><h3>Ачык дебат чөйрөсү</h3><p>Кыргызстандагы университеттик жана мектептик клубдарды бир порталга бириктиребиз.</p></div>
+        <div class="card"><h3>Адилеттүү рейтинг</h3><p>Сезондук упайлар жана турнирдик жыйынтыктар ачык жаңыланып турат.</p></div>
+        <div class="card"><h3>Кыргыз тилиндеги риторика</h3><p>Ана тилиндеги дебаттарды, калыстар мектебин жана аналитиканы өнүктүрөбүз.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rating" class="section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="section-tag">Сезон 2026</span><h2>Рейтинг</h2></div>
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="filterLeague('all', this)">Баары</button>
+          <button class="tab-btn" onclick="filterLeague('ky', this)">Кыргыз лигасы</button>
+          <button class="tab-btn" onclick="filterLeague('ru', this)">Орус лигасы</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Спикер</th><th>Клуб</th><th>Лига</th><th>Упай</th></tr></thead>
+          <tbody id="ratingBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tournaments">
+    <div class="container">
+      <div class="section-head"><div><span class="section-tag">Календарь</span><h2>Турнирлер</h2></div></div>
+      <div class="grid-2" id="tournamentsGrid"></div>
+    </div>
+  </section>
+
+  <section id="archive" class="section-alt">
+    <div class="container">
+      <div class="section-head"><div><span class="section-tag">Тарых</span><h2>Архив</h2></div></div>
+      <div id="archiveList"></div>
+    </div>
+  </section>
+
+  <section id="tab">
+    <div class="container">
+      <div class="section-head"><div><span class="section-tag">Tabbycat</span><h2>Теб</h2></div></div>
+      <div class="grid-2" id="tabsGrid"></div>
+    </div>
+  </section>
+
+  <section id="organize" class="section-alt">
+    <div class="container">
+      <div class="org-box">
+        <div>
+          <span class="section-tag">Уюштуруучуларга</span>
+          <h2>Турнир уюштуруу</h2>
+          <p style="color: var(--text-muted); margin-top: 0.7rem;">Өз турнириңизди календарга кошуп, рейтинг жана тэб колдоосун алыңыз.</p>
+        </div>
+        <form id="organizeForm">
+          <input type="text" id="orgTitle" placeholder="Турнирдин аталышы" required />
+          <input type="text" id="orgClub" placeholder="Клуб же уюштуруучу" required />
+          <select id="orgFormat" required>
+            <option value="">Форматты тандаңыз</option>
+            <option value="БПФ">БПФ</option>
+            <option value="АПФ">АПФ</option>
+            <option value="WSDC">WSDC</option>
+          </select>
+          <input type="text" id="orgContact" placeholder="Telegram же WhatsApp" required />
+          <button type="submit" class="btn btn-gold">Өтүнмө жөнөтүү</button>
+          <div class="notice" id="orgNotice"></div>
+        </form>
+      </div>
+
+      <div class="admin-panel" id="adminPanel">
+        <h3 style="color: var(--gold); margin-bottom: 1rem;">Админ-панель (Firebase)</h3>
+        <div class="grid-2">
+          <form id="addRatingForm">
+            <strong>Рейтингге спикер кошуу</strong>
+            <input type="text" id="rName" placeholder="Аты-жөнү" required />
+            <input type="text" id="rClub" placeholder="Клуб" required />
+            <select id="rLeague">
+              <option value="ky">Кыргыз лигасы</option>
+              <option value="ru">Орус лигасы</option>
+            </select>
+            <input type="number" id="rPoints" placeholder="Упай (мис. 1250)" required />
+            <button type="submit" class="btn btn-gold">Сактоо</button>
+          </form>
+          <form id="addTournamentForm">
+            <strong>Турнир кошуу</strong>
+            <input type="text" id="tName" placeholder="Турнирдин аталышы" required />
+            <input type="text" id="tDate" placeholder="Датасы (мис. 15-февраль, 2027)" required />
+            <input type="text" id="tFormat" placeholder="Формат (мис. БПФ)" required />
+            <input type="url" id="tTabUrl" placeholder="Tabbycat шилтемеси (https://...)" />
+            <button type="submit" class="btn btn-crimson">Жарыялоо</button>
+          </form>
+        </div>
+        <div class="notice" id="adminNotice" style="margin-top: 0.75rem;"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2026 КАГАНАТ — kaganat.kg</footer>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('authModal')">×</button>
+      <h3 style="color: var(--gold); margin-bottom: 0.85rem;">Дебатер аккаунту</h3>
+
+      <div class="mode-switch">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthMode('login')">Кирүү</button>
+        <button type="button" class="tab-btn" id="tabRegister" onclick="switchAuthMode('register')">Катталуу</button>
+      </div>
+
+      <form id="loginForm">
+        <input type="email" id="loginEmail" autocomplete="username" placeholder="Электрондук почта" required />
+        <div class="pass-wrap">
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Сыр сөз" required />
+          <button type="button" class="eye-btn" onclick="togglePass('loginPassword')" title="Көрсөтүү">👁</button>
+        </div>
+        <button type="button" class="link-btn" onclick="resetUserPassword()">Сыр сөздү унуттуңузбу?</button>
+        <button type="submit" class="btn btn-gold">Кирүү</button>
+        <div class="notice" id="loginNotice"></div>
+      </form>
+
+      <div id="registerFlow" style="display: none;">
+        <div class="step-box active" id="stepEmail">
+          <input type="email" id="regEmail" autocomplete="email" placeholder="Электрондук почта" required />
+          <button type="button" class="btn btn-gold" id="btnSendCode" onclick="sendOtpCode()">6 орундуу код жөнөтүү</button>
+        </div>
+
+        <div class="step-box" id="stepCode">
+          <div style="font-size: 0.85rem; color: var(--text-muted);">Код жөнөтүлдү: <strong id="regEmailLabel" style="color:#fff;"></strong></div>
+          <input type="text" id="regCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="Почтадагы 6 орундуу код" />
+          <div class="auth-bar">
+            <button type="button" class="btn btn-gold" style="flex:1;" id="btnVerifyCode" onclick="verifyOtpCode()">Кодду текшерүү</button>
+            <button type="button" class="btn btn-outline" onclick="sendOtpCode()">Кайра</button>
+          </div>
+        </div>
+
+        <div class="step-box" id="stepPassword">
+          <div style="font-size: 0.85rem; color: var(--gold-bright);">Почта ырасталды. Эми сыр сөз ойлоп табыңыз:</div>
+          <div class="pass-wrap">
+            <input type="password" id="regPassword" minlength="6" autocomplete="new-password" placeholder="Сыр сөз (мин. 6 символ)" />
+            <button type="button" class="eye-btn" onclick="togglePass('regPassword')" title="Көрсөтүү">👁</button>
+          </div>
+          <div class="pass-wrap">
+            <input type="password" id="regPassword2" minlength="6" autocomplete="new-password" placeholder="Сыр сөздү кайталаңыз" />
+            <button type="button" class="eye-btn" onclick="togglePass('regPassword2')" title="Көрсөтүү">👁</button>
+          </div>
+          <button type="button" class="btn btn-crimson" id="btnCompleteReg" onclick="completeRegistration()">Аккаунт түзүү</button>
+        </div>
+
+        <div class="notice" id="regNotice" style="margin-top: 0.65rem;"></div>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, getDocs, addDoc, doc, setDoc, query, where
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const ADMIN_EMAIL = "aristotelkg@gmail.com";
+    const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0bE2mmVt_i8IaqjcxgRBK1CMUpIhFJKzIcPnVD1Wi049a4xlL9NPQbUdMwWGjh3tUwg/exec";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
@@ -328,126 +567,292 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const TYPE_LABELS = {
-      cup: "Кубок",
-      speaker: "Мыкты спикер",
-      judge: "Мыкты калыс",
-      final: "Турнир"
+    let currentUser = null;
+    let currentLeagueFilter = "all";
+    let verifiedEmail = "";
+    let ratingCache = [
+      { name: "Айбек Токтогулов", club: "Манас ДК", league: "ky", points: 1240 },
+      { name: "Алина Сатыбалдиева", club: "АУЦА ДК", league: "ru", points: 1195 },
+      { name: "Нурсултан Эсенов", club: "КУУ Каганат", league: "ky", points: 1150 }
+    ];
+
+    window.openModal = (id) => document.getElementById(id).classList.add("open");
+    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+    window.togglePass = (inputId) => {
+      const el = document.getElementById(inputId);
+      el.type = el.type === "password" ? "text" : "password";
     };
 
-    let currentUser = null;
-
-    function renderHeaderSummary(data, email) {
-      cabName.textContent = data.name || "Дебатер";
-      cabMeta.textContent = `${data.club || "Клуб көрсөтүлгөн эмес"} • ${data.league || "Кыргыз лигасы"} • ${data.role || "Спикер"}`;
-      cabEmail.textContent = email || "";
+    function showRegStep(stepId) {
+      ["stepEmail", "stepCode", "stepPassword"].forEach(id => {
+        document.getElementById(id).classList.toggle("active", id === stepId);
+      });
     }
 
-    async function loadAchievements(uid) {
-      const snap = await getDocs(collection(db, "users", uid, "achievements"));
-      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    window.switchAuthMode = (mode) => {
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("loginForm").style.display = isLogin ? "grid" : "none";
+      document.getElementById("registerFlow").style.display = isLogin ? "none" : "block";
+      document.getElementById("loginNotice").textContent = "";
+      document.getElementById("regNotice").textContent = "";
+      if (!isLogin) {
+        verifiedEmail = "";
+        showRegStep("stepEmail");
+      }
+    };
 
-      const cups = items.filter(i => i.type === "cup").length;
-      const bestSpeaker = items.filter(i => i.type === "speaker").length;
-      const bestJudge = items.filter(i => i.type === "judge").length;
-      const tournaments = new Set(items.map(i => (i.tournament || "").trim()).filter(Boolean)).size;
+    async function callOtpScript(payload) {
+      const res = await fetch(OTP_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
 
-      kpiCups.textContent = cups;
-      kpiBestSpeaker.textContent = bestSpeaker;
-      kpiBestJudge.textContent = bestJudge;
-      kpiTournaments.textContent = tournaments;
-
-      await setDoc(doc(db, "users", uid), {
-        stats: { cups, bestSpeaker, bestJudge, tournaments }
-      }, { merge: true });
-
-      if (!items.length) {
-        achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер жок. Төмөнкү форма аркылуу турнир же сыйлык кошуңуз.</div>`;
+    window.sendOtpCode = async () => {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const notice = document.getElementById("regNotice");
+      const btn = document.getElementById("btnSendCode");
+      if (!email || !email.includes("@")) {
+        notice.textContent = "Туура электрондук почта жазыңыз.";
         return;
       }
+      btn.disabled = true;
+      notice.textContent = "Текшерилүүдө...";
+      try {
+        const q = query(collection(db, "users"), where("email", "==", email));
+        const existing = await getDocs(q);
+        if (!existing.empty) {
+          notice.textContent = "Бул почта мурун катталган! Жогорудан «Кирүү» бөлүмүнө өтүңүз.";
+          btn.disabled = false;
+          return;
+        }
 
-      achList.innerHTML = items.map(item => `
-        <div class="ach-item">
-          <div>
-            <div class="ach-title">${item.tournament} (${item.year || ""})</div>
-            <div class="ach-sub">${item.note || ""}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:0.45rem;">
-            <span class="ach-badge">${TYPE_LABELS[item.type] || "Жетишкендик"}</span>
-            <button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${item.id}">×</button>
-          </div>
+        notice.textContent = "Код жөнөтүлүүдө...";
+        const data = await callOtpScript({ action: "send", email });
+        if (!data.ok) throw new Error(data.error || "Жөнөтүү катасы");
+        document.getElementById("regEmailLabel").textContent = email;
+        showRegStep("stepCode");
+        notice.textContent = "6 орундуу код жөнөтүлдү (Спам папкасын да текшериңиз).";
+      } catch (err) {
+        notice.textContent = "Ката: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.verifyOtpCode = async () => {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const code = document.getElementById("regCode").value.trim();
+      const notice = document.getElementById("regNotice");
+      const btn = document.getElementById("btnVerifyCode");
+      if (code.length < 4) {
+        notice.textContent = "Кодду толук жазыңыз.";
+        return;
+      }
+      btn.disabled = true;
+      notice.textContent = "Код текшерилүүдө...";
+      try {
+        const data = await callOtpScript({ action: "verify", email, code });
+        if (!data.ok) throw new Error(data.error || "Код туура эмес");
+        verifiedEmail = email;
+        showRegStep("stepPassword");
+        notice.textContent = "Код туура! Эми сыр сөз коюңуз.";
+      } catch (err) {
+        notice.textContent = "Ката: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.completeRegistration = async () => {
+      const notice = document.getElementById("regNotice");
+      const pass1 = document.getElementById("regPassword").value;
+      const pass2 = document.getElementById("regPassword2").value;
+      if (!verifiedEmail) {
+        notice.textContent = "Алгач почтаны код менен ырастаңыз.";
+        return;
+      }
+      if (pass1.length < 6) {
+        notice.textContent = "Сыр сөз кеминде 6 символ болушу керек.";
+        return;
+      }
+      if (pass1 !== pass2) {
+        notice.textContent = "Сыр сөздөр дал келген жок.";
+        return;
+      }
+      const btn = document.getElementById("btnCompleteReg");
+      btn.disabled = true;
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, verifiedEmail, pass1);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          email: verifiedEmail,
+          emailVerifiedByOtp: true,
+          createdAt: Date.now()
+        });
+        verifiedEmail = "";
+        location.href = "cabinet.html";
+      } catch (err) {
+        if (err.code === "auth/email-already-in-use") {
+          notice.textContent = "Бул почта системада бар. «Кирүү» бөлүмүнөн кириңиз же сыр сөздү калыбына келтириңиз.";
+        } else {
+          notice.textContent = "Катталуу катасы: " + err.message;
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.resetUserPassword = async () => {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const notice = document.getElementById("loginNotice");
+      if (!email || !email.includes("@")) {
+        notice.textContent = "Алгач жогорудагы талаага почтаңызды жазыңыз.";
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        notice.textContent = "Жаңы сыр сөз коюу шилтемеси " + email + " почтасына жөнөтүлдү (Спамды да караңыз).";
+      } catch (err) {
+        notice.textContent = "Ката: " + err.message;
+      }
+    };
+
+    function renderRating() {
+      const tbody = document.getElementById("ratingBody");
+      const rows = ratingCache
+        .filter(r => currentLeagueFilter === "all" || r.league === currentLeagueFilter)
+        .sort((a, b) => Number(b.points) - Number(a.points));
+
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td><strong>${i + 1}</strong></td>
+          <td><strong>${r.name}</strong></td>
+          <td>${r.club}</td>
+          <td>${r.league === "ky" ? "Кыргыз лигасы" : "Орус лигасы"}</td>
+          <td style="color: var(--gold); font-weight: 800;">${r.points}</td>
+        </tr>
+      `).join("");
+    }
+
+    window.filterLeague = (league, btn) => {
+      currentLeagueFilter = league;
+      document.querySelectorAll("#rating .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderRating();
+    };
+
+    async function loadPublicData() {
+      try {
+        const rSnap = await getDocs(collection(db, "ratings"));
+        if (!rSnap.empty) ratingCache = rSnap.docs.map(d => d.data());
+      } catch (_) {}
+      renderRating();
+
+      const tGrid = document.getElementById("tournamentsGrid");
+      let tournaments = [
+        { name: "Kaganat Open Cup 2026", date: "28–29-декабрь, 2026", format: "БПФ", tabUrl: "#tab" }
+      ];
+      try {
+        const tSnap = await getDocs(collection(db, "tournaments"));
+        if (!tSnap.empty) tournaments = tSnap.docs.map(d => d.data());
+      } catch (_) {}
+      tGrid.innerHTML = tournaments.map(t => `
+        <div class="card">
+          <h3>${t.name}</h3>
+          <p style="margin: 0.4rem 0 1rem;">📅 ${t.date} • ⚖️ ${t.format}</p>
+          <a href="${t.tabUrl || '#tab'}" class="btn btn-gold btn-sm">Тэб / Каттоо</a>
         </div>
       `).join("");
 
-      achList.querySelectorAll("[data-del]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          await deleteDoc(doc(db, "users", uid, "achievements", btn.dataset.del));
-          loadAchievements(uid);
-        });
-      });
+      document.getElementById("archiveList").innerHTML = `
+        <div class="archive-item"><div><strong>Күзгү Кубок 2026</strong><div style="color:var(--text-muted);font-size:0.88rem;">Резолюциялар жана жыйынтыктар</div></div><a href="#tab" class="tab-btn">Ачуу →</a></div>
+      `;
+      document.getElementById("tabsGrid").innerHTML = `
+        <div class="card"><h3>Kaganat Winter Tab</h3><p style="margin:0.5rem 0 1rem;">Tabbycat сеткасы жана спикердик упайлар.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-crimson btn-sm">Tabbycat ↗</a></div>
+        <div class="card"><h3>Архивдик тэб</h3><p style="margin:0.5rem 0 1rem;">Өткөн раунддардын протоколу.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-outline btn-sm">Көрүү ↗</a></div>
+      `;
     }
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      if (!user) {
-        authGate.style.display = "block";
-        cabinetApp.style.display = "none";
-        btnLogout.style.display = "none";
-        return;
+      const bar = document.getElementById("authBar");
+      const adminPanel = document.getElementById("adminPanel");
+
+      if (user) {
+        bar.innerHTML = `
+          <a href="cabinet.html" class="btn btn-sm btn-outline">Жеке кабинетим</a>
+          <button class="btn btn-sm btn-crimson" onclick="logoutUser()">Чыгуу</button>
+        `;
+        adminPanel.classList.toggle("visible", (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase());
+      } else {
+        bar.innerHTML = `<button class="btn btn-sm btn-gold" onclick="openModal('authModal')">Кирүү / Каттоо</button>`;
+        adminPanel.classList.remove("visible");
       }
-
-      authGate.style.display = "none";
-      cabinetApp.style.display = "block";
-      btnLogout.style.display = "inline-flex";
-
-      const snap = await getDoc(doc(db, "users", user.uid));
-      const data = snap.exists() ? snap.data() : {};
-
-      pName.value = data.name || "";
-      pClub.value = data.club || "";
-      pLeague.value = data.league || "Кыргыз лигасы";
-      pRole.value = data.role || "Спикер";
-      pPhone.value = data.phone || "";
-
-      renderHeaderSummary(data, user.email);
-      loadAchievements(user.uid);
     });
 
-    profileForm.addEventListener("submit", async (e) => {
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
-      const payload = {
-        email: (currentUser.email || "").toLowerCase(),
-        name: pName.value.trim(),
-        club: pClub.value.trim(),
-        league: pLeague.value,
-        role: pRole.value,
-        phone: pPhone.value.trim()
-      };
-      await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
-      renderHeaderSummary(payload, currentUser.email);
-      profileNotice.textContent = "Профиль сакталды!";
+      const notice = document.getElementById("loginNotice");
+      const email = loginEmail.value.trim().toLowerCase();
+      try {
+        await signInWithEmailAndPassword(auth, email, loginPassword.value);
+        closeModal("authModal");
+      } catch (err) {
+        if (err.code === "auth/invalid-credential") {
+          notice.textContent = "Почта же сыр сөз туура эмес. 👁 баскычы менен текшериңиз же «Сыр сөздү унуттуңузбу?» басыңыз.";
+        } else {
+          notice.textContent = "Кирүү катасы: " + err.message;
+        }
+      }
     });
 
-    achForm.addEventListener("submit", async (e) => {
+    window.logoutUser = () => signOut(auth);
+
+    document.getElementById("organizeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
-      await addDoc(collection(db, "users", currentUser.uid, "achievements"), {
-        tournament: aTournament.value.trim(),
-        type: aType.value,
-        year: aYear.value.trim(),
-        note: aNote.value.trim(),
+      await addDoc(collection(db, "applications"), {
+        title: orgTitle.value,
+        club: orgClub.value,
+        format: orgFormat.value,
+        contact: orgContact.value,
         createdAt: Date.now()
       });
+      orgNotice.textContent = "Өтүнмө Firebase базасына жөнөтүлдү!";
       e.target.reset();
-      achNotice.textContent = "Кошулду!";
-      loadAchievements(currentUser.uid);
     });
 
-    btnLogout.addEventListener("click", async () => {
-      await signOut(auth);
-      location.href = "index.html";
+    document.getElementById("addRatingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "ratings"), {
+        name: rName.value,
+        club: rClub.value,
+        league: rLeague.value,
+        points: Number(rPoints.value)
+      });
+      adminNotice.textContent = "Спикер рейтингге кошулду!";
+      e.target.reset();
+      loadPublicData();
     });
+
+    document.getElementById("addTournamentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "tournaments"), {
+        name: tName.value,
+        date: tDate.value,
+        format: tFormat.value,
+        tabUrl: tTabUrl.value || "#tab"
+      });
+      adminNotice.textContent = "Турнир кошулду!";
+      e.target.reset();
+      loadPublicData();
+    });
+
+    loadPublicData();
   </script>
 </body>
 </html>
