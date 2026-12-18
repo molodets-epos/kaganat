@@ -570,11 +570,7 @@
     let currentUser = null;
     let currentLeagueFilter = "all";
     let verifiedEmail = "";
-    let ratingCache = [
-      { name: "Айбек Токтогулов", club: "Манас ДК", league: "ky", points: 1240 },
-      { name: "Алина Сатыбалдиева", club: "АУЦА ДК", league: "ru", points: 1195 },
-      { name: "Нурсултан Эсенов", club: "КУУ Каганат", league: "ky", points: 1150 }
-    ];
+    let ratingCache = [];
 
     window.openModal = (id) => document.getElementById(id).classList.add("open");
     window.closeModal = (id) => document.getElementById(id).classList.remove("open");
