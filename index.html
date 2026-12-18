@@ -272,7 +272,6 @@
 
     .notice { font-size: 0.88rem; color: var(--gold-bright); min-height: 1.2rem; }
 
-    /* Модалки кабинета и админки */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -450,7 +449,6 @@
         </form>
       </div>
 
-      <!-- Админ-панель (видна только админу) -->
       <div class="admin-panel" id="adminPanel">
         <h3 style="color: var(--gold); margin-bottom: 1rem;">Админ-панель (Firebase)</h3>
         <div class="grid-2">
@@ -481,7 +479,6 @@
 
   <footer>© 2026 КАГАНАТ — kaganat.kg</footer>
 
-  <!-- Модалка входа / регистрации -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <button class="modal-close" onclick="closeModal('authModal')">×</button>
@@ -498,7 +495,6 @@
     </div>
   </div>
 
-  <!-- Модалка профиля дебатера -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal">
       <button class="modal-close" onclick="closeModal('profileModal')">×</button>
@@ -536,8 +532,9 @@
     // ЗАМЕНИ НА СВОЮ АДМИНСКУЮ ПОЧТУ:
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
 
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
     const firebaseConfig = {
-      apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu520lbnbqWNZV94",
+      apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
       authDomain: "kaganat-debate.firebaseapp.com",
       projectId: "kaganat-debate",
       storageBucket: "kaganat-debate.firebasestorage.app",
