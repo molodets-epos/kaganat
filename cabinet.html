@@ -425,6 +425,44 @@
         phone: pPhone.value.trim()
       };
       await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
+              const clubRaw = (payload.club || "").trim().toLowerCase();
+    const isFreeSpeaker = ["", "free", "эркин спикер", "эркин спикерлер"].includes(clubRaw);
+
+
+    if (isFreeSpeaker) {
+      await setDoc(doc(db, "clubMembers", currentUser.uid), {
+        uid: currentUser.uid,
+        fullName: payload.name || payload.email,
+        email: payload.email,
+        clubId: "free",
+        clubName: "Эркин спикерлер",
+        status: "approved",
+        updatedAt: Date.now()
+      }, { merge: true });
+    } else {
+      const cSnap = await getDocs(collection(db, "clubs"));
+      const matchedClub = cSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .find(c => (c.name || "").trim().toLowerCase() === clubRaw);
+
+      if (matchedClub) {
+        const existingMember = await getDoc(doc(db, "clubMembers", currentUser.uid));
+        const alreadyApproved = existingMember.exists()
+          && existingMember.data().clubId === matchedClub.id
+          && existingMember.data().status === "approved";
+
+        await setDoc(doc(db, "clubMembers", currentUser.uid), {
+          uid: currentUser.uid,
+          fullName: payload.name || payload.email,
+          email: payload.email,
+          clubId: matchedClub.id,
+          clubName: matchedClub.name,
+          status: alreadyApproved ? "approved" : "pending",
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+    }
+
       renderHeaderSummary(payload, currentUser.email);
       profileNotice.textContent = "Профиль сакталды!";
     });
