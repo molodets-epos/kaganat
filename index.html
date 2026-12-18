@@ -255,6 +255,31 @@
     input::placeholder { color: #8295B2; }
     option { background: #0D1424; color: #fff; }
 
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-right: 2.8rem; }
+    .eye-btn {
+      position: absolute;
+      right: 0.75rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .eye-btn:hover { color: var(--gold); }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      text-decoration: underline;
+      cursor: pointer;
+      text-align: right;
+      justify-self: end;
+    }
+    .link-btn:hover { color: var(--gold); }
+
     .notice { font-size: 0.88rem; color: var(--gold-bright); min-height: 1.2rem; }
     .step-box { display: none; gap: 0.75rem; }
     .step-box.active { display: grid; }
@@ -461,7 +486,6 @@
 
   <footer>© 2026 КАГАНАТ — kaganat.kg</footer>
 
-  <!-- Модалка входа / регистрации (Почта -> Код -> Пароль) -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <button class="modal-close" onclick="closeModal('authModal')">×</button>
@@ -475,7 +499,11 @@
       <!-- Режим входа -->
       <form id="loginForm">
         <input type="email" id="loginEmail" placeholder="Электрондук почта" required />
-        <input type="password" id="loginPassword" placeholder="Сыр сөз" required />
+        <div class="pass-wrap">
+          <input type="password" id="loginPassword" placeholder="Сыр сөз" required />
+          <button type="button" class="eye-btn" onclick="togglePass('loginPassword')" title="Көрсөтүү">👁</button>
+        </div>
+        <button type="button" class="link-btn" onclick="resetUserPassword()">Сыр сөздү унуттуңузбу?</button>
         <button type="submit" class="btn btn-gold">Кирүү</button>
         <div class="notice" id="loginNotice"></div>
       </form>
@@ -498,8 +526,14 @@
 
         <div class="step-box" id="stepPassword">
           <div style="font-size: 0.85rem; color: var(--gold-bright);">Почта ырасталды. Эми сыр сөз ойлоп табыңыз:</div>
-          <input type="password" id="regPassword" minlength="6" placeholder="Сыр сөз (мин. 6 символ)" />
-          <input type="password" id="regPassword2" minlength="6" placeholder="Сыр сөздү кайталаңыз" />
+          <div class="pass-wrap">
+            <input type="password" id="regPassword" minlength="6" placeholder="Сыр сөз (мин. 6 символ)" />
+            <button type="button" class="eye-btn" onclick="togglePass('regPassword')" title="Көрсөтүү">👁</button>
+          </div>
+          <div class="pass-wrap">
+            <input type="password" id="regPassword2" minlength="6" placeholder="Сыр сөздү кайталаңыз" />
+            <button type="button" class="eye-btn" onclick="togglePass('regPassword2')" title="Көрсөтүү">👁</button>
+          </div>
           <button type="button" class="btn btn-crimson" id="btnCompleteReg" onclick="completeRegistration()">Аккаунт түзүү</button>
         </div>
 
@@ -537,13 +571,13 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-      createUserWithEmailAndPassword, signOut
+      createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, addDoc, doc, setDoc, getDoc
+      getFirestore, collection, getDocs, addDoc, doc, setDoc, getDoc, query, where
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const ADMIN_EMAIL = "admin@kaganat.kg";
+    const ADMIN_EMAIL = "aristotelkg@gmail.com";
     const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0bE2mmVt_i8IaqjcxgRBK1CMUpIhFJKzIcPnVD1Wi049a4xlL9NPQbUdMwWGjh3tUwg/exec";
 
     const firebaseConfig = {
@@ -571,6 +605,11 @@
 
     window.openModal = (id) => document.getElementById(id).classList.add("open");
     window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+    window.togglePass = (inputId) => {
+      const el = document.getElementById(inputId);
+      el.type = el.type === "password" ? "text" : "password";
+    };
 
     function showRegStep(stepId) {
       ["stepEmail", "stepCode", "stepPassword"].forEach(id => {
@@ -610,8 +649,18 @@
         return;
       }
       btn.disabled = true;
-      notice.textContent = "Код жөнөтүлүүдө...";
+      notice.textContent = "Текшерилүүдө...";
       try {
+        // Проверка в базе, не занята ли уже эта почта
+        const q = query(collection(db, "users"), where("email", "==", email));
+        const existing = await getDocs(q);
+        if (!existing.empty) {
+          notice.textContent = "Бул почта мурун катталган! Жогорудан «Кирүү» бөлүмүнө өтүңүз.";
+          btn.disabled = false;
+          return;
+        }
+
+        notice.textContent = "Код жөнөтүлүүдө...";
         const data = await callOtpScript({ action: "send", email });
         if (!data.ok) throw new Error(data.error || "Жөнөтүү катасы");
         document.getElementById("regEmailLabel").textContent = email;
@@ -669,7 +718,7 @@
       try {
         const cred = await createUserWithEmailAndPassword(auth, verifiedEmail, pass1);
         await setDoc(doc(db, "users", cred.user.uid), {
-          email: cred.user.email,
+          email: verifiedEmail,
           emailVerifiedByOtp: true,
           createdAt: Date.now()
         });
@@ -677,9 +726,28 @@
         closeModal("authModal");
         openProfile();
       } catch (err) {
-        notice.textContent = "Катталуу катасы: " + err.message;
+        if (err.code === "auth/email-already-in-use") {
+          notice.textContent = "Бул почта системада бар. «Кирүү» бөлүмүнөн кириңиз же сыр сөздү калыбына келтириңиз.";
+        } else {
+          notice.textContent = "Катталуу катасы: " + err.message;
+        }
       } finally {
         btn.disabled = false;
+      }
+    };
+
+    window.resetUserPassword = async () => {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const notice = document.getElementById("loginNotice");
+      if (!email || !email.includes("@")) {
+        notice.textContent = "Алгач жогорудагы талаага почтаңызды жазыңыз.";
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        notice.textContent = "Жаңы сыр сөз коюу шилтемеси " + email + " почтасына жөнөтүлдү (Спамды да караңыз).";
+      } catch (err) {
+        notice.textContent = "Ката: " + err.message;
       }
     };
 
@@ -749,7 +817,7 @@
           <button class="btn btn-sm btn-outline" onclick="openProfile()">Профиль</button>
           <button class="btn btn-sm btn-crimson" onclick="logoutUser()">Чыгуу</button>
         `;
-        adminPanel.classList.toggle("visible", user.email === ADMIN_EMAIL);
+        adminPanel.classList.toggle("visible", user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
       } else {
         bar.innerHTML = `<button class="btn btn-sm btn-gold" onclick="openModal('authModal')">Кирүү / Каттоо</button>`;
         adminPanel.classList.remove("visible");
@@ -759,11 +827,16 @@
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const notice = document.getElementById("loginNotice");
+      const email = loginEmail.value.trim().toLowerCase();
       try {
-        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
+        await signInWithEmailAndPassword(auth, email, loginPassword.value);
         closeModal("authModal");
       } catch (err) {
-        notice.textContent = "Кирүү катасы: " + err.message;
+        if (err.code === "auth/invalid-credential") {
+          notice.textContent = "Почта же сыр сөз туура эмес. 👁 баскычы менен текшериңиз же «Сыр сөздү унуттуңузбу?» басыңыз.";
+        } else {
+          notice.textContent = "Кирүү катасы: " + err.message;
+        }
       }
     });
 
@@ -786,7 +859,7 @@
     document.getElementById("profileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       await setDoc(doc(db, "users", currentUser.uid), {
-        email: currentUser.email,
+        email: currentUser.email.toLowerCase(),
         name: pName.value,
         club: pClub.value,
         league: pLeague.value,
