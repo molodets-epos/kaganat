@@ -255,7 +255,10 @@
             </div>
             <div>
               <label for="pClub">Дебат клубу</label>
-              <input type="text" id="pClub" required />
+                    <select id="pClub" required>
+        <option value="free">Эркин спикерлер</option>
+      </select>
+
             </div>
             <div>
               <label for="pLeague">Лига</label>
@@ -402,9 +405,21 @@
 
       const snap = await getDoc(doc(db, "users", user.uid));
       const data = snap.exists() ? snap.data() : {};
+            const clubSelect = document.getElementById("pClub");
+      const clubsSnap = await getDocs(collection(db, "clubs"));
+      const clubsList = clubsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      clubSelect.innerHTML = [
+        `<option value="free">Эркин спикерлер</option>`,
+        ...clubsList.map(c => `<option value="${c.id}">${c.name}</option>`)
+      ].join("");
+
+      const memberSnap = await getDoc(doc(db, "clubMembers", user.uid));
+      const currentClubId = memberSnap.exists() ? memberSnap.data().clubId : (data.clubId || "free");
+      clubSelect.value = [...clubSelect.options].some(o => o.value === currentClubId) ? currentClubId : "free";
+
 
       pName.value = data.name || "";
-      pClub.value = data.club || "";
       pLeague.value = data.league || "Кыргыз лигасы";
       pRole.value = data.role || "Спикер";
       pPhone.value = data.phone || "";
@@ -413,58 +428,63 @@
       loadAchievements(user.uid);
     });
 
-    profileForm.addEventListener("submit", async (e) => {
+        profileForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
-      const payload = {
-        email: (currentUser.email || "").toLowerCase(),
-        name: pName.value.trim(),
-        club: pClub.value.trim(),
-        league: pLeague.value,
-        role: pRole.value,
-        phone: pPhone.value.trim()
-      };
-      await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
-              const clubRaw = (payload.club || "").trim().toLowerCase();
-    const isFreeSpeaker = ["", "free", "эркин спикер", "эркин спикерлер"].includes(clubRaw);
 
+      try {
+        const selectedClubId = pClub.value || "free";
+        const selectedClubName = pClub.options[pClub.selectedIndex]?.textContent || "Эркин спикерлер";
 
-    if (isFreeSpeaker) {
-      await setDoc(doc(db, "clubMembers", currentUser.uid), {
-        uid: currentUser.uid,
-        fullName: payload.name || payload.email,
-        email: payload.email,
-        clubId: "free",
-        clubName: "Эркин спикерлер",
-        status: "approved",
-        updatedAt: Date.now()
-      }, { merge: true });
-    } else {
-      const cSnap = await getDocs(collection(db, "clubs"));
-      const matchedClub = cSnap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
-        .find(c => (c.name || "").trim().toLowerCase() === clubRaw);
+        const payload = {
+          email: (currentUser.email || "").toLowerCase(),
+          name: pName.value.trim(),
+          clubId: selectedClubId,
+          club: selectedClubName,
+          league: pLeague.value,
+          role: pRole.value,
+          phone: pPhone.value.trim()
+        };
 
-      if (matchedClub) {
-        const existingMember = await getDoc(doc(db, "clubMembers", currentUser.uid));
-        const alreadyApproved = existingMember.exists()
-          && existingMember.data().clubId === matchedClub.id
-          && existingMember.data().status === "approved";
+        await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
 
-        await setDoc(doc(db, "clubMembers", currentUser.uid), {
-          uid: currentUser.uid,
-          fullName: payload.name || payload.email,
-          email: payload.email,
-          clubId: matchedClub.id,
-          clubName: matchedClub.name,
-          status: alreadyApproved ? "approved" : "pending",
-          updatedAt: Date.now()
-        }, { merge: true });
+        if (selectedClubId === "free") {
+          await setDoc(doc(db, "clubMembers", currentUser.uid), {
+            uid: currentUser.uid,
+            fullName: payload.name || payload.email,
+            email: payload.email,
+            clubId: "free",
+            clubName: "Эркин спикерлер",
+            status: "approved",
+            updatedAt: Date.now()
+          }, { merge: true });
+          profileNotice.textContent = "Профиль сакталды! Сиз «Эркин спикерлер» тизмесиндесиз.";
+        } else {
+          const existingMember = await getDoc(doc(db, "clubMembers", currentUser.uid));
+          const alreadyApproved = existingMember.exists()
+            && existingMember.data().clubId === selectedClubId
+            && existingMember.data().status === "approved";
+
+          await setDoc(doc(db, "clubMembers", currentUser.uid), {
+            uid: currentUser.uid,
+            fullName: payload.name || payload.email,
+            email: payload.email,
+            clubId: selectedClubId,
+            clubName: selectedClubName,
+            status: alreadyApproved ? "approved" : "pending",
+            updatedAt: Date.now()
+          }, { merge: true });
+
+          profileNotice.textContent = alreadyApproved
+            ? "Профиль сакталды!"
+            : "Заявка жөнөтүлдү! Координатордун ырастоосун күтүңүз.";
+        }
+
+        renderHeaderSummary(payload, currentUser.email);
+      } catch (err) {
+        console.error(err);
+        profileNotice.textContent = "Ката: " + err.message;
       }
-    }
-
-      renderHeaderSummary(payload, currentUser.email);
-      profileNotice.textContent = "Профиль сакталды!";
     });
 
     achForm.addEventListener("submit", async (e) => {
