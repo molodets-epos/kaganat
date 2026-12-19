@@ -401,11 +401,11 @@
       </div>
       <div class="hero-card">
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
-        <h3 class="brand-font" style="color: var(--gold);">КАГАНАТ дебаттык клубу</h3>
+                <h3 class="brand-font" style="color: var(--gold);">Каганат санариптик платформасы</h3>
         <div class="stats-row">
-          <div><div class="stat-num" id="statClubs">24+</div><div class="stat-label">Клубдар</div></div>
-          <div><div class="stat-num" id="statSpeakers">480+</div><div class="stat-label">Спикерлер</div></div>
-          <div><div class="stat-num" id="statTournaments">36+</div><div class="stat-label">Турнирлер</div></div>
+          <div><div class="stat-num" id="statClubs">—</div><div class="stat-label">Клубдар</div></div>
+          <div><div class="stat-num" id="statSpeakers">—</div><div class="stat-label">Дебатчылар</div></div>
+          <div><div class="stat-num" id="statTournaments">—</div><div class="stat-label">Турнирлер</div></div>
         </div>
       </div>
     </div>
@@ -1070,12 +1070,17 @@
           ]);
           clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
           members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        } catch (_) {}
+                } catch (_) {}
+
+        document.getElementById("statClubs").textContent = String(clubs.length);
+        document.getElementById("statSpeakers").textContent = String(usersListCache.length);
+        document.getElementById("statTournaments").textContent = String(tournamentsCache.length);
 
         const allClubs = [
           ...clubs,
           { id: "free", name: "Эркин спикерлер", coordinatorName: "Клубсуз дебатчылар", isFree: true }
         ];
+
 
         cGrid.innerHTML = allClubs.map(c => {
           const clubMembers = members
