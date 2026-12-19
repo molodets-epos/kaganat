@@ -544,60 +544,93 @@
       renderHeaderSummary(data, email);
     }
 
-    async function loadClubNotifications(user, clubsList) {
+        async function loadClubNotifications(user, clubsList) {
       const userEmail = (user.email || "").trim().toLowerCase();
       const isAdmin = userEmail === ADMIN_EMAIL;
       const managedClubIds = clubsList
         .filter(c => (c.coordinatorEmail || "").trim().toLowerCase() === userEmail)
         .map(c => c.id);
 
-      if (!isAdmin && !managedClubIds.length) {
-        notifWrapEl.style.display = "none";
-        return;
-      }
-
+      const canModerate = isAdmin || managedClubIds.length > 0;
       notifWrapEl.style.display = "inline-flex";
 
-      const pendingSnap = await getDocs(
-        query(collection(db, "clubMembers"), where("status", "==", "pending"))
-      );
+      const chunks = [];
+      let badgeCount = 0;
 
-      const requests = pendingSnap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
-        .filter(r => r.clubId && r.clubId !== "free" && (isAdmin || managedClubIds.includes(r.clubId)));
+      if (canModerate) {
+        const pendingSnap = await getDocs(
+          query(collection(db, "clubMembers"), where("status", "==", "pending"))
+        );
 
-      if (requests.length > 0) {
-        notifBadgeEl.textContent = String(requests.length);
+        const requests = pendingSnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(r => r.clubId && r.clubId !== "free" && (isAdmin || managedClubIds.includes(r.clubId)));
+
+        badgeCount += requests.length;
+
+        for (const req of requests) {
+          chunks.push(`
+            <div class="notif-item">
+              <div class="notif-info">
+                <div class="notif-name">${req.fullName || req.email || "Дебатчы"}</div>
+                <div class="notif-club">${req.clubName || req.clubId} • Өтүнмө</div>
+              </div>
+              <div class="notif-actions">
+                <button type="button" class="act-btn act-approve" title="Ырастоо" data-approve="${req.id}" data-club="${req.clubName || ""}">✓</button>
+                <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject="${req.id}">✕</button>
+              </div>
+            </div>
+          `);
+        }
+      }
+
+      const selfSnap = await getDoc(doc(db, "clubMembers", user.uid));
+      if (selfSnap.exists()) {
+        const selfData = selfSnap.data();
+        const hasUnreadDecision =
+          selfData.decisionSeen === false &&
+          (selfData.decisionStatus === "approved" || selfData.decisionStatus === "rejected");
+
+        if (hasUnreadDecision) {
+          badgeCount += 1;
+          const isApproved = selfData.decisionStatus === "approved";
+          chunks.push(`
+            <div class="notif-item">
+              <div class="notif-info">
+                <div class="notif-name">${isApproved ? "Өтүнмө ырасталды" : "Өтүнмө четке кагылды"}</div>
+                <div class="notif-club">${selfData.decisionClubName || selfData.clubName || "Клуб"}</div>
+              </div>
+              <div class="notif-actions">
+                <button type="button" class="act-btn act-approve" title="Окудум" data-seen="1">✓</button>
+              </div>
+            </div>
+          `);
+        }
+      }
+
+      if (badgeCount > 0) {
+        notifBadgeEl.textContent = String(badgeCount);
         notifBadgeEl.style.display = "inline-flex";
       } else {
         notifBadgeEl.style.display = "none";
       }
 
-      if (!requests.length) {
-        notifListEl.innerHTML = `<div class="meta" style="font-size:0.84rem;">Жаңы өтүнмөлөр жок.</div>`;
-        return;
-      }
-
-      notifListEl.innerHTML = requests.map(req => `
-        <div class="notif-item">
-          <div class="notif-info">
-            <div class="notif-name">${req.fullName || req.email || "Дебатчы"}</div>
-            <div class="notif-club">${req.clubName || req.clubId}</div>
-          </div>
-          <div class="notif-actions">
-            <button type="button" class="act-btn act-approve" title="Ырастоо" data-approve="${req.id}">✓</button>
-            <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject="${req.id}">✕</button>
-          </div>
-        </div>
-      `).join("");
+      notifListEl.innerHTML = chunks.length
+        ? chunks.join("")
+        : `<div class="meta" style="font-size:0.84rem;">Жаңы билдирмелер жок.</div>`;
 
       notifListEl.querySelectorAll("[data-approve]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
           btn.disabled = true;
           const memberId = btn.dataset.approve;
+          const clubName = btn.dataset.club || "Клуб";
           await setDoc(doc(db, "clubMembers", memberId), {
             status: "approved",
+            decisionStatus: "approved",
+            decisionClubName: clubName,
+            decisionSeen: false,
+            decisionAt: Date.now(),
             updatedAt: Date.now()
           }, { merge: true });
           await loadClubNotifications(user, clubsList);
@@ -609,11 +642,17 @@
           e.stopPropagation();
           btn.disabled = true;
           const memberId = btn.dataset.reject;
+          const memberDoc = await getDoc(doc(db, "clubMembers", memberId));
+          const prevClubName = memberDoc.exists() ? (memberDoc.data().clubName || "Клуб") : "Клуб";
           await Promise.all([
             setDoc(doc(db, "clubMembers", memberId), {
               clubId: "free",
               clubName: "Эркин спикерлер",
               status: "approved",
+              decisionStatus: "rejected",
+              decisionClubName: prevClubName,
+              decisionSeen: false,
+              decisionAt: Date.now(),
               updatedAt: Date.now()
             }, { merge: true }),
             setDoc(doc(db, "users", memberId), {
@@ -621,6 +660,17 @@
               club: "Эркин спикерлер"
             }, { merge: true })
           ]);
+          await loadClubNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-seen]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          await setDoc(doc(db, "clubMembers", user.uid), {
+            decisionSeen: true
+          }, { merge: true });
           await loadClubNotifications(user, clubsList);
         });
       });
@@ -803,15 +853,19 @@
 
           const autoApprove = alreadyApproved || isCoordinator || isAdmin;
 
-          await setDoc(doc(db, "clubMembers", currentUser.uid), {
+                    await setDoc(doc(db, "clubMembers", currentUser.uid), {
             uid: currentUser.uid,
             fullName: payload.name || payload.email,
             email: payload.email,
             clubId: selectedClubId,
             clubName: selectedClubName,
             status: autoApprove ? "approved" : "pending",
+            decisionStatus: autoApprove ? "approved" : null,
+            decisionClubName: selectedClubName,
+            decisionSeen: true,
             updatedAt: Date.now()
           }, { merge: true });
+
 
           profileNotice.textContent = isCoordinator
             ? "Профиль сакталды! Сиз бул клубдун координатору катары кошулдуңуз."
