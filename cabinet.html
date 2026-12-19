@@ -539,15 +539,18 @@
                 <option value="">Жүктөлүүдө...</option>
               </select>
             </div>
-            <div>
-              <label for="aType">Сыйлык / Статус</label>
+                        <div>
+              <label for="aType">Ээлеген оруну</label>
               <select id="aType">
-                <option value="cup">Кубок / Чемпион</option>
+                <option value="cup">1-орун (Жеңүүчү)</option>
+                <option value="place2">2-орун</option>
+                <option value="place3">3-орун</option>
                 <option value="speaker">Мыкты спикер</option>
                 <option value="judge">Мыкты калыс</option>
-                <option value="final">Финалист / Катышуу</option>
+                <option value="final">Финалист / Катышуучу</option>
               </select>
             </div>
+
             <div>
               <label for="aNote">Кошумча (милдеттүү эмес)</label>
               <input type="text" id="aNote" placeholder="Мис. 1-орун, орточо спикердик 78.4" />
@@ -636,11 +639,13 @@
 
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
 
-    const TYPE_LABELS = {
-      cup: "Кубок",
+        const TYPE_LABELS = {
+      cup: "1-орун • Жеңүүчү",
+      place2: "2-орун",
+      place3: "3-орун",
       speaker: "Мыкты спикер",
       judge: "Мыкты калыс",
-      final: "Турнир"
+      final: "Финалист / Катышуучу"
     };
 
     const authGateEl = document.getElementById("authGate");
