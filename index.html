@@ -357,7 +357,7 @@
     }
     .admin-panel.visible { display: block; }
 
-    footer { background: #050810; color: var(--text-muted); padding: 2rem 1.5rem; text-align: center; border-top: 1px solid var(--border); }
+    footer { background: #f8fafc; color: var(--text-main); padding: 2rem 1.5rem; text-align: center; border-top: 1px solid var(--border); }
 
     @media (max-width: 860px) {
       .hero-inner, .org-box { grid-template-columns: 1fr; }
@@ -365,6 +365,88 @@
     @media (max-width: 520px) {
       .name-row { grid-template-columns: 1fr; }
     }
+    /* 1. Тонкий чёрный кыргызский орнамент на белом фоне */
+body {
+  background-color: #ffffff !important;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(217, 119, 6, 0.08), transparent 36%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%230f172a' stroke-opacity='0.055' stroke-width='1.4'%3E%3Cpath d='M60 8 L86 34 L60 60 L34 34 Z'/%3E%3Cpath d='M60 60 L86 86 L60 112 L34 86 Z'/%3E%3Cpath d='M8 60 L34 34 L60 60 L34 86 Z'/%3E%3Cpath d='M60 60 L86 34 L112 60 L86 86 Z'/%3E%3Ccircle cx='60' cy='60' r='8'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-attachment: fixed;
+  color: #0f172a !important;
+}
+
+/* 2. Контрастная шапка и читаемые ссылки + кнопка кабинета */
+header, .navbar, nav {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+
+header a, .navbar a, nav a, .nav-links a {
+  color: #0f172a !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+
+header a:hover, .nav-links a:hover {
+  color: #b45309 !important;
+}
+
+#authBar a,
+#authBar button,
+#authBar .btn,
+a[href*="cabinet"],
+.cabinet-btn {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border: 1px solid #0f172a !important;
+  opacity: 1 !important;
+}
+
+
+/* 3. Читаемый заголовок в hero (если hero остаётся тёмным/контрастным) */
+.hero h1, .hero h1 span, .hero-title, section.hero h1 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* 4. Разные мягкие оттенки для «прямоугольников» (карточек) */
+section {
+  background: transparent !important;
+}
+
+#about .card,
+.about-grid .card,
+section:has(#about) .card {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%) !important;
+  border: 1px solid #f59e0b55 !important;
+}
+
+#clubs .card,
+#clubsList .card,
+.clubs-grid .card {
+  background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+  border: 1px solid #0284c744 !important;
+}
+
+.card:nth-child(3n+1) {
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%) !important;
+  border-color: #eab30855 !important;
+}
+
+.card:nth-child(3n+2) {
+  background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%) !important;
+  border-color: #0d948844 !important;
+}
+
+.card:nth-child(3n) {
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%) !important;
+  border-color: #2563eb44 !important;
+}
+
+.card, .archive-item, .table-wrap {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+  color: #0f172a !important;
+}
   </style>
 </head>
 <body>
