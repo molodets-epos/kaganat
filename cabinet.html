@@ -100,7 +100,6 @@
     }
     .user-link:hover { color: var(--gold-bright); border-bottom-color: var(--gold-bright); }
 
-    /* Колокольчик и окно уведомлений */
     .notif-wrap {
       position: relative;
       display: inline-flex;
@@ -143,7 +142,7 @@
       position: fixed;
       top: 68px;
       right: 12px;
-      width: 340px;
+      width: 350px;
       max-width: calc(100vw - 24px);
       background: #0E1628;
       border: 1px solid var(--border-strong);
@@ -168,7 +167,7 @@
     .notif-list {
       display: grid;
       gap: 0.6rem;
-      max-height: 320px;
+      max-height: 360px;
       overflow-y: auto;
     }
 
@@ -361,6 +360,11 @@
       align-items: flex-start;
       gap: 0.75rem;
     }
+    .ach-item.pending-item {
+      border-style: dashed;
+      border-color: rgba(244, 196, 78, 0.4);
+      opacity: 0.88;
+    }
     .ach-badge {
       font-size: 0.76rem;
       font-weight: 700;
@@ -369,6 +373,10 @@
       background: rgba(244, 196, 78, 0.16);
       color: var(--gold-bright);
       white-space: nowrap;
+    }
+    .ach-badge.pending-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93C5FD;
     }
     .ach-title { font-weight: 700; font-size: 0.98rem; }
     .ach-sub { color: var(--text-muted); font-size: 0.84rem; margin-top: 0.2rem; }
@@ -385,7 +393,6 @@
       text-align: center;
     }
 
-    /* Модальное окно редактирования профиля */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -526,18 +533,26 @@
 
           <form id="achForm" style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border);">
             <strong style="color:var(--gold-bright);font-size:0.95rem;">Жаңы жетишкендик / турнир кошуу</strong>
-            <input type="text" id="aTournament" placeholder="Турнирдин аталышы (мис. Kaganat Open 2026)" required />
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;">
+            <div>
+              <label for="aTournamentSelect">Турнирди тизмеден тандаңыз</label>
+              <select id="aTournamentSelect" required>
+                <option value="">Жүктөлүүдө...</option>
+              </select>
+            </div>
+            <div>
+              <label for="aType">Сыйлык / Статус</label>
               <select id="aType">
                 <option value="cup">Кубок / Чемпион</option>
                 <option value="speaker">Мыкты спикер</option>
                 <option value="judge">Мыкты калыс</option>
                 <option value="final">Финалист / Катышуу</option>
               </select>
-              <input type="text" id="aYear" placeholder="Жылы (мис. 2026)" required />
             </div>
-            <input type="text" id="aNote" placeholder="Кошумча (мис. 1-орун, орточо спикердик 78.4)" />
-            <button type="submit" class="btn btn-crimson">Тизмеге кошуу</button>
+            <div>
+              <label for="aNote">Кошумча (милдеттүү эмес)</label>
+              <input type="text" id="aNote" placeholder="Мис. 1-орун, орточо спикердик 78.4" />
+            </div>
+            <button type="submit" class="btn btn-crimson" id="btnAddAch">Тизмеге кошуу</button>
             <div class="notice" id="achNotice"></div>
           </form>
         </section>
@@ -638,9 +653,14 @@
     const notifListEl = document.getElementById("notifList");
     const editModalEl = document.getElementById("editProfileModal");
     const clubLockHintEl = document.getElementById("clubLockHint");
+    const aTournamentSelectEl = document.getElementById("aTournamentSelect");
 
     let currentUser = null;
+    let isCurrentAdmin = false;
     let cachedClubsList = [];
+    let cachedTournamentsList = [];
+    let approvedAchCache = [];
+    let pendingAchReqCache = [];
     let currentProfile = {};
     let currentMemberStatus = "approved";
     let isClubLocked = false;
@@ -747,7 +767,24 @@
       viewClubPending.style.display = isPending ? "inline-block" : "none";
     }
 
-    async function loadClubNotifications(user, clubsList) {
+    function populateTournamentsSelect(list) {
+      const sorted = [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (!sorted.length) {
+        aTournamentSelectEl.innerHTML = `<option value="">Азырынча турнирлер кошула элек</option>`;
+        document.getElementById("btnAddAch").disabled = true;
+        return;
+      }
+      document.getElementById("btnAddAch").disabled = false;
+      aTournamentSelectEl.innerHTML = [
+        `<option value="">— Турнирди тандаңыз —</option>`,
+        ...sorted.map(t => {
+          const yr = t.year ? ` (${t.year})` : "";
+          return `<option value="${esc(t.id)}">${esc(t.name)}${esc(yr)}</option>`;
+        })
+      ].join("");
+    }
+
+    async function loadNotifications(user, clubsList) {
       const userEmail = (user.email || "").trim().toLowerCase();
       const isAdmin = userEmail === ADMIN_EMAIL;
       const managedClubIds = clubsList
@@ -760,18 +797,19 @@
       const chunks = [];
       let badgeCount = 0;
 
+      // 1. Модерация заявок в клубы и заявок на жетишкендиктер
       if (canModerate) {
-        const pendingSnap = await getDocs(
-          query(collection(db, "clubMembers"), where("status", "==", "pending"))
-        );
+        const [pendingClubsSnap, pendingAchSnap] = await Promise.all([
+          getDocs(query(collection(db, "clubMembers"), where("status", "==", "pending"))),
+          getDocs(query(collection(db, "achievementRequests"), where("status", "==", "pending")))
+        ]);
 
-        const requests = pendingSnap.docs
+        const clubRequests = pendingClubsSnap.docs
           .map(d => ({ id: d.id, ...d.data() }))
           .filter(r => r.clubId && r.clubId !== "free" && (isAdmin || managedClubIds.includes(r.clubId)));
 
-        badgeCount += requests.length;
-
-        for (const req of requests) {
+        badgeCount += clubRequests.length;
+        for (const req of clubRequests) {
           const reqName = formatFullName(req) || req.email || "Дебатчы";
           chunks.push(`
             <div class="notif-item">
@@ -779,39 +817,91 @@
                 <div class="notif-name">
                   <a href="profile.html?uid=${encodeURIComponent(req.id)}" class="user-link">${esc(reqName)}</a>
                 </div>
-                <div class="notif-club">${esc(req.clubName || req.clubId)} • Өтүнмө</div>
+                <div class="notif-club">${esc(req.clubName || req.clubId)} • Клубга өтүнмө</div>
               </div>
               <div class="notif-actions">
-                <button type="button" class="act-btn act-approve" title="Ырастоо" data-approve="${esc(req.id)}" data-club="${esc(req.clubName || "")}">✓</button>
-                <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject="${esc(req.id)}">✕</button>
+                <button type="button" class="act-btn act-approve" title="Ырастоо" data-approve-club="${esc(req.id)}" data-club="${esc(req.clubName || "")}">✓</button>
+                <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject-club="${esc(req.id)}">✕</button>
+              </div>
+            </div>
+          `);
+        }
+
+        const achRequests = pendingAchSnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(r => isAdmin || (r.uid !== user.uid && managedClubIds.includes(r.clubId)));
+
+        badgeCount += achRequests.length;
+        for (const req of achRequests) {
+          const reqName = req.fullName || req.email || "Дебатчы";
+          const typeLbl = TYPE_LABELS[req.type] || "Жетишкендик";
+          const notePart = req.note ? ` • ${req.note}` : "";
+          chunks.push(`
+            <div class="notif-item">
+              <div class="notif-info">
+                <div class="notif-name">
+                  <a href="profile.html?uid=${encodeURIComponent(req.uid)}" class="user-link">${esc(reqName)}</a>
+                </div>
+                <div class="notif-club">${esc(req.tournament)} (${esc(req.year || "")}) • ${esc(typeLbl)}${esc(notePart)}</div>
+              </div>
+              <div class="notif-actions">
+                <button type="button" class="act-btn act-approve" title="Ырастоо" data-approve-ach="${esc(req.id)}">✓</button>
+                <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject-ach="${esc(req.id)}">✕</button>
               </div>
             </div>
           `);
         }
       }
 
-      const selfSnap = await getDoc(doc(db, "clubMembers", user.uid));
-      if (selfSnap.exists()) {
-        const selfData = selfSnap.data();
-        const hasUnreadDecision =
+      // 2. Личные уведомления участника (клуб + жетишкендиктер)
+      const [selfClubSnap, selfAchReqSnap] = await Promise.all([
+        getDoc(doc(db, "clubMembers", user.uid)),
+        getDocs(query(collection(db, "achievementRequests"), where("uid", "==", user.uid)))
+      ]);
+
+      if (selfClubSnap.exists()) {
+        const selfData = selfClubSnap.data();
+        const hasUnreadClubDecision =
           selfData.decisionSeen === false &&
           (selfData.decisionStatus === "approved" || selfData.decisionStatus === "rejected");
 
-        if (hasUnreadDecision) {
+        if (hasUnreadClubDecision) {
           badgeCount += 1;
           const isApproved = selfData.decisionStatus === "approved";
           chunks.push(`
             <div class="notif-item">
               <div class="notif-info">
-                <div class="notif-name">${isApproved ? "Өтүнмө ырасталды" : "Өтүнмө четке кагылды"}</div>
+                <div class="notif-name">${isApproved ? "Клубга өтүнмө ырасталды" : "Клубга өтүнмө четке кагылды"}</div>
                 <div class="notif-club">${esc(selfData.decisionClubName || selfData.clubName || "Клуб")}</div>
               </div>
               <div class="notif-actions">
-                <button type="button" class="act-btn act-approve" title="Окудум" data-seen="1">✓</button>
+                <button type="button" class="act-btn act-approve" title="Окудум" data-seen-club="1">✓</button>
               </div>
             </div>
           `);
         }
+      }
+
+      const selfAchReqs = selfAchReqSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const unreadAchDecisions = selfAchReqs.filter(
+        r => r.decisionSeen === false && (r.status === "approved" || r.status === "rejected")
+      );
+
+      badgeCount += unreadAchDecisions.length;
+      for (const dec of unreadAchDecisions) {
+        const isApproved = dec.status === "approved";
+        const typeLbl = TYPE_LABELS[dec.type] || "Жетишкендик";
+        chunks.push(`
+          <div class="notif-item">
+            <div class="notif-info">
+              <div class="notif-name">${isApproved ? "Жетишкендик ырасталды" : "Жетишкендик четке кагылды"}</div>
+              <div class="notif-club">${esc(dec.tournament)} (${esc(dec.year || "")}) • ${esc(typeLbl)}</div>
+            </div>
+            <div class="notif-actions">
+              <button type="button" class="act-btn act-approve" title="Окудум" data-seen-ach="${esc(dec.id)}">✓</button>
+            </div>
+          </div>
+        `);
       }
 
       if (badgeCount > 0) {
@@ -825,11 +915,12 @@
         ? chunks.join("")
         : `<div class="meta" style="font-size:0.84rem;">Жаңы билдирмелер жок.</div>`;
 
-      notifListEl.querySelectorAll("[data-approve]").forEach(btn => {
+      // Обработчики клубных заявок
+      notifListEl.querySelectorAll("[data-approve-club]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
           btn.disabled = true;
-          const memberId = btn.dataset.approve;
+          const memberId = btn.dataset.approveClub;
           const clubName = btn.dataset.club || "Клуб";
           await setDoc(doc(db, "clubMembers", memberId), {
             status: "approved",
@@ -839,15 +930,15 @@
             decisionAt: Date.now(),
             updatedAt: Date.now()
           }, { merge: true });
-          await loadClubNotifications(user, clubsList);
+          await loadNotifications(user, clubsList);
         });
       });
 
-      notifListEl.querySelectorAll("[data-reject]").forEach(btn => {
+      notifListEl.querySelectorAll("[data-reject-club]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
           btn.disabled = true;
-          const memberId = btn.dataset.reject;
+          const memberId = btn.dataset.rejectClub;
           const memberDoc = await getDoc(doc(db, "clubMembers", memberId));
           const prevClubName = memberDoc.exists() ? (memberDoc.data().clubName || "Клуб") : "Клуб";
 
@@ -867,69 +958,161 @@
             updatedAt: Date.now()
           }, { merge: true });
 
-          await loadClubNotifications(user, clubsList);
+          await loadNotifications(user, clubsList);
         });
       });
 
-      notifListEl.querySelectorAll("[data-seen]").forEach(btn => {
+      // Обработчики заявок на жетишкендиктер
+      notifListEl.querySelectorAll("[data-approve-ach]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          const reqId = btn.dataset.approveAch;
+          try {
+            const reqSnap = await getDoc(doc(db, "achievementRequests", reqId));
+            if (reqSnap.exists()) {
+              const r = reqSnap.data();
+              await setDoc(doc(db, "users", r.uid, "achievements", reqId), {
+                tournamentId: r.tournamentId || "",
+                tournament: r.tournament || "",
+                year: r.year || "",
+                type: r.type || "final",
+                note: r.note || "",
+                approvedBy: userEmail,
+                createdAt: r.createdAt || Date.now()
+              });
+              await setDoc(doc(db, "achievementRequests", reqId), {
+                status: "approved",
+                decisionSeen: false,
+                decisionAt: Date.now(),
+                updatedAt: Date.now()
+              }, { merge: true });
+            }
+          } catch (err) {
+            console.error(err);
+            alert("Ырастоодо ката кетти: " + err.message);
+          }
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-reject-ach]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          const reqId = btn.dataset.rejectAch;
+          try {
+            await setDoc(doc(db, "achievementRequests", reqId), {
+              status: "rejected",
+              decisionSeen: false,
+              decisionAt: Date.now(),
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.error(err);
+            alert("Четке кагууда ката кетти: " + err.message);
+          }
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      // Отметка «Окудум»
+      notifListEl.querySelectorAll("[data-seen-club]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
           btn.disabled = true;
           await setDoc(doc(db, "clubMembers", user.uid), {
             decisionSeen: true
           }, { merge: true });
-          await loadClubNotifications(user, clubsList);
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-seen-ach]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          const reqId = btn.dataset.seenAch;
+          await setDoc(doc(db, "achievementRequests", reqId), {
+            decisionSeen: true
+          }, { merge: true });
+          await loadNotifications(user, clubsList);
         });
       });
     }
 
-    function renderAchievementsUI(items) {
-      const cups = items.filter(i => i.type === "cup").length;
-      const bestSpeaker = items.filter(i => i.type === "speaker").length;
-      const bestJudge = items.filter(i => i.type === "judge").length;
-      const tournaments = new Set(items.map(i => (i.tournament || "").trim()).filter(Boolean)).size;
+    function renderAchievementsUI(approvedItems, pendingItems = []) {
+      const cups = approvedItems.filter(i => i.type === "cup").length;
+      const bestSpeaker = approvedItems.filter(i => i.type === "speaker").length;
+      const bestJudge = approvedItems.filter(i => i.type === "judge").length;
+      const tournaments = new Set(approvedItems.map(i => (i.tournament || "").trim()).filter(Boolean)).size;
 
       kpiCups.textContent = cups;
       kpiBestSpeaker.textContent = bestSpeaker;
       kpiBestJudge.textContent = bestJudge;
       kpiTournaments.textContent = tournaments;
 
-      if (!items.length) {
-        achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер жок. Төмөнкү форма аркылуу турнир же сыйлык кошуңуз.</div>`;
+      if (!approvedItems.length && !pendingItems.length) {
+        achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер жок. Төмөнкү тизмеден турнир тандап өтүнмө жөнөтүңүз.</div>`;
         return { cups, bestSpeaker, bestJudge, tournaments };
       }
 
-      achList.innerHTML = items.map(item => `
+      const approvedHtml = approvedItems.map(item => `
         <div class="ach-item">
           <div>
-            <div class="ach-title">${esc(item.tournament)} (${esc(item.year || "")})</div>
+            <div class="ach-title">${esc(item.tournament)}${item.year ? ` (${esc(item.year)})` : ""}</div>
             <div class="ach-sub">${esc(item.note || "")}</div>
           </div>
           <div style="display:flex;align-items:center;gap:0.45rem;">
             <span class="ach-badge">${esc(TYPE_LABELS[item.type] || "Жетишкендик")}</span>
-            <button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${esc(item.id)}">×</button>
+            ${isCurrentAdmin ? `<button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${esc(item.id)}" title="Өчүрүү">×</button>` : ""}
           </div>
         </div>
       `).join("");
 
-      achList.querySelectorAll("[data-del]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          if (!currentUser) return;
-          await deleteDoc(doc(db, "users", currentUser.uid, "achievements", btn.dataset.del));
-          await loadAchievements(currentUser.uid);
+      const pendingHtml = pendingItems.map(item => `
+        <div class="ach-item pending-item">
+          <div>
+            <div class="ach-title">${esc(item.tournament)}${item.year ? ` (${esc(item.year)})` : ""}</div>
+            <div class="ach-sub">${esc(item.note || "Координатордун же админдин ырастоосун күтүүдө")}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;justify-content:flex-end;">
+            <span class="ach-badge">${esc(TYPE_LABELS[item.type] || "Жетишкендик")}</span>
+            <span class="ach-badge pending-badge">Текшерүүдө</span>
+          </div>
+        </div>
+      `).join("");
+
+      achList.innerHTML = approvedHtml + pendingHtml;
+
+      if (isCurrentAdmin) {
+        achList.querySelectorAll("[data-del]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!currentUser) return;
+            await deleteDoc(doc(db, "users", currentUser.uid, "achievements", btn.dataset.del));
+            await loadAchievements(currentUser.uid);
+          });
         });
-      });
+      }
 
       return { cups, bestSpeaker, bestJudge, tournaments };
     }
 
     async function loadAchievements(uid) {
-      const snap = await getDocs(collection(db, "users", uid, "achievements"));
-      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      const stats = renderAchievementsUI(items);
+      const [achSnap, reqSnap] = await Promise.all([
+        getDocs(collection(db, "users", uid, "achievements")),
+        getDocs(query(collection(db, "achievementRequests"), where("uid", "==", uid)))
+      ]);
+
+      approvedAchCache = achSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      pendingAchReqCache = reqSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(r => r.status === "pending");
+
+      const stats = renderAchievementsUI(approvedAchCache, pendingAchReqCache);
 
       try {
-        localStorage.setItem(`kaganat_ach_${uid}`, JSON.stringify(items));
+        localStorage.setItem(`kaganat_ach_${uid}`, JSON.stringify(approvedAchCache));
       } catch (_) {}
 
       setDoc(doc(db, "users", uid), { stats }, { merge: true }).catch(() => {});
@@ -939,16 +1122,17 @@
       currentUser = user;
 
       if (!user) {
+        isCurrentAdmin = false;
         btnLogoutEl.style.display = "none";
         notifWrapEl.style.display = "none";
         showGate();
         return;
       }
 
+      isCurrentAdmin = (user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
       btnLogoutEl.style.display = "inline-flex";
       document.getElementById("myPublicProfileBtn").href = `profile.html?uid=${encodeURIComponent(user.uid)}`;
 
-      const isAdmin = (user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
       const cacheKey = `kaganat_cabinet_${user.uid}`;
       const achCacheKey = `kaganat_ach_${user.uid}`;
       const clubSelect = document.getElementById("pClub");
@@ -963,28 +1147,32 @@
       if (cached) {
         currentProfile = cached;
         currentMemberStatus = cached.memberStatus || "approved";
-        isClubLocked = !isAdmin && Boolean(cached.clubId && cached.clubId !== "free");
+        isClubLocked = !isCurrentAdmin && Boolean(cached.clubId && cached.clubId !== "free");
         if (cached.clubId && cached.club) {
           clubSelect.innerHTML = `<option value="${esc(cached.clubId)}">${esc(cached.club)}</option>`;
           clubSelect.value = cached.clubId;
         }
         renderProfileView(cached, user.email, currentMemberStatus);
         if (Array.isArray(cachedAch)) {
-          renderAchievementsUI(cachedAch);
+          renderAchievementsUI(cachedAch, []);
         }
         showCabinet();
       }
 
       try {
-        const [snap, clubsSnap, memberSnap, achSnap] = await Promise.all([
+        const [snap, clubsSnap, memberSnap, tourSnap, achSnap, achReqSnap] = await Promise.all([
           getDoc(doc(db, "users", user.uid)),
           getDocs(collection(db, "clubs")),
           getDoc(doc(db, "clubMembers", user.uid)),
-          getDocs(collection(db, "users", user.uid, "achievements"))
+          getDocs(collection(db, "tournaments")),
+          getDocs(collection(db, "users", user.uid, "achievements")),
+          getDocs(query(collection(db, "achievementRequests"), where("uid", "==", user.uid)))
         ]);
 
         const data = snap.exists() ? snap.data() : {};
         cachedClubsList = clubsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        cachedTournamentsList = tourSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        populateTournamentsSelect(cachedTournamentsList);
 
         clubSelect.innerHTML = [
           `<option value="free">Эркин спикерлер</option>`,
@@ -1014,20 +1202,24 @@
           memberStatus: currentMemberStatus
         };
 
-        isClubLocked = !isAdmin && clubSelect.value !== "free";
+        isClubLocked = !isCurrentAdmin && clubSelect.value !== "free";
 
-        const achItems = achSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const stats = renderAchievementsUI(achItems);
+        approvedAchCache = achSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        pendingAchReqCache = achReqSnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(r => r.status === "pending");
+
+        const stats = renderAchievementsUI(approvedAchCache, pendingAchReqCache);
 
         try {
           localStorage.setItem(cacheKey, JSON.stringify(currentProfile));
-          localStorage.setItem(achCacheKey, JSON.stringify(achItems));
+          localStorage.setItem(achCacheKey, JSON.stringify(approvedAchCache));
         } catch (_) {}
 
         renderProfileView(currentProfile, user.email, currentMemberStatus);
         showCabinet();
 
-        await loadClubNotifications(user, cachedClubsList);
+        await loadNotifications(user, cachedClubsList);
         setDoc(doc(db, "users", user.uid), { stats }, { merge: true }).catch(() => {});
       } catch (err) {
         console.error(err);
@@ -1045,8 +1237,6 @@
 
       try {
         const userEmail = (currentUser.email || "").trim().toLowerCase();
-        const isAdmin = userEmail === ADMIN_EMAIL;
-
         const lastName = pLastName.value.trim();
         const firstName = pFirstName.value.trim();
         const fullName = `${lastName} ${firstName}`.trim();
@@ -1108,7 +1298,7 @@
             && existingMember.data().clubId === selectedClubId
             && existingMember.data().status === "approved";
 
-          const autoApprove = alreadyApproved || isCoordinator || isAdmin;
+          const autoApprove = alreadyApproved || isCoordinator || isCurrentAdmin;
           nextStatus = autoApprove ? "approved" : "pending";
 
           await setDoc(doc(db, "clubMembers", currentUser.uid), {
@@ -1126,11 +1316,11 @@
             updatedAt: Date.now()
           }, { merge: true });
 
-          if (!isAdmin) isClubLocked = true;
+          if (!isCurrentAdmin) isClubLocked = true;
 
           resultMsg = isCoordinator
             ? "Профиль сакталды! Сиз бул клубдун координатору катары кошулдуңуз."
-            : alreadyApproved || isAdmin
+            : alreadyApproved || isCurrentAdmin
               ? "Профиль сакталды!"
               : "Өтүнмө жөнөтүлдү! Координатордун ырастоосун күтүңүз.";
         }
@@ -1145,7 +1335,7 @@
         renderProfileView(currentProfile, currentUser.email, currentMemberStatus);
         profileNotice.textContent = resultMsg;
         closeEditModal();
-        await loadClubNotifications(currentUser, cachedClubsList);
+        await loadNotifications(currentUser, cachedClubsList);
       } catch (err) {
         console.error(err);
         modalNotice.textContent = "Ката: " + err.message;
@@ -1157,16 +1347,72 @@
     achForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
-      await addDoc(collection(db, "users", currentUser.uid, "achievements"), {
-        tournament: aTournament.value.trim(),
-        type: aType.value,
-        year: aYear.value.trim(),
-        note: aNote.value.trim(),
-        createdAt: Date.now()
-      });
-      e.target.reset();
-      achNotice.textContent = "Кошулду!";
-      await loadAchievements(currentUser.uid);
+
+      const selectedTourId = aTournamentSelectEl.value;
+      const tour = cachedTournamentsList.find(t => t.id === selectedTourId);
+      if (!tour) {
+        achNotice.textContent = "Тизмеден турнирди тандаңыз.";
+        return;
+      }
+
+      const type = aType.value;
+      const note = aNote.value.trim();
+      const year = tour.year || "";
+
+      const alreadyExists =
+        approvedAchCache.some(a => (a.tournamentId === tour.id || a.tournament === tour.name) && a.type === type) ||
+        pendingAchReqCache.some(r => r.tournamentId === tour.id && r.type === type);
+
+      if (alreadyExists) {
+        achNotice.textContent = "Бул турнир боюнча ушундай жетишкендик мурун кошулган же текшерүүдө.";
+        return;
+      }
+
+      const btn = document.getElementById("btnAddAch");
+      btn.disabled = true;
+      achNotice.textContent = "Жөнөтүлүүдө...";
+
+      try {
+        if (isCurrentAdmin) {
+          await addDoc(collection(db, "users", currentUser.uid, "achievements"), {
+            tournamentId: tour.id,
+            tournament: tour.name,
+            year,
+            type,
+            note,
+            approvedBy: ADMIN_EMAIL,
+            createdAt: Date.now()
+          });
+          achNotice.textContent = "Жетишкендик тизмеге кошулду!";
+        } else {
+          await addDoc(collection(db, "achievementRequests"), {
+            uid: currentUser.uid,
+            fullName: formatFullName(currentProfile) || currentUser.email,
+            email: (currentUser.email || "").toLowerCase(),
+            clubId: currentProfile.clubId || "free",
+            clubName: currentProfile.club || "Эркин спикерлер",
+            tournamentId: tour.id,
+            tournament: tour.name,
+            year,
+            type,
+            note,
+            status: "pending",
+            decisionSeen: true,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+          achNotice.textContent = "Өтүнмө жөнөтүлдү! Координатор же админ ырастагандан кийин профилге кошулат.";
+        }
+
+        e.target.reset();
+        await loadAchievements(currentUser.uid);
+        await loadNotifications(currentUser, cachedClubsList);
+      } catch (err) {
+        console.error(err);
+        achNotice.textContent = "Ката: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     btnLogoutEl.addEventListener("click", async () => {
