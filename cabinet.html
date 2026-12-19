@@ -99,12 +99,15 @@
     }
 
     #cabinetLoader {
-      min-height: 60vh;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
-      font-weight: 600;
+      background: var(--bg-dark);
+      font-size: 1.2rem;
+      font-weight: 700;
       color: var(--gold-bright);
       letter-spacing: 0.02em;
     }
@@ -216,6 +219,8 @@
   </style>
 </head>
 <body>
+  <div id="cabinetLoader">Жүктөлүүдө...</div>
+
   <header>
     <div class="nav-wrap">
       <a href="index.html" class="brand">
@@ -231,8 +236,6 @@
   </header>
 
   <main class="container">
-    <div id="cabinetLoader">Жүктөлүүдө...</div>
-
     <div class="gate" id="authGate" style="display:none;">
       <h1 style="color:var(--gold);margin-bottom:0.6rem;">Жеке кабинетим</h1>
       <p class="meta" style="margin-bottom:1.25rem;">Профилди жана жетишкендиктерди көрүү үчүн аккаунтка кириңиз.</p>
@@ -350,28 +353,34 @@
       final: "Турнир"
     };
 
-    const loaderEl = document.getElementById("cabinetLoader");
     const authGateEl = document.getElementById("authGate");
     const cabinetAppEl = document.getElementById("cabinetApp");
     const btnLogoutEl = document.getElementById("btnLogout");
 
     let currentUser = null;
 
+    function hideLoader() {
+      const loader = document.getElementById("cabinetLoader");
+      if (loader) loader.remove();
+    }
+
     function showCabinet() {
-      loaderEl.style.display = "none";
       authGateEl.style.display = "none";
       cabinetAppEl.style.display = "block";
+      hideLoader();
     }
 
     function showGate() {
-      loaderEl.style.display = "none";
       cabinetAppEl.style.display = "none";
       authGateEl.style.display = "block";
+      hideLoader();
     }
 
     function renderHeaderSummary(data, email) {
-      cabName.textContent = data.name || "Дебатчы";
-      cabMeta.textContent = `${data.club || "Клуб көрсөтүлгөн эмес"} • ${data.league || "Кыргыз лигасы"} • ${data.role || "Спикер"}`;
+      cabName.textContent = data.name || "";
+      cabMeta.textContent = data.club
+        ? `${data.club} • ${data.league || "Кыргыз лигасы"} • ${data.role || "Спикер"}`
+        : "";
       cabEmail.textContent = email || "";
     }
 
@@ -432,7 +441,7 @@
         localStorage.setItem(`kaganat_ach_${uid}`, JSON.stringify(items));
       } catch (_) {}
 
-      await setDoc(doc(db, "users", uid), { stats }, { merge: true });
+      setDoc(doc(db, "users", uid), { stats }, { merge: true }).catch(() => {});
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -502,7 +511,7 @@
         applyProfileData(mergedData, user.email);
         showCabinet();
 
-        await setDoc(doc(db, "users", user.uid), { stats }, { merge: true });
+        setDoc(doc(db, "users", user.uid), { stats }, { merge: true }).catch(() => {});
       } catch (err) {
         console.error(err);
         showCabinet();
