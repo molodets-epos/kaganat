@@ -459,11 +459,20 @@
             updatedAt: Date.now()
           }, { merge: true });
           profileNotice.textContent = "Профиль сакталды! Сиз «Эркин спикерлер» тизмесиндесиз.";
-        } else {
-          const existingMember = await getDoc(doc(db, "clubMembers", currentUser.uid));
+                } else {
+          const [existingMember, clubSnap] = await Promise.all([
+            getDoc(doc(db, "clubMembers", currentUser.uid)),
+            getDoc(doc(db, "clubs", selectedClubId))
+          ]);
+
+          const clubData = clubSnap.exists() ? clubSnap.data() : {};
+          const isCoordinator = (clubData.coordinatorEmail || "").trim().toLowerCase() === payload.email;
+          const isAdmin = payload.email === "aristotelkg@gmail.com";
           const alreadyApproved = existingMember.exists()
             && existingMember.data().clubId === selectedClubId
             && existingMember.data().status === "approved";
+
+          const autoApprove = alreadyApproved || isCoordinator || isAdmin;
 
           await setDoc(doc(db, "clubMembers", currentUser.uid), {
             uid: currentUser.uid,
@@ -471,14 +480,17 @@
             email: payload.email,
             clubId: selectedClubId,
             clubName: selectedClubName,
-            status: alreadyApproved ? "approved" : "pending",
+            status: autoApprove ? "approved" : "pending",
             updatedAt: Date.now()
           }, { merge: true });
 
-          profileNotice.textContent = alreadyApproved
-            ? "Профиль сакталды!"
-            : "Заявка жөнөтүлдү! Координатордун ырастоосун күтүңүз.";
+          profileNotice.textContent = isCoordinator
+            ? "Профиль сакталды! Сиз бул клубдун координатору катары кошулдуңуз."
+            : alreadyApproved || isAdmin
+              ? "Профиль сакталды!"
+              : "Өтүнмө жөнөтүлдү! Координатордун ырастоосун күтүңүз.";
         }
+
 
         renderHeaderSummary(payload, currentUser.email);
       } catch (err) {
