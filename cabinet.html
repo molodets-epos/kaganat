@@ -92,6 +92,125 @@
     .btn-crimson { background: linear-gradient(135deg, #E63946, var(--crimson)); color: #fff; }
     .btn-outline { background: rgba(255,255,255,0.06); color: #fff; border: 1px solid var(--border-strong); }
 
+    /* Колокольчик и окно уведомлений */
+    .notif-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .notif-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border-strong);
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-dark);
+    }
+
+    .notif-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 340px;
+      max-width: 90vw;
+      background: #0E1628;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 1rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: none;
+      z-index: 120;
+    }
+
+    .notif-popover.open { display: block; }
+
+    .notif-head {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--gold);
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .notif-list {
+      display: grid;
+      gap: 0.6rem;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .notif-item {
+      background: rgba(7, 11, 20, 0.8);
+      border: 1px solid rgba(244, 196, 78, 0.18);
+      border-radius: 12px;
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .notif-info { min-width: 0; }
+    .notif-name { font-weight: 700; font-size: 0.88rem; color: #fff; }
+    .notif-club { font-size: 0.78rem; color: var(--text-muted); }
+
+    .notif-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .act-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .act-approve {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .act-reject {
+      background: rgba(217, 43, 58, 0.2);
+      color: #FF6B78;
+      border: 1px solid rgba(217, 43, 58, 0.45);
+    }
+
     .container {
       max-width: 1140px;
       margin: 0 auto;
@@ -227,7 +346,21 @@
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
         <span class="brand-font">КАГАНАТ</span>
       </a>
-      <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+      <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
+        <div class="notif-wrap" id="notifWrap" style="display:none;">
+          <button type="button" class="notif-btn" id="notifBtn" aria-label="Билдирмелер">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notif-badge" id="notifBadge">0</span>
+          </button>
+          <div class="notif-popover" id="notifPopover">
+            <div class="notif-head">Клубга кошулуу өтүнмөлөрү</div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+
         <a href="index.html" class="btn btn-outline">Башкы бет</a>
         <a href="index.html#rating" class="btn btn-outline">Рейтинг</a>
         <button type="button" class="btn btn-crimson" id="btnLogout" style="display:none;">Чыгуу</button>
@@ -329,7 +462,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc
+      getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, query, where
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -346,6 +479,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const ADMIN_EMAIL = "aristotelkg@gmail.com";
+
     const TYPE_LABELS = {
       cup: "Кубок",
       speaker: "Мыкты спикер",
@@ -356,8 +491,25 @@
     const authGateEl = document.getElementById("authGate");
     const cabinetAppEl = document.getElementById("cabinetApp");
     const btnLogoutEl = document.getElementById("btnLogout");
+    const notifWrapEl = document.getElementById("notifWrap");
+    const notifBtnEl = document.getElementById("notifBtn");
+    const notifBadgeEl = document.getElementById("notifBadge");
+    const notifPopoverEl = document.getElementById("notifPopover");
+    const notifListEl = document.getElementById("notifList");
 
     let currentUser = null;
+    let cachedClubsList = [];
+
+    notifBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      notifPopoverEl.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!notifWrapEl.contains(e.target)) {
+        notifPopoverEl.classList.remove("open");
+      }
+    });
 
     function hideLoader() {
       const loader = document.getElementById("cabinetLoader");
@@ -390,6 +542,88 @@
       pRole.value = data.role || "Спикер";
       pPhone.value = data.phone || "";
       renderHeaderSummary(data, email);
+    }
+
+    async function loadClubNotifications(user, clubsList) {
+      const userEmail = (user.email || "").trim().toLowerCase();
+      const isAdmin = userEmail === ADMIN_EMAIL;
+      const managedClubIds = clubsList
+        .filter(c => (c.coordinatorEmail || "").trim().toLowerCase() === userEmail)
+        .map(c => c.id);
+
+      if (!isAdmin && !managedClubIds.length) {
+        notifWrapEl.style.display = "none";
+        return;
+      }
+
+      notifWrapEl.style.display = "inline-flex";
+
+      const pendingSnap = await getDocs(
+        query(collection(db, "clubMembers"), where("status", "==", "pending"))
+      );
+
+      const requests = pendingSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(r => r.clubId && r.clubId !== "free" && (isAdmin || managedClubIds.includes(r.clubId)));
+
+      if (requests.length > 0) {
+        notifBadgeEl.textContent = String(requests.length);
+        notifBadgeEl.style.display = "inline-flex";
+      } else {
+        notifBadgeEl.style.display = "none";
+      }
+
+      if (!requests.length) {
+        notifListEl.innerHTML = `<div class="meta" style="font-size:0.84rem;">Жаңы өтүнмөлөр жок.</div>`;
+        return;
+      }
+
+      notifListEl.innerHTML = requests.map(req => `
+        <div class="notif-item">
+          <div class="notif-info">
+            <div class="notif-name">${req.fullName || req.email || "Дебатчы"}</div>
+            <div class="notif-club">${req.clubName || req.clubId}</div>
+          </div>
+          <div class="notif-actions">
+            <button type="button" class="act-btn act-approve" title="Ырастоо" data-approve="${req.id}">✓</button>
+            <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject="${req.id}">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      notifListEl.querySelectorAll("[data-approve]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          const memberId = btn.dataset.approve;
+          await setDoc(doc(db, "clubMembers", memberId), {
+            status: "approved",
+            updatedAt: Date.now()
+          }, { merge: true });
+          await loadClubNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-reject]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          const memberId = btn.dataset.reject;
+          await Promise.all([
+            setDoc(doc(db, "clubMembers", memberId), {
+              clubId: "free",
+              clubName: "Эркин спикерлер",
+              status: "approved",
+              updatedAt: Date.now()
+            }, { merge: true }),
+            setDoc(doc(db, "users", memberId), {
+              clubId: "free",
+              club: "Эркин спикерлер"
+            }, { merge: true })
+          ]);
+          await loadClubNotifications(user, clubsList);
+        });
+      });
     }
 
     function renderAchievementsUI(items) {
@@ -449,6 +683,7 @@
 
       if (!user) {
         btnLogoutEl.style.display = "none";
+        notifWrapEl.style.display = "none";
         showGate();
         return;
       }
@@ -487,11 +722,11 @@
         ]);
 
         const data = snap.exists() ? snap.data() : {};
-        const clubsList = clubsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        cachedClubsList = clubsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
         clubSelect.innerHTML = [
           `<option value="free">Эркин спикерлер</option>`,
-          ...clubsList.map(c => `<option value="${c.id}">${c.name}</option>`)
+          ...cachedClubsList.map(c => `<option value="${c.id}">${c.name}</option>`)
         ].join("");
 
         const currentClubId = memberSnap.exists() ? memberSnap.data().clubId : (data.clubId || "free");
@@ -511,6 +746,7 @@
         applyProfileData(mergedData, user.email);
         showCabinet();
 
+        await loadClubNotifications(user, cachedClubsList);
         setDoc(doc(db, "users", user.uid), { stats }, { merge: true }).catch(() => {});
       } catch (err) {
         console.error(err);
@@ -560,7 +796,7 @@
 
           const clubData = clubSnap.exists() ? clubSnap.data() : {};
           const isCoordinator = (clubData.coordinatorEmail || "").trim().toLowerCase() === payload.email;
-          const isAdmin = payload.email === "aristotelkg@gmail.com";
+          const isAdmin = payload.email === ADMIN_EMAIL;
           const alreadyApproved = existingMember.exists()
             && existingMember.data().clubId === selectedClubId
             && existingMember.data().status === "approved";
@@ -585,6 +821,7 @@
         }
 
         renderHeaderSummary(payload, currentUser.email);
+        await loadClubNotifications(currentUser, cachedClubsList);
       } catch (err) {
         console.error(err);
         profileNotice.textContent = "Ката: " + err.message;
