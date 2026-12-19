@@ -6,40 +6,44 @@
   <title>КАГАНАТ — Кыргыз дебат коомчулугунун платформасы</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-dark: #070B14;
-      --bg-section: #0D1424;
-      --surface: rgba(20, 30, 52, 0.82);
-      --gold: #F4C44E;
-      --gold-bright: #FFE08A;
-      --crimson: #D92B3A;
-      --crimson-glow: rgba(217, 43, 58, 0.28);
-      --royal-glow: rgba(37, 99, 235, 0.25);
-      --text-main: #F8FAFC;
-      --text-muted: #9FB0C9;
-      --border: rgba(244, 196, 78, 0.18);
-      --border-strong: rgba(244, 196, 78, 0.45);
-    }
+          :root {
+        --bg-dark: #ffffff;
+        --bg-section: #ffffff;
+        --surface: #f8fafc;
+        --gold: #d97706;
+        --gold-bright: #f59e0b;
+        --crimson: #dc2626;
+        --crimson-glow: rgba(220, 38, 38, 0.12);
+        --royal-glow: rgba(14, 165, 233, 0.12);
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+      }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
+      body {
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+        background-color: var(--bg-dark);
+        color: var(--text-main);
+        line-height: 1.65;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
 
-    h1, h2, h3, .brand-font { font-family: 'Playfair Display', serif; }
+      h1, h2, h3, .brand-font {
+        font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+        letter-spacing: -0.02em;
+      }
+
 
     header {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: rgba(7, 11, 20, 0.92);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
