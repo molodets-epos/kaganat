@@ -527,16 +527,17 @@
               <input type="url" id="tTabUrl" placeholder="Tabbycat шилтемеси (милдеттүү эмес)" />
             </div>
             <div style="font-size:0.82rem;color:var(--gold-bright);margin-top:0.2rem;">Жеңүүчүлөр (азыр белгисиз болсо бош калтырыңыз):</div>
-            <div class="name-row">
+                        <div class="name-row">
               <div>
-                <span class="field-lbl">Чемпион 1</span>
+                <span class="field-lbl">1-орун (Жеңүүчү 1)</span>
                 <select id="tChamp1" class="winner-select"></select>
               </div>
               <div>
-                <span class="field-lbl">Чемпион 2</span>
+                <span class="field-lbl">1-орун (Жеңүүчү 2)</span>
                 <select id="tChamp2" class="winner-select"></select>
               </div>
             </div>
+
             <div class="name-row">
               <div>
                 <span class="field-lbl">Мыкты спикер</span>
@@ -971,9 +972,10 @@
         const champLinks = [w.champion1, w.champion2]
           .filter(Boolean)
           .map(uid => makeProfileLink(uid, formatUserName(usersById[uid] || { name: "Дебатчы" })));
-        if (champLinks.length) {
-          winnerLines.push(`<div>🏆 <strong>Чемпиондор:</strong> ${champLinks.join(", ")}</div>`);
+                if (champLinks.length) {
+          winnerLines.push(`<div>🏆 <strong>Жеңүүчүлөр (1-орун):</strong> ${champLinks.join(", ")}</div>`);
         }
+
         if (w.bestSpeaker) {
           winnerLines.push(`<div>🎤 <strong>Мыкты спикер:</strong> ${makeProfileLink(w.bestSpeaker, formatUserName(usersById[w.bestSpeaker] || { name: "Дебатчы" }))}</div>`);
         }
@@ -1241,8 +1243,9 @@
         });
 
         const awardsToGrant = [];
-        if (champion1) awardsToGrant.push({ uid: champion1, type: "cup", note: "Чемпион" });
-        if (champion2 && champion2 !== champion1) awardsToGrant.push({ uid: champion2, type: "cup", note: "Чемпион" });
+        if (champion1) awardsToGrant.push({ uid: champion1, type: "cup", note: "1-орун (Жеңүүчү)" });
+        if (champion2 && champion2 !== champion1) awardsToGrant.push({ uid: champion2, type: "cup", note: "1-орун (Жеңүүчү)" });
+
         if (bestSpeaker) awardsToGrant.push({ uid: bestSpeaker, type: "speaker", note: "Мыкты спикер" });
         if (bestJudge) awardsToGrant.push({ uid: bestJudge, type: "judge", note: "Мыкты калыс" });
 
