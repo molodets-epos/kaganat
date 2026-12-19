@@ -91,6 +91,14 @@
     .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #070B14; }
     .btn-crimson { background: linear-gradient(135deg, #E63946, var(--crimson)); color: #fff; }
     .btn-outline { background: rgba(255,255,255,0.06); color: #fff; border: 1px solid var(--border-strong); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .user-link {
+      color: #fff;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(244, 196, 78, 0.45);
+    }
+    .user-link:hover { color: var(--gold-bright); border-bottom-color: var(--gold-bright); }
 
     /* Колокольчик и окно уведомлений */
     .notif-wrap {
@@ -132,19 +140,19 @@
     }
 
     .notif-popover {
-  position: fixed;
-  top: 68px;
-  right: 12px;
-  width: 340px;
-  max-width: calc(100vw - 24px);
-  background: #0E1628;
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-  padding: 1rem;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
-  display: none;
-  z-index: 120;
-}
+      position: fixed;
+      top: 68px;
+      right: 12px;
+      width: 340px;
+      max-width: calc(100vw - 24px);
+      background: #0E1628;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 1rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
+      display: none;
+      z-index: 120;
+    }
 
     .notif-popover.open { display: block; }
 
@@ -165,19 +173,19 @@
     }
 
     .notif-item {
-      background: rgba(7, 11, 20, 0.8);
+      background: rgba(7, 11, 20, 0.85);
       border: 1px solid rgba(244, 196, 78, 0.18);
       border-radius: 12px;
       padding: 0.7rem 0.8rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.65rem;
     }
 
-    .notif-info { min-width: 0; }
-    .notif-name { font-weight: 700; font-size: 0.88rem; color: #fff; }
-    .notif-club { font-size: 0.78rem; color: var(--text-muted); }
+    .notif-info { min-width: 0; flex: 1; }
+    .notif-name { font-weight: 700; font-size: 0.88rem; color: #fff; overflow-wrap: anywhere; }
+    .notif-club { font-size: 0.78rem; color: var(--text-muted); overflow-wrap: anywhere; }
 
     .notif-actions {
       display: flex;
@@ -283,7 +291,43 @@
     }
     .panel h2 { font-size: 1.35rem; color: var(--gold); margin-bottom: 1rem; }
 
+    .profile-view {
+      display: grid;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+    .pv-row {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(244, 196, 78, 0.16);
+      border-radius: 12px;
+      padding: 0.72rem 0.95rem;
+    }
+    .pv-lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pv-val {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #fff;
+      margin-top: 0.15rem;
+      overflow-wrap: anywhere;
+    }
+    .pending-tag {
+      display: inline-block;
+      margin-top: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(244, 196, 78, 0.16);
+      color: var(--gold-bright);
+    }
+
     form { display: grid; gap: 0.8rem; }
+    .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
     label { font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem; }
     input, select {
       width: 100%;
@@ -295,7 +339,16 @@
       font-family: inherit;
       font-size: 0.93rem;
     }
+    select:disabled, input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
     option { background: #0D1424; color: #fff; }
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      margin-top: 0.3rem;
+    }
 
     .ach-list { display: grid; gap: 0.75rem; }
     .ach-item {
@@ -332,8 +385,50 @@
       text-align: center;
     }
 
+    /* Модальное окно редактирования профиля */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: #0F172A;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 1.65rem;
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute;
+      top: 0.9rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .modal h3 {
+      color: var(--gold);
+      font-size: 1.35rem;
+      margin-bottom: 1rem;
+    }
+
     @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .name-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -356,7 +451,7 @@
             <span class="notif-badge" id="notifBadge">0</span>
           </button>
           <div class="notif-popover" id="notifPopover">
-            <div class="notif-head">Клубга кошулуу өтүнмөлөрү</div>
+            <div class="notif-head">Билдирмелер</div>
             <div class="notif-list" id="notifList"></div>
           </div>
         </div>
@@ -383,6 +478,7 @@
           <div class="meta" id="cabEmail"></div>
         </div>
         <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <a href="#" class="btn btn-outline" id="myPublicProfileBtn">Менин профилим</a>
           <a href="index.html#tournaments" class="btn btn-gold">Турнирлер</a>
         </div>
       </section>
@@ -396,41 +492,32 @@
 
       <div class="layout">
         <section class="panel">
-          <h2>Профилди өзгөртүү</h2>
-          <form id="profileForm">
-            <div>
-              <label for="pName">Аты-жөнү</label>
-              <input type="text" id="pName" required />
+          <h2>Профиль маалыматтары</h2>
+          <div class="profile-view">
+            <div class="pv-row">
+              <div class="pv-lbl">Фамилиясы жана аты</div>
+              <div class="pv-val" id="viewFullName">—</div>
             </div>
-            <div>
-              <label for="pClub">Дебат клубу</label>
-              <select id="pClub" required>
-                <option value="free">Эркин спикерлер</option>
-              </select>
+            <div class="pv-row">
+              <div class="pv-lbl">Дебат клубу</div>
+              <div class="pv-val" id="viewClub">Эркин спикерлер</div>
+              <span class="pending-tag" id="viewClubPending" style="display:none;">Координатордун ырастоосун күтүүдө</span>
             </div>
-            <div>
-              <label for="pLeague">Лига</label>
-              <select id="pLeague">
-                <option value="Кыргыз лигасы">Кыргыз лигасы</option>
-                <option value="Орус лигасы">Орус лигасы</option>
-                <option value="Англис лигасы">Англис лигасы</option>
-              </select>
+            <div class="pv-row">
+              <div class="pv-lbl">Лига</div>
+              <div class="pv-val" id="viewLeague">Кыргыз лигасы</div>
             </div>
-            <div>
-              <label for="pRole">Роль</label>
-              <select id="pRole">
-                <option value="Спикер">Спикер</option>
-                <option value="Калыс">Калыс</option>
-                <option value="Спикер жана калыс">Спикер жана калыс</option>
-              </select>
+            <div class="pv-row">
+              <div class="pv-lbl">Роль</div>
+              <div class="pv-val" id="viewRole">Спикер</div>
             </div>
-            <div>
-              <label for="pPhone">Телефон / Telegram</label>
-              <input type="text" id="pPhone" />
+            <div class="pv-row">
+              <div class="pv-lbl">Телефон / Telegram (башкаларга көрүнбөйт)</div>
+              <div class="pv-val" id="viewPhone">—</div>
             </div>
-            <button type="submit" class="btn btn-gold">Сактоо</button>
-            <div class="notice" id="profileNotice"></div>
-          </form>
+          </div>
+          <button type="button" class="btn btn-gold" id="btnOpenEdit" style="width:100%;">Өзгөртүү</button>
+          <div class="notice" id="profileNotice"></div>
         </section>
 
         <section class="panel">
@@ -457,6 +544,59 @@
       </div>
     </div>
   </main>
+
+  <div class="modal-backdrop" id="editProfileModal">
+    <div class="modal">
+      <button type="button" class="modal-close" id="btnCloseEdit">×</button>
+      <h3>Профилди өзгөртүү</h3>
+      <form id="profileForm">
+        <div class="name-row">
+          <div>
+            <label for="pLastName">Фамилиясы</label>
+            <input type="text" id="pLastName" required />
+          </div>
+          <div>
+            <label for="pFirstName">Аты</label>
+            <input type="text" id="pFirstName" required />
+          </div>
+        </div>
+        <div>
+          <label for="pClub">Дебат клубу</label>
+          <select id="pClub" required>
+            <option value="free">Эркин спикерлер</option>
+          </select>
+          <div class="field-hint" id="clubLockHint" style="display:none;">
+            Клуб бир жолу тандалган. Кайра өзгөртүү үчүн администраторго кайрылыңыз.
+          </div>
+        </div>
+        <div>
+          <label for="pLeague">Лига</label>
+          <select id="pLeague">
+            <option value="Кыргыз лигасы">Кыргыз лигасы</option>
+            <option value="Орус лигасы">Орус лигасы</option>
+            <option value="Англис лигасы">Англис лигасы</option>
+          </select>
+        </div>
+        <div>
+          <label for="pRole">Роль</label>
+          <select id="pRole">
+            <option value="Спикер">Спикер</option>
+            <option value="Калыс">Калыс</option>
+            <option value="Спикер жана калыс">Спикер жана калыс</option>
+          </select>
+        </div>
+        <div>
+          <label for="pPhone">Телефон / Telegram</label>
+          <input type="text" id="pPhone" placeholder="+996..." />
+        </div>
+        <div style="display:flex;gap:0.65rem;margin-top:0.35rem;">
+          <button type="submit" class="btn btn-gold" id="btnSaveProfile" style="flex:1;">Сактоо</button>
+          <button type="button" class="btn btn-outline" id="btnCancelEdit">Жабуу</button>
+        </div>
+        <div class="notice" id="modalNotice"></div>
+      </form>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -496,9 +636,44 @@
     const notifBadgeEl = document.getElementById("notifBadge");
     const notifPopoverEl = document.getElementById("notifPopover");
     const notifListEl = document.getElementById("notifList");
+    const editModalEl = document.getElementById("editProfileModal");
+    const clubLockHintEl = document.getElementById("clubLockHint");
 
     let currentUser = null;
     let cachedClubsList = [];
+    let currentProfile = {};
+    let currentMemberStatus = "approved";
+    let isClubLocked = false;
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function splitName(data) {
+      if (data && (data.lastName || data.firstName)) {
+        return {
+          lastName: (data.lastName || "").trim(),
+          firstName: (data.firstName || "").trim()
+        };
+      }
+      const raw = ((data && (data.name || data.fullName)) || "").trim().replace(/\s+/g, " ");
+      if (!raw) return { lastName: "", firstName: "" };
+      const parts = raw.split(" ");
+      return {
+        lastName: parts[0] || "",
+        firstName: parts.slice(1).join(" ")
+      };
+    }
+
+    function formatFullName(data) {
+      const { lastName, firstName } = splitName(data);
+      return `${lastName} ${firstName}`.trim() || (data && (data.name || data.fullName)) || "";
+    }
 
     notifBtnEl.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -509,6 +684,34 @@
       if (!notifWrapEl.contains(e.target)) {
         notifPopoverEl.classList.remove("open");
       }
+    });
+
+    function openEditModal() {
+      const { lastName, firstName } = splitName(currentProfile);
+      pLastName.value = lastName;
+      pFirstName.value = firstName;
+      pLeague.value = currentProfile.league || "Кыргыз лигасы";
+      pRole.value = currentProfile.role || "Спикер";
+      pPhone.value = currentProfile.phone || "";
+      pClub.value = [...pClub.options].some(o => o.value === currentProfile.clubId)
+        ? currentProfile.clubId
+        : "free";
+
+      pClub.disabled = isClubLocked;
+      clubLockHintEl.style.display = isClubLocked ? "block" : "none";
+      modalNotice.textContent = "";
+      editModalEl.classList.add("open");
+    }
+
+    function closeEditModal() {
+      editModalEl.classList.remove("open");
+    }
+
+    document.getElementById("btnOpenEdit").addEventListener("click", openEditModal);
+    document.getElementById("btnCloseEdit").addEventListener("click", closeEditModal);
+    document.getElementById("btnCancelEdit").addEventListener("click", closeEditModal);
+    editModalEl.addEventListener("click", (e) => {
+      if (e.target === editModalEl) closeEditModal();
     });
 
     function hideLoader() {
@@ -528,23 +731,23 @@
       hideLoader();
     }
 
-    function renderHeaderSummary(data, email) {
-      cabName.textContent = data.name || "";
-      cabMeta.textContent = data.club
-        ? `${data.club} • ${data.league || "Кыргыз лигасы"} • ${data.role || "Спикер"}`
-        : "";
+    function renderProfileView(data, email, memberStatus) {
+      const fullName = formatFullName(data);
+      cabName.textContent = fullName || "Аты-жөнү толтурула элек";
+      cabMeta.textContent = `${data.club || "Эркин спикерлер"} • ${data.league || "Кыргыз лигасы"} • ${data.role || "Спикер"}`;
       cabEmail.textContent = email || "";
+
+      viewFullName.textContent = fullName || "—";
+      viewClub.textContent = data.club || "Эркин спикерлер";
+      viewLeague.textContent = data.league || "Кыргыз лигасы";
+      viewRole.textContent = data.role || "Спикер";
+      viewPhone.textContent = data.phone || "—";
+
+      const isPending = data.clubId && data.clubId !== "free" && memberStatus === "pending";
+      viewClubPending.style.display = isPending ? "inline-block" : "none";
     }
 
-    function applyProfileData(data, email) {
-      pName.value = data.name || "";
-      pLeague.value = data.league || "Кыргыз лигасы";
-      pRole.value = data.role || "Спикер";
-      pPhone.value = data.phone || "";
-      renderHeaderSummary(data, email);
-    }
-
-        async function loadClubNotifications(user, clubsList) {
+    async function loadClubNotifications(user, clubsList) {
       const userEmail = (user.email || "").trim().toLowerCase();
       const isAdmin = userEmail === ADMIN_EMAIL;
       const managedClubIds = clubsList
@@ -569,15 +772,18 @@
         badgeCount += requests.length;
 
         for (const req of requests) {
+          const reqName = formatFullName(req) || req.email || "Дебатчы";
           chunks.push(`
             <div class="notif-item">
               <div class="notif-info">
-                <div class="notif-name">${req.fullName || req.email || "Дебатчы"}</div>
-                <div class="notif-club">${req.clubName || req.clubId} • Өтүнмө</div>
+                <div class="notif-name">
+                  <a href="profile.html?uid=${encodeURIComponent(req.id)}" class="user-link">${esc(reqName)}</a>
+                </div>
+                <div class="notif-club">${esc(req.clubName || req.clubId)} • Өтүнмө</div>
               </div>
               <div class="notif-actions">
-                <button type="button" class="act-btn act-approve" title="Ырастоо" data-approve="${req.id}" data-club="${req.clubName || ""}">✓</button>
-                <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject="${req.id}">✕</button>
+                <button type="button" class="act-btn act-approve" title="Ырастоо" data-approve="${esc(req.id)}" data-club="${esc(req.clubName || "")}">✓</button>
+                <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject="${esc(req.id)}">✕</button>
               </div>
             </div>
           `);
@@ -598,7 +804,7 @@
             <div class="notif-item">
               <div class="notif-info">
                 <div class="notif-name">${isApproved ? "Өтүнмө ырасталды" : "Өтүнмө четке кагылды"}</div>
-                <div class="notif-club">${selfData.decisionClubName || selfData.clubName || "Клуб"}</div>
+                <div class="notif-club">${esc(selfData.decisionClubName || selfData.clubName || "Клуб")}</div>
               </div>
               <div class="notif-actions">
                 <button type="button" class="act-btn act-approve" title="Окудум" data-seen="1">✓</button>
@@ -644,22 +850,23 @@
           const memberId = btn.dataset.reject;
           const memberDoc = await getDoc(doc(db, "clubMembers", memberId));
           const prevClubName = memberDoc.exists() ? (memberDoc.data().clubName || "Клуб") : "Клуб";
-          await Promise.all([
-            setDoc(doc(db, "clubMembers", memberId), {
-              clubId: "free",
-              clubName: "Эркин спикерлер",
-              status: "approved",
-              decisionStatus: "rejected",
-              decisionClubName: prevClubName,
-              decisionSeen: false,
-              decisionAt: Date.now(),
-              updatedAt: Date.now()
-            }, { merge: true }),
-            setDoc(doc(db, "users", memberId), {
-              clubId: "free",
-              club: "Эркин спикерлер"
-            }, { merge: true })
-          ]);
+
+          await setDoc(doc(db, "users", memberId), {
+            clubId: "free",
+            club: "Эркин спикерлер"
+          }, { merge: true });
+
+          await setDoc(doc(db, "clubMembers", memberId), {
+            clubId: "free",
+            clubName: "Эркин спикерлер",
+            status: "approved",
+            decisionStatus: "rejected",
+            decisionClubName: prevClubName,
+            decisionSeen: false,
+            decisionAt: Date.now(),
+            updatedAt: Date.now()
+          }, { merge: true });
+
           await loadClubNotifications(user, clubsList);
         });
       });
@@ -695,12 +902,12 @@
       achList.innerHTML = items.map(item => `
         <div class="ach-item">
           <div>
-            <div class="ach-title">${item.tournament} (${item.year || ""})</div>
-            <div class="ach-sub">${item.note || ""}</div>
+            <div class="ach-title">${esc(item.tournament)} (${esc(item.year || "")})</div>
+            <div class="ach-sub">${esc(item.note || "")}</div>
           </div>
           <div style="display:flex;align-items:center;gap:0.45rem;">
-            <span class="ach-badge">${TYPE_LABELS[item.type] || "Жетишкендик"}</span>
-            <button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${item.id}">×</button>
+            <span class="ach-badge">${esc(TYPE_LABELS[item.type] || "Жетишкендик")}</span>
+            <button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${esc(item.id)}">×</button>
           </div>
         </div>
       `).join("");
@@ -739,7 +946,9 @@
       }
 
       btnLogoutEl.style.display = "inline-flex";
+      document.getElementById("myPublicProfileBtn").href = `profile.html?uid=${encodeURIComponent(user.uid)}`;
 
+      const isAdmin = (user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
       const cacheKey = `kaganat_cabinet_${user.uid}`;
       const achCacheKey = `kaganat_ach_${user.uid}`;
       const clubSelect = document.getElementById("pClub");
@@ -752,11 +961,14 @@
       } catch (_) {}
 
       if (cached) {
+        currentProfile = cached;
+        currentMemberStatus = cached.memberStatus || "approved";
+        isClubLocked = !isAdmin && Boolean(cached.clubId && cached.clubId !== "free");
         if (cached.clubId && cached.club) {
-          clubSelect.innerHTML = `<option value="${cached.clubId}">${cached.club}</option>`;
+          clubSelect.innerHTML = `<option value="${esc(cached.clubId)}">${esc(cached.club)}</option>`;
           clubSelect.value = cached.clubId;
         }
-        applyProfileData(cached, user.email);
+        renderProfileView(cached, user.email, currentMemberStatus);
         if (Array.isArray(cachedAch)) {
           renderAchievementsUI(cachedAch);
         }
@@ -776,24 +988,43 @@
 
         clubSelect.innerHTML = [
           `<option value="free">Эркин спикерлер</option>`,
-          ...cachedClubsList.map(c => `<option value="${c.id}">${c.name}</option>`)
+          ...cachedClubsList.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`)
         ].join("");
 
-        const currentClubId = memberSnap.exists() ? memberSnap.data().clubId : (data.clubId || "free");
-        clubSelect.value = [...clubSelect.options].some(o => o.value === currentClubId) ? currentClubId : "free";
+        const memberData = memberSnap.exists() ? memberSnap.data() : null;
+        const currentClubId = (memberData && memberData.clubId) || data.clubId || "free";
+        currentMemberStatus = (memberData && memberData.status) || "approved";
 
+        clubSelect.value = [...clubSelect.options].some(o => o.value === currentClubId) ? currentClubId : "free";
         const selectedClubName = clubSelect.options[clubSelect.selectedIndex]?.textContent || "Эркин спикерлер";
-        const mergedData = { ...data, clubId: clubSelect.value, club: selectedClubName };
+
+        const { lastName, firstName } = splitName(data);
+        const fullName = `${lastName} ${firstName}`.trim();
+
+        currentProfile = {
+          ...data,
+          lastName,
+          firstName,
+          name: fullName,
+          clubId: clubSelect.value,
+          club: selectedClubName,
+          league: data.league || "Кыргыз лигасы",
+          role: data.role || "Спикер",
+          phone: data.phone || "",
+          memberStatus: currentMemberStatus
+        };
+
+        isClubLocked = !isAdmin && clubSelect.value !== "free";
 
         const achItems = achSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         const stats = renderAchievementsUI(achItems);
 
         try {
-          localStorage.setItem(cacheKey, JSON.stringify(mergedData));
+          localStorage.setItem(cacheKey, JSON.stringify(currentProfile));
           localStorage.setItem(achCacheKey, JSON.stringify(achItems));
         } catch (_) {}
 
-        applyProfileData(mergedData, user.email);
+        renderProfileView(currentProfile, user.email, currentMemberStatus);
         showCabinet();
 
         await loadClubNotifications(user, cachedClubsList);
@@ -808,13 +1039,28 @@
       e.preventDefault();
       if (!currentUser) return;
 
+      const btnSave = document.getElementById("btnSaveProfile");
+      btnSave.disabled = true;
+      modalNotice.textContent = "Сакталууда...";
+
       try {
-        const selectedClubId = pClub.value || "free";
-        const selectedClubName = pClub.options[pClub.selectedIndex]?.textContent || "Эркин спикерлер";
+        const userEmail = (currentUser.email || "").trim().toLowerCase();
+        const isAdmin = userEmail === ADMIN_EMAIL;
+
+        const lastName = pLastName.value.trim();
+        const firstName = pFirstName.value.trim();
+        const fullName = `${lastName} ${firstName}`.trim();
+
+        const selectedClubId = isClubLocked ? currentProfile.clubId : (pClub.value || "free");
+        const selectedClubName = isClubLocked
+          ? currentProfile.club
+          : (pClub.options[pClub.selectedIndex]?.textContent || "Эркин спикерлер");
 
         const payload = {
-          email: (currentUser.email || "").toLowerCase(),
-          name: pName.value.trim(),
+          email: userEmail,
+          lastName,
+          firstName,
+          name: fullName,
           clubId: selectedClubId,
           club: selectedClubName,
           league: pLeague.value,
@@ -823,21 +1069,33 @@
         };
 
         await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
-        try {
-          localStorage.setItem(`kaganat_cabinet_${currentUser.uid}`, JSON.stringify(payload));
-        } catch (_) {}
 
-        if (selectedClubId === "free") {
+        let nextStatus = currentMemberStatus;
+        let resultMsg = "Профиль ийгиликтүү сакталды!";
+
+        if (isClubLocked) {
           await setDoc(doc(db, "clubMembers", currentUser.uid), {
             uid: currentUser.uid,
-            fullName: payload.name || payload.email,
-            email: payload.email,
+            lastName,
+            firstName,
+            fullName: fullName || userEmail,
+            email: userEmail,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } else if (selectedClubId === "free") {
+          nextStatus = "approved";
+          await setDoc(doc(db, "clubMembers", currentUser.uid), {
+            uid: currentUser.uid,
+            lastName,
+            firstName,
+            fullName: fullName || userEmail,
+            email: userEmail,
             clubId: "free",
             clubName: "Эркин спикерлер",
             status: "approved",
             updatedAt: Date.now()
           }, { merge: true });
-          profileNotice.textContent = "Профиль сакталды! Сиз «Эркин спикерлер» тизмесиндесиз.";
+          resultMsg = "Профиль сакталды! Сиз «Эркин спикерлер» тизмесиндесиз.";
         } else {
           const [existingMember, clubSnap] = await Promise.all([
             getDoc(doc(db, "clubMembers", currentUser.uid)),
@@ -845,40 +1103,54 @@
           ]);
 
           const clubData = clubSnap.exists() ? clubSnap.data() : {};
-          const isCoordinator = (clubData.coordinatorEmail || "").trim().toLowerCase() === payload.email;
-          const isAdmin = payload.email === ADMIN_EMAIL;
+          const isCoordinator = (clubData.coordinatorEmail || "").trim().toLowerCase() === userEmail;
           const alreadyApproved = existingMember.exists()
             && existingMember.data().clubId === selectedClubId
             && existingMember.data().status === "approved";
 
           const autoApprove = alreadyApproved || isCoordinator || isAdmin;
+          nextStatus = autoApprove ? "approved" : "pending";
 
-                    await setDoc(doc(db, "clubMembers", currentUser.uid), {
+          await setDoc(doc(db, "clubMembers", currentUser.uid), {
             uid: currentUser.uid,
-            fullName: payload.name || payload.email,
-            email: payload.email,
+            lastName,
+            firstName,
+            fullName: fullName || userEmail,
+            email: userEmail,
             clubId: selectedClubId,
             clubName: selectedClubName,
-            status: autoApprove ? "approved" : "pending",
+            status: nextStatus,
             decisionStatus: autoApprove ? "approved" : null,
             decisionClubName: selectedClubName,
             decisionSeen: true,
             updatedAt: Date.now()
           }, { merge: true });
 
+          if (!isAdmin) isClubLocked = true;
 
-          profileNotice.textContent = isCoordinator
+          resultMsg = isCoordinator
             ? "Профиль сакталды! Сиз бул клубдун координатору катары кошулдуңуз."
             : alreadyApproved || isAdmin
               ? "Профиль сакталды!"
               : "Өтүнмө жөнөтүлдү! Координатордун ырастоосун күтүңүз.";
         }
 
-        renderHeaderSummary(payload, currentUser.email);
+        currentMemberStatus = nextStatus;
+        currentProfile = { ...currentProfile, ...payload, memberStatus: nextStatus };
+
+        try {
+          localStorage.setItem(`kaganat_cabinet_${currentUser.uid}`, JSON.stringify(currentProfile));
+        } catch (_) {}
+
+        renderProfileView(currentProfile, currentUser.email, currentMemberStatus);
+        profileNotice.textContent = resultMsg;
+        closeEditModal();
         await loadClubNotifications(currentUser, cachedClubsList);
       } catch (err) {
         console.error(err);
-        profileNotice.textContent = "Ката: " + err.message;
+        modalNotice.textContent = "Ката: " + err.message;
+      } finally {
+        btnSave.disabled = false;
       }
     });
 
