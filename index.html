@@ -96,6 +96,18 @@
 
     nav a:hover { color: var(--gold); }
 
+    .user-link {
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 1px dashed rgba(244, 196, 78, 0.45);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .user-link:hover {
+      color: var(--gold-bright);
+      border-bottom-color: var(--gold-bright);
+    }
+
     .auth-bar { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 
     .btn {
@@ -242,6 +254,7 @@
     }
 
     form { display: grid; gap: 0.85rem; }
+    .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
     input, select {
       width: 100%;
       padding: 0.85rem 1rem;
@@ -333,6 +346,9 @@
     @media (max-width: 860px) {
       .hero-inner, .org-box { grid-template-columns: 1fr; }
     }
+    @media (max-width: 520px) {
+      .name-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -346,12 +362,12 @@
       <nav>
         <ul>
           <li><a href="#about">Биз жөнүндө</a></li>
+          <li><a href="#clubs">Клубдар</a></li>
           <li><a href="#rating">Рейтинг</a></li>
           <li><a href="#tournaments">Турнирлер</a></li>
           <li><a href="#archive">Архив</a></li>
           <li><a href="#tab">Теб</a></li>
           <li><a href="#organize">Турнир уюштуруу</a></li>
-          <li><a href="#clubs">Клубдар</a></li>
         </ul>
       </nav>
       <div class="auth-bar" id="authBar">
@@ -368,7 +384,7 @@
         <div class="auth-bar">
           <a href="#tournaments" class="btn btn-gold">Жакынкы турнирлер</a>
           <a href="#tab" class="btn btn-crimson">Тэбдерди көрүү</a>
-          <button class="btn btn-outline" onclick="openModal('authModal')">Дебатер кабинети</button>
+          <button class="btn btn-outline" id="heroCabinetBtn" onclick="openModal('authModal')">Дебатчы кабинети</button>
         </div>
       </div>
       <div class="hero-card">
@@ -387,16 +403,13 @@
     <div class="container">
       <div class="section-head"><div><span class="section-tag">Коомчулук</span><h2>Биз жөнүндө</h2></div></div>
       <div class="grid-3">
-        <div class="card"><h3>Ачык дебат чөйрөсү</h3><p>Кыргызстандагы университет жана мектеп клубдардын бир порталга бириктиребиз.</p></div>
+        <div class="card"><h3>Ачык дебат чөйрөсү</h3><p>Кыргызстандагы университет жана мектеп клубдарын бир порталга бириктиребиз.</p></div>
         <div class="card"><h3>Адилеттүү рейтинг</h3><p>Сезондук упайлар жана турнирдик жыйынтыктар ачык жаңыланып турат.</p></div>
         <div class="card"><h3>Кыргыз тилиндеги риторика</h3><p>Кыргыз тилиндеги дебаттарды, талкууларды уюштуруп, критикалык жана аналитикалык ой жүгүртүүнү өнүктүрөбүз.</p></div>
       </div>
     </div>
   </section>
-    </div>
-  </section>
 
-  <!-- ВСТАВИТЬ СЮДА -->
   <section id="clubs" class="section-alt">
     <div class="container">
       <div class="section-head">
@@ -405,7 +418,7 @@
       <div class="grid-2" id="clubsGrid"></div>
     </div>
   </section>
-  
+
   <section id="rating">
     <div class="container">
       <div class="section-head">
@@ -474,7 +487,13 @@
         <div class="grid-2">
           <form id="addRatingForm">
             <strong>Рейтингге спикер кошуу</strong>
-            <input type="text" id="rName" placeholder="Аты-жөнү" required />
+            <select id="rUserSelect">
+              <option value="">Катталган дебатчыны тандоо (же кол менен жазуу)</option>
+            </select>
+            <div class="name-row">
+              <input type="text" id="rLastName" placeholder="Фамилиясы" required />
+              <input type="text" id="rFirstName" placeholder="Аты" required />
+            </div>
             <input type="text" id="rClub" placeholder="Клуб" required />
             <select id="rLeague">
               <option value="ky">Кыргыз лигасы</option>
@@ -483,6 +502,7 @@
             <input type="number" id="rPoints" placeholder="Упай (мис. 1250)" required />
             <button type="submit" class="btn btn-gold">Сактоо</button>
           </form>
+
           <form id="addTournamentForm">
             <strong>Турнир кошуу</strong>
             <input type="text" id="tName" placeholder="Турнирдин аталышы" required />
@@ -491,16 +511,16 @@
             <input type="url" id="tTabUrl" placeholder="Tabbycat шилтемеси (https://...)" />
             <button type="submit" class="btn btn-crimson">Жарыялоо</button>
           </form>
-                    <form id="addClubForm" style="margin-top: 1.25rem; grid-column: 1 / -1;">
+
+          <form id="addClubForm" style="margin-top: 1.25rem; grid-column: 1 / -1;">
             <strong>Жаңы клуб түзүү жана координатор дайындоо</strong>
             <div class="grid-3">
               <input type="text" id="cName" placeholder="Клубдун аталышы (мис. Манас ДК)" required />
               <input type="email" id="cCoordEmail" placeholder="Координатордун почтасы" required />
-              <input type="text" id="cCoordName" placeholder="Координатордун ФИО" required />
+              <input type="text" id="cCoordName" placeholder="Координатордун Фамилиясы Аты" required />
             </div>
             <button type="submit" class="btn btn-gold">Клубду кошуу</button>
           </form>
-
         </div>
         <div class="notice" id="adminNotice" style="margin-top: 0.75rem;"></div>
       </div>
@@ -512,7 +532,7 @@
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <button class="modal-close" onclick="closeModal('authModal')">×</button>
-      <h3 style="color: var(--gold); margin-bottom: 0.85rem;">Дебатер аккаунту</h3>
+      <h3 style="color: var(--gold); margin-bottom: 0.85rem;">Дебатчы аккаунту</h3>
 
       <div class="mode-switch">
         <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthMode('login')">Кирүү</button>
@@ -520,9 +540,9 @@
       </div>
 
       <form id="loginForm">
-        <input type="email" id="loginEmail" autocomplete="username" placeholder="Электрондук почта" required />
+        <input type="email" id="loginEmail" name="email" autocomplete="username" placeholder="Электрондук почта" required />
         <div class="pass-wrap">
-          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Сыр сөз" required />
+          <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Сыр сөз" required />
           <button type="button" class="eye-btn" onclick="togglePass('loginPassword')" title="Көрсөтүү">👁</button>
         </div>
         <button type="button" class="link-btn" onclick="resetUserPassword()">Сыр сөздү унуттуңузбу?</button>
@@ -546,7 +566,11 @@
         </div>
 
         <div class="step-box" id="stepPassword">
-          <div style="font-size: 0.85rem; color: var(--gold-bright);">Почта ырасталды. Эми сыр сөз ойлоп табыңыз:</div>
+          <div style="font-size: 0.85rem; color: var(--gold-bright);">Почта ырасталды. Фамилияңызды, атыңызды жана сыр сөз жазыңыз:</div>
+          <div class="name-row">
+            <input type="text" id="regLastName" autocomplete="family-name" placeholder="Фамилиясы" required />
+            <input type="text" id="regFirstName" autocomplete="given-name" placeholder="Аты" required />
+          </div>
           <div class="pass-wrap">
             <input type="password" id="regPassword" minlength="6" autocomplete="new-password" placeholder="Сыр сөз (мин. 6 символ)" />
             <button type="button" class="eye-btn" onclick="togglePass('regPassword')" title="Көрсөтүү">👁</button>
@@ -566,7 +590,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      getAuth, setPersistence, browserLocalPersistence,
+      onAuthStateChanged, signInWithEmailAndPassword,
       createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
@@ -589,11 +614,76 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     let currentUser = null;
     let currentLeagueFilter = "all";
     let verifiedEmail = "";
     let ratingCache = [];
+    let usersListCache = [];
+    let usersById = {};
+    let usersByEmail = {};
+    let usersByName = {};
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function splitName(data) {
+      if (data && (data.lastName || data.firstName)) {
+        return {
+          lastName: (data.lastName || "").trim(),
+          firstName: (data.firstName || "").trim()
+        };
+      }
+      const raw = ((data && (data.name || data.fullName)) || "").trim().replace(/\s+/g, " ");
+      if (!raw) return { lastName: "", firstName: "" };
+      const parts = raw.split(" ");
+      return {
+        lastName: parts[0] || "",
+        firstName: parts.slice(1).join(" ")
+      };
+    }
+
+    function formatUserName(data) {
+      const { lastName, firstName } = splitName(data);
+      const joined = `${lastName} ${firstName}`.trim();
+      return joined || (data && (data.name || data.fullName || data.email)) || "Дебатчы";
+    }
+
+    function normalizeNameKey(str) {
+      return String(str || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function findUserByName(rawName) {
+      const key = normalizeNameKey(rawName);
+      if (!key) return null;
+      if (usersByName[key]) return usersByName[key];
+      const parts = key.split(" ");
+      if (parts.length === 2) {
+        const swapped = `${parts[1]} ${parts[0]}`;
+        if (usersByName[swapped]) return usersByName[swapped];
+      }
+      return null;
+    }
+
+    function makeProfileLink(uid, displayName, fallbackParams = {}) {
+      const safeName = esc(displayName || "Дебатчы");
+      if (uid) {
+        return `<a href="profile.html?uid=${encodeURIComponent(uid)}" class="user-link">${safeName}</a>`;
+      }
+      const qs = new URLSearchParams();
+      if (displayName) qs.set("name", displayName);
+      if (fallbackParams.club) qs.set("club", fallbackParams.club);
+      if (fallbackParams.league) qs.set("league", fallbackParams.league);
+      if (fallbackParams.points != null) qs.set("points", String(fallbackParams.points));
+      return `<a href="profile.html?${qs.toString()}" class="user-link">${safeName}</a>`;
+    }
 
     window.openModal = (id) => document.getElementById(id).classList.add("open");
     window.closeModal = (id) => document.getElementById(id).classList.remove("open");
@@ -680,7 +770,7 @@
         if (!data.ok) throw new Error(data.error || "Код туура эмес");
         verifiedEmail = email;
         showRegStep("stepPassword");
-        notice.textContent = "Код туура! Эми сыр сөз коюңуз.";
+        notice.textContent = "Код туура! Эми фамилия, атыңызды жана сыр сөз коюңуз.";
       } catch (err) {
         notice.textContent = "Ката: " + err.message;
       } finally {
@@ -690,10 +780,17 @@
 
     window.completeRegistration = async () => {
       const notice = document.getElementById("regNotice");
+      const lastName = document.getElementById("regLastName").value.trim();
+      const firstName = document.getElementById("regFirstName").value.trim();
       const pass1 = document.getElementById("regPassword").value;
       const pass2 = document.getElementById("regPassword2").value;
+
       if (!verifiedEmail) {
         notice.textContent = "Алгач почтаны код менен ырастаңыз.";
+        return;
+      }
+      if (!lastName || !firstName) {
+        notice.textContent = "Фамилияңызды жана атыңызды толук жазыңыз.";
         return;
       }
       if (pass1.length < 6) {
@@ -704,14 +801,34 @@
         notice.textContent = "Сыр сөздөр дал келген жок.";
         return;
       }
+
+      const fullName = `${lastName} ${firstName}`.trim();
       const btn = document.getElementById("btnCompleteReg");
       btn.disabled = true;
       try {
         const cred = await createUserWithEmailAndPassword(auth, verifiedEmail, pass1);
         await setDoc(doc(db, "users", cred.user.uid), {
           email: verifiedEmail,
+          lastName,
+          firstName,
+          name: fullName,
+          clubId: "free",
+          club: "Эркин спикерлер",
+          league: "Кыргыз лигасы",
+          role: "Спикер",
           emailVerifiedByOtp: true,
           createdAt: Date.now()
+        });
+        await setDoc(doc(db, "clubMembers", cred.user.uid), {
+          uid: cred.user.uid,
+          lastName,
+          firstName,
+          fullName,
+          email: verifiedEmail,
+          clubId: "free",
+          clubName: "Эркин спикерлер",
+          status: "approved",
+          updatedAt: Date.now()
         });
         verifiedEmail = "";
         location.href = "cabinet.html";
@@ -741,21 +858,55 @@
       }
     };
 
+    function populateAdminUsersSelect() {
+      const sel = document.getElementById("rUserSelect");
+      if (!sel) return;
+      const sorted = [...usersListCache].sort((a, b) => formatUserName(a).localeCompare(formatUserName(b), "ky"));
+      sel.innerHTML = [
+        `<option value="">Катталган дебатчыны тандоо (же кол менен жазуу)</option>`,
+        ...sorted.map(u => `<option value="${esc(u.id)}">${esc(formatUserName(u))} (${esc(u.club || "Эркин спикерлер")})</option>`)
+      ].join("");
+    }
+
+    document.getElementById("rUserSelect")?.addEventListener("change", (e) => {
+      const uid = e.target.value;
+      if (!uid || !usersById[uid]) return;
+      const u = usersById[uid];
+      const { lastName, firstName } = splitName(u);
+      document.getElementById("rLastName").value = lastName;
+      document.getElementById("rFirstName").value = firstName;
+      document.getElementById("rClub").value = u.club || "Эркин спикерлер";
+      document.getElementById("rLeague").value = (u.league || "").includes("Орус") ? "ru" : "ky";
+    });
+
     function renderRating() {
       const tbody = document.getElementById("ratingBody");
       const rows = ratingCache
         .filter(r => currentLeagueFilter === "all" || r.league === currentLeagueFilter)
         .sort((a, b) => Number(b.points) - Number(a.points));
 
-      tbody.innerHTML = rows.map((r, i) => `
-        <tr>
-          <td><strong>${i + 1}</strong></td>
-          <td><strong>${r.name}</strong></td>
-          <td>${r.club}</td>
-          <td>${r.league === "ky" ? "Кыргыз лигасы" : "Орус лигасы"}</td>
-          <td style="color: var(--gold); font-weight: 800;">${r.points}</td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = rows.map((r, i) => {
+        const linkedUser = (r.uid && usersById[r.uid]) || findUserByName(formatUserName(r));
+        const displayName = linkedUser ? formatUserName(linkedUser) : formatUserName(r);
+        const targetUid = linkedUser ? linkedUser.id : (r.uid || "");
+        const clubName = (linkedUser && linkedUser.club) || r.club || "Эркин спикерлер";
+        const leagueLabel = r.league === "ky" ? "Кыргыз лигасы" : "Орус лигасы";
+        const nameHtml = makeProfileLink(targetUid, displayName, {
+          club: clubName,
+          league: leagueLabel,
+          points: r.points
+        });
+
+        return `
+          <tr>
+            <td><strong>${i + 1}</strong></td>
+            <td>${nameHtml}</td>
+            <td>${esc(clubName)}</td>
+            <td>${leagueLabel}</td>
+            <td style="color: var(--gold); font-weight: 800;">${esc(r.points)}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     window.filterLeague = (league, btn) => {
@@ -766,9 +917,27 @@
     };
 
     async function loadPublicData() {
+      usersListCache = [];
+      usersById = {};
+      usersByEmail = {};
+      usersByName = {};
+
+      try {
+        const uSnap = await getDocs(collection(db, "users"));
+        usersListCache = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        for (const u of usersListCache) {
+          usersById[u.id] = u;
+          if (u.email) usersByEmail[u.email.trim().toLowerCase()] = u;
+          const fullKey = normalizeNameKey(formatUserName(u));
+          if (fullKey) usersByName[fullKey] = u;
+          if (u.name) usersByName[normalizeNameKey(u.name)] = u;
+        }
+        populateAdminUsersSelect();
+      } catch (_) {}
+
       try {
         const rSnap = await getDocs(collection(db, "ratings"));
-        if (!rSnap.empty) ratingCache = rSnap.docs.map(d => d.data());
+        ratingCache = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (_) {}
       renderRating();
 
@@ -782,9 +951,9 @@
       } catch (_) {}
       tGrid.innerHTML = tournaments.map(t => `
         <div class="card">
-          <h3>${t.name}</h3>
-          <p style="margin: 0.4rem 0 1rem;">📅 ${t.date} • ⚖️ ${t.format}</p>
-          <a href="${t.tabUrl || '#tab'}" class="btn btn-gold btn-sm">Тэб / Каттоо</a>
+          <h3>${esc(t.name)}</h3>
+          <p style="margin: 0.4rem 0 1rem;">📅 ${esc(t.date)} • ⚖️ ${esc(t.format)}</p>
+          <a href="${esc(t.tabUrl || '#tab')}" class="btn btn-gold btn-sm">Тэб / Каттоо</a>
         </div>
       `).join("");
 
@@ -795,33 +964,57 @@
         <div class="card"><h3>Kaganat Winter Tab</h3><p style="margin:0.5rem 0 1rem;">Tabbycat сеткасы жана спикердик упайлар.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-crimson btn-sm">Tabbycat ↗</a></div>
         <div class="card"><h3>Архивдик тэб</h3><p style="margin:0.5rem 0 1rem;">Өткөн раунддардын протоколу.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-outline btn-sm">Көрүү ↗</a></div>
       `;
-            const cGrid = document.getElementById("clubsGrid");
+
+      const cGrid = document.getElementById("clubsGrid");
       if (cGrid) {
         let clubs = [];
         let members = [];
         try {
-          const cSnap = await getDocs(collection(db, "clubs"));
+          const [cSnap, mSnap] = await Promise.all([
+            getDocs(collection(db, "clubs")),
+            getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved")))
+          ]);
           clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-          const mSnap = await getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved")));
-          members = mSnap.docs.map(d => d.data());
+          members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         } catch (_) {}
 
         const allClubs = [
           ...clubs,
-          { id: "free", name: "Эркин спикерлер", coordinatorName: "Клубсуз дебатерлер", isFree: true }
+          { id: "free", name: "Эркин спикерлер", coordinatorName: "Клубсуз дебатчылар", isFree: true }
         ];
 
         cGrid.innerHTML = allClubs.map(c => {
-          const clubMembers = members.filter(m => m.clubId === c.id);
+          const clubMembers = members
+            .filter(m => m.clubId === c.id)
+            .sort((a, b) => {
+              const nameA = formatUserName(usersById[a.uid || a.id] || a);
+              const nameB = formatUserName(usersById[b.uid || b.id] || b);
+              return nameA.localeCompare(nameB, "ky");
+            });
+
           const membersHtml = clubMembers.length
-            ? `<ul style="margin-top:0.6rem;padding-left:1.2rem;color:#E2E8F0;">${clubMembers.map(m => `<li>${m.fullName}</li>`).join("")}</ul>`
+            ? `<ul style="margin-top:0.6rem;padding-left:1.2rem;color:#E2E8F0;display:grid;gap:0.25rem;">${
+                clubMembers.map(m => {
+                  const uid = m.uid || m.id;
+                  const userObj = usersById[uid] || m;
+                  const displayName = formatUserName(userObj);
+                  return `<li>${makeProfileLink(uid, displayName)}</li>`;
+                }).join("")
+              }</ul>`
             : `<p style="margin-top:0.5rem;font-size:0.88rem;color:var(--text-muted);">Азырынча мүчөлөр жок</p>`;
+
+          const coordUser = !c.isFree && c.coordinatorEmail
+            ? usersByEmail[c.coordinatorEmail.trim().toLowerCase()]
+            : null;
+          const coordDisplay = coordUser
+            ? makeProfileLink(coordUser.id, formatUserName(coordUser))
+            : esc(c.coordinatorName || "Дайындала элек");
 
           return `
             <div class="card">
-              <h3 style="color:var(--gold);">${c.name}</h3>
+              <h3 style="color:var(--gold);">${esc(c.name)}</h3>
               <div style="margin:0.5rem 0 0.8rem;padding:0.55rem 0.8rem;background:rgba(244,196,78,0.1);border-left:3px solid var(--gold);border-radius:6px;font-size:0.9rem;">
-                <strong>${c.isFree ? "Статус:" : "Координатор:"}</strong> ${c.coordinatorName || "Дайындала элек"}
+                <strong>${c.isFree ? "Статус:" : "Координатор:"}</strong> ${coordDisplay}
               </div>
               <div style="font-size:0.84rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Клуб мүчөлөрү (${clubMembers.length}):</div>
               ${membersHtml}
@@ -829,8 +1022,8 @@
           `;
         }).join("");
       }
-
     }
+
     document.getElementById("addClubForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       await addDoc(collection(db, "clubs"), {
@@ -848,15 +1041,22 @@
       currentUser = user;
       const bar = document.getElementById("authBar");
       const adminPanel = document.getElementById("adminPanel");
+      const heroCabBtn = document.getElementById("heroCabinetBtn");
 
       if (user) {
         bar.innerHTML = `
           <a href="cabinet.html" class="btn btn-sm btn-outline">Жеке кабинетим</a>
           <button class="btn btn-sm btn-crimson" onclick="logoutUser()">Чыгуу</button>
         `;
+        if (heroCabBtn) {
+          heroCabBtn.onclick = () => { location.href = "cabinet.html"; };
+        }
         adminPanel.classList.toggle("visible", (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase());
       } else {
         bar.innerHTML = `<button class="btn btn-sm btn-gold" onclick="openModal('authModal')">Кирүү / Каттоо</button>`;
+        if (heroCabBtn) {
+          heroCabBtn.onclick = () => openModal("authModal");
+        }
         adminPanel.classList.remove("visible");
       }
     });
@@ -894,9 +1094,17 @@
 
     document.getElementById("addRatingForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const uid = document.getElementById("rUserSelect").value || "";
+      const lastName = document.getElementById("rLastName").value.trim();
+      const firstName = document.getElementById("rFirstName").value.trim();
+      const fullName = `${lastName} ${firstName}`.trim();
+
       await addDoc(collection(db, "ratings"), {
-        name: rName.value,
-        club: rClub.value,
+        uid,
+        lastName,
+        firstName,
+        name: fullName,
+        club: rClub.value.trim(),
         league: rLeague.value,
         points: Number(rPoints.value)
       });
