@@ -264,7 +264,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, collection, getDocs, query, where
+      getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -325,6 +325,46 @@
 
     let targetUserData = null;
     let clubsList = [];
+    let achItemsCache = [];
+    let isViewerAdmin = false;
+
+    function renderProfileAchievements() {
+      kpiCups.textContent = achItemsCache.filter(i => i.type === "cup").length;
+      kpiBestSpeaker.textContent = achItemsCache.filter(i => i.type === "speaker").length;
+      kpiBestJudge.textContent = achItemsCache.filter(i => i.type === "judge").length;
+      kpiTournaments.textContent = new Set(achItemsCache.map(i => (i.tournament || "").trim()).filter(Boolean)).size;
+
+      if (!achItemsCache.length) {
+        achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер кошула элек.</div>`;
+        return;
+      }
+
+      achList.innerHTML = achItemsCache.map(item => `
+        <div class="ach-item">
+          <div>
+            <div class="ach-title">${esc(item.tournament)}${item.year ? ` (${esc(item.year)})` : ""}</div>
+            <div class="ach-sub">${esc(item.note || "")}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.45rem;">
+            <span class="ach-badge">${esc(TYPE_LABELS[item.type] || "Жетишкендик")}</span>
+            ${isViewerAdmin && item.id ? `<button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-admin-del-ach="${esc(item.id)}" title="Өчүрүү">×</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      if (isViewerAdmin) {
+        achList.querySelectorAll("[data-admin-del-ach]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!targetUid) return;
+            if (!confirm("Бул жетишкендикти өчүрөсүзбү?")) return;
+            const achId = btn.dataset.adminDelAch;
+            await deleteDoc(doc(db, "users", targetUid, "achievements", achId));
+            achItemsCache = achItemsCache.filter(i => i.id !== achId);
+            renderProfileAchievements();
+          });
+        });
+      }
+    }
 
     async function loadProfile() {
       const loadingBox = document.getElementById("loadingBox");
@@ -379,31 +419,14 @@
         profLeague.textContent = `Лига: ${uData.league || "Кыргыз лигасы"}`;
         profRole.textContent = `Роль: ${uData.role || "Спикер"}`;
 
-        const items = achSnap.docs.map(d => d.data());
-        kpiCups.textContent = items.filter(i => i.type === "cup").length;
-        kpiBestSpeaker.textContent = items.filter(i => i.type === "speaker").length;
-        kpiBestJudge.textContent = items.filter(i => i.type === "judge").length;
-        kpiTournaments.textContent = new Set(items.map(i => (i.tournament || "").trim()).filter(Boolean)).size;
-
         if (!ratingsSnap.empty) {
           const totalPts = ratingsSnap.docs.reduce((sum, d) => sum + Number(d.data().points || 0), 0);
           kpiPoints.textContent = String(totalPts);
           kpiPointsCard.style.display = "block";
         }
 
-        if (!items.length) {
-          achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер кошула элек.</div>`;
-        } else {
-          achList.innerHTML = items.map(item => `
-            <div class="ach-item">
-              <div>
-                <div class="ach-title">${esc(item.tournament)} (${esc(item.year || "")})</div>
-                <div class="ach-sub">${esc(item.note || "")}</div>
-              </div>
-              <span class="ach-badge">${esc(TYPE_LABELS[item.type] || "Жетишкендик")}</span>
-            </div>
-          `).join("");
-        }
+        achItemsCache = achSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderProfileAchievements();
 
         loadingBox.style.display = "none";
         contentBox.style.display = "block";
@@ -419,9 +442,9 @@
 
       if (user) {
         navCab.style.display = "inline-flex";
-        const isAdmin = (user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+        isViewerAdmin = (user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
 
-        if (isAdmin && targetUid) {
+        if (isViewerAdmin && targetUid) {
           try {
             const [cSnap, mSnap] = await Promise.all([
               getDocs(collection(db, "clubs")),
@@ -441,9 +464,12 @@
           adminBox.style.display = "none";
         }
       } else {
+        isViewerAdmin = false;
         navCab.style.display = "none";
         adminBox.style.display = "none";
       }
+
+      if (targetUid) renderProfileAchievements();
     });
 
     document.getElementById("btnAdminSaveClub").addEventListener("click", async () => {
