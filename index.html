@@ -1301,27 +1301,6 @@
       e.target.reset();
     });
 
-    document.getElementById("addRatingForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const uid = document.getElementById("rUserSelect").value || "";
-      const lastName = document.getElementById("rLastName").value.trim();
-      const firstName = document.getElementById("rFirstName").value.trim();
-      const fullName = `${lastName} ${firstName}`.trim();
-
-      await addDoc(collection(db, "ratings"), {
-        uid,
-        lastName,
-        firstName,
-        name: fullName,
-        club: rClub.value.trim(),
-        league: rLeague.value,
-        points: Number(rPoints.value)
-      });
-      adminNotice.textContent = "Спикер рейтингге кошулду!";
-      e.target.reset();
-      loadPublicData();
-    });
-
     document.getElementById("addTournamentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnAddTournament");
