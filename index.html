@@ -357,8 +357,6 @@
     }
     .admin-panel.visible { display: block; }
 
-    footer { background: #f8fafc; color: var(--text-main); padding: 2rem 1.5rem; text-align: center; border-top: 1px solid var(--border); }
-
     @media (max-width: 860px) {
       .hero-inner, .org-box { grid-template-columns: 1fr; }
     }
@@ -451,6 +449,13 @@ footer {
   color: #94a3b8 !important;
   border-top: 1px solid rgba(244, 196, 78, 0.18) !important;
 }
+    .hero-subtitle,
+.hero p {
+  font-size: clamp(1.08rem, 1.45vw, 1.32rem) !important;
+  line-height: 1.6 !important;
+  max-width: 58ch;
+}
+
   </style>
 </head>
 <body>
@@ -481,8 +486,8 @@ footer {
   <section class="hero">
     <div class="hero-inner">
       <div>
-        <h1>Ойлордун таймашы. <span>Аргументтин күчү.</span></h1>
-        <p>КАГАНАТ — дебат клубдарын, спикерлерди, рейтингдерди жана Tabbycat тэбдерин бириктирген санариптик платформа.</p>
+        <h1>КАГАНАТ</h1>
+        <p class="hero-subtitle">Кыргызстандагы университет жана мектептердеги кыргыз тилдүү дебаттык клубдарды бириктирген санариптик платформа.</p>
         <div class="auth-bar">
           <a href="#tournaments" class="btn btn-gold">Жакынкы турнирлер</a>
           <a href="#tab" class="btn btn-crimson">Тэбдерди көрүү</a>
@@ -491,7 +496,7 @@ footer {
       </div>
       <div class="hero-card">
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
-                <h3 class="brand-font" style="color: var(--gold);">Каганат санариптик платформасы</h3>
+          
         <div class="stats-row">
           <div><div class="stat-num" id="statClubs">—</div><div class="stat-label">Клубдар</div></div>
           <div><div class="stat-num" id="statSpeakers">—</div><div class="stat-label">Дебатчылар</div></div>
