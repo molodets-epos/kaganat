@@ -98,6 +98,17 @@
       padding: 2rem 1.25rem 4rem;
     }
 
+    #cabinetLoader {
+      min-height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+      letter-spacing: 0.02em;
+    }
+
     .hero-cab {
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -220,19 +231,19 @@
   </header>
 
   <main class="container">
-    <div class="gate" id="authGate">
+    <div id="cabinetLoader">Жүктөлүүдө...</div>
+
+    <div class="gate" id="authGate" style="display:none;">
       <h1 style="color:var(--gold);margin-bottom:0.6rem;">Жеке кабинетим</h1>
       <p class="meta" style="margin-bottom:1.25rem;">Профилди жана жетишкендиктерди көрүү үчүн аккаунтка кириңиз.</p>
       <a href="index.html" class="btn btn-gold">Кирүү / Катталууга өтүү</a>
     </div>
-    <div id="cabinetLoader" style="padding:48px 16px;text-align:center;opacity:0.85;">Жүктөлүүдө...</div>
 
-        <div id="cabinetApp" class="cabinet-loading" style="display:none;">
-
+    <div id="cabinetApp" style="display:none;">
       <section class="hero-cab">
         <div>
-          <h1 id="cabName">Дебатер</h1>
-          <div class="meta" id="cabMeta">Клуб • Лига • Роль</div>
+          <h1 id="cabName"></h1>
+          <div class="meta" id="cabMeta"></div>
           <div class="meta" id="cabEmail"></div>
         </div>
         <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
@@ -257,10 +268,9 @@
             </div>
             <div>
               <label for="pClub">Дебат клубу</label>
-                    <select id="pClub" required>
-        <option value="free">Эркин спикерлер</option>
-      </select>
-
+              <select id="pClub" required>
+                <option value="free">Эркин спикерлер</option>
+              </select>
             </div>
             <div>
               <label for="pLeague">Лига</label>
@@ -340,18 +350,40 @@
       final: "Турнир"
     };
 
+    const loaderEl = document.getElementById("cabinetLoader");
+    const authGateEl = document.getElementById("authGate");
+    const cabinetAppEl = document.getElementById("cabinetApp");
+    const btnLogoutEl = document.getElementById("btnLogout");
+
     let currentUser = null;
 
+    function showCabinet() {
+      loaderEl.style.display = "none";
+      authGateEl.style.display = "none";
+      cabinetAppEl.style.display = "block";
+    }
+
+    function showGate() {
+      loaderEl.style.display = "none";
+      cabinetAppEl.style.display = "none";
+      authGateEl.style.display = "block";
+    }
+
     function renderHeaderSummary(data, email) {
-      cabName.textContent = data.name || "Дебатер";
+      cabName.textContent = data.name || "Дебатчы";
       cabMeta.textContent = `${data.club || "Клуб көрсөтүлгөн эмес"} • ${data.league || "Кыргыз лигасы"} • ${data.role || "Спикер"}`;
       cabEmail.textContent = email || "";
     }
 
-    async function loadAchievements(uid) {
-      const snap = await getDocs(collection(db, "users", uid, "achievements"));
-      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    function applyProfileData(data, email) {
+      pName.value = data.name || "";
+      pLeague.value = data.league || "Кыргыз лигасы";
+      pRole.value = data.role || "Спикер";
+      pPhone.value = data.phone || "";
+      renderHeaderSummary(data, email);
+    }
 
+    function renderAchievementsUI(items) {
       const cups = items.filter(i => i.type === "cup").length;
       const bestSpeaker = items.filter(i => i.type === "speaker").length;
       const bestJudge = items.filter(i => i.type === "judge").length;
@@ -362,13 +394,9 @@
       kpiBestJudge.textContent = bestJudge;
       kpiTournaments.textContent = tournaments;
 
-      await setDoc(doc(db, "users", uid), {
-        stats: { cups, bestSpeaker, bestJudge, tournaments }
-      }, { merge: true });
-
       if (!items.length) {
         achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер жок. Төмөнкү форма аркылуу турнир же сыйлык кошуңуз.</div>`;
-        return;
+        return { cups, bestSpeaker, bestJudge, tournaments };
       }
 
       achList.innerHTML = items.map(item => `
@@ -386,94 +414,102 @@
 
       achList.querySelectorAll("[data-del]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          await deleteDoc(doc(db, "users", uid, "achievements", btn.dataset.del));
-          loadAchievements(uid);
+          if (!currentUser) return;
+          await deleteDoc(doc(db, "users", currentUser.uid, "achievements", btn.dataset.del));
+          await loadAchievements(currentUser.uid);
         });
       });
+
+      return { cups, bestSpeaker, bestJudge, tournaments };
+    }
+
+    async function loadAchievements(uid) {
+      const snap = await getDocs(collection(db, "users", uid, "achievements"));
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const stats = renderAchievementsUI(items);
+
+      try {
+        localStorage.setItem(`kaganat_ach_${uid}`, JSON.stringify(items));
+      } catch (_) {}
+
+      await setDoc(doc(db, "users", uid), { stats }, { merge: true });
     }
 
     onAuthStateChanged(auth, async (user) => {
-  currentUser = user;
-  const loader = document.getElementById("cabinetLoader");
+      currentUser = user;
 
-  if (!user) {
-    if (loader) loader.style.display = "none";
-    authGate.style.display = "block";
-    cabinetApp.style.display = "none";
-    cabinetApp.classList.remove("cabinet-ready");
-    cabinetApp.classList.add("cabinet-loading");
-    btnLogout.style.display = "none";
-    return;
-  }
+      if (!user) {
+        btnLogoutEl.style.display = "none";
+        showGate();
+        return;
+      }
 
-  authGate.style.display = "none";
-  btnLogout.style.display = "inline-flex";
+      btnLogoutEl.style.display = "inline-flex";
 
-  const cacheKey = `kaganat_cabinet_${user.uid}`;
-  const clubSelect = document.getElementById("pClub");
-  let cached = null;
+      const cacheKey = `kaganat_cabinet_${user.uid}`;
+      const achCacheKey = `kaganat_ach_${user.uid}`;
+      const clubSelect = document.getElementById("pClub");
 
-  try {
-    cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
-  } catch (_) {}
+      let cached = null;
+      let cachedAch = null;
+      try {
+        cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        cachedAch = JSON.parse(localStorage.getItem(achCacheKey) || "null");
+      } catch (_) {}
 
-  if (cached) {
-    if (cached.name) pName.value = cached.name;
-    if (cached.league) pLeague.value = cached.league;
-    if (cached.role) pRole.value = cached.role;
-    if (cached.phone) pPhone.value = cached.phone;
-    if (cached.clubId && cached.club) {
-      clubSelect.innerHTML = `<option value="${cached.clubId}">${cached.club}</option>`;
-      clubSelect.value = cached.clubId;
-    }
-    renderHeaderSummary(cached, user.email);
-    if (loader) loader.style.display = "none";
-    cabinetApp.style.display = "block";
-    cabinetApp.classList.remove("cabinet-loading");
-    cabinetApp.classList.add("cabinet-ready");
-  }
+      if (cached) {
+        if (cached.clubId && cached.club) {
+          clubSelect.innerHTML = `<option value="${cached.clubId}">${cached.club}</option>`;
+          clubSelect.value = cached.clubId;
+        }
+        applyProfileData(cached, user.email);
+        if (Array.isArray(cachedAch)) {
+          renderAchievementsUI(cachedAch);
+        }
+        showCabinet();
+      }
 
-  const [snap, clubsSnap, memberSnap] = await Promise.all([
-    getDoc(doc(db, "users", user.uid)),
-    getDocs(collection(db, "clubs")),
-    getDoc(doc(db, "clubMembers", user.uid))
-  ]);
+      try {
+        const [snap, clubsSnap, memberSnap, achSnap] = await Promise.all([
+          getDoc(doc(db, "users", user.uid)),
+          getDocs(collection(db, "clubs")),
+          getDoc(doc(db, "clubMembers", user.uid)),
+          getDocs(collection(db, "users", user.uid, "achievements"))
+        ]);
 
-  const data = snap.exists() ? snap.data() : {};
-  const clubsList = clubsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const data = snap.exists() ? snap.data() : {};
+        const clubsList = clubsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-  clubSelect.innerHTML = [
-    `<option value="free">Эркин спикерлер</option>`,
-    ...clubsList.map((c) => `<option value="${c.id}">${c.name}</option>`)
-  ].join("");
+        clubSelect.innerHTML = [
+          `<option value="free">Эркин спикерлер</option>`,
+          ...clubsList.map(c => `<option value="${c.id}">${c.name}</option>`)
+        ].join("");
 
-  const currentClubId = memberSnap.exists() ? memberSnap.data().clubId : (data.clubId || "free");
-  clubSelect.value = [...clubSelect.options].some((o) => o.value === currentClubId) ? currentClubId : "free";
+        const currentClubId = memberSnap.exists() ? memberSnap.data().clubId : (data.clubId || "free");
+        clubSelect.value = [...clubSelect.options].some(o => o.value === currentClubId) ? currentClubId : "free";
 
-  const selectedClubName = clubSelect.options[clubSelect.selectedIndex]?.textContent || "Эркин спикерлер";
-  const mergedCache = { ...data, clubId: clubSelect.value, club: selectedClubName };
+        const selectedClubName = clubSelect.options[clubSelect.selectedIndex]?.textContent || "Эркин спикерлер";
+        const mergedData = { ...data, clubId: clubSelect.value, club: selectedClubName };
 
-  try {
-    localStorage.setItem(cacheKey, JSON.stringify(mergedCache));
-  } catch (_) {}
+        const achItems = achSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const stats = renderAchievementsUI(achItems);
 
-  renderHeaderSummary(mergedCache, user.email);
-  if (loader) loader.style.display = "none";
-  cabinetApp.style.display = "block";
-  cabinetApp.classList.remove("cabinet-loading");
-  cabinetApp.classList.add("cabinet-ready");
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(mergedData));
+          localStorage.setItem(achCacheKey, JSON.stringify(achItems));
+        } catch (_) {}
 
+        applyProfileData(mergedData, user.email);
+        showCabinet();
 
-      pName.value = data.name || "";
-      pLeague.value = data.league || "Кыргыз лигасы";
-      pRole.value = data.role || "Спикер";
-      pPhone.value = data.phone || "";
-
-      renderHeaderSummary(data, user.email);
-      loadAchievements(user.uid);
+        await setDoc(doc(db, "users", user.uid), { stats }, { merge: true });
+      } catch (err) {
+        console.error(err);
+        showCabinet();
+      }
     });
 
-        profileForm.addEventListener("submit", async (e) => {
+    profileForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
 
@@ -493,9 +529,8 @@
 
         await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
         try {
-  localStorage.setItem(`kaganat_cabinet_${currentUser.uid}`, JSON.stringify(payload));
-} catch (_) {}
-  
+          localStorage.setItem(`kaganat_cabinet_${currentUser.uid}`, JSON.stringify(payload));
+        } catch (_) {}
 
         if (selectedClubId === "free") {
           await setDoc(doc(db, "clubMembers", currentUser.uid), {
@@ -508,7 +543,7 @@
             updatedAt: Date.now()
           }, { merge: true });
           profileNotice.textContent = "Профиль сакталды! Сиз «Эркин спикерлер» тизмесиндесиз.";
-                } else {
+        } else {
           const [existingMember, clubSnap] = await Promise.all([
             getDoc(doc(db, "clubMembers", currentUser.uid)),
             getDoc(doc(db, "clubs", selectedClubId))
@@ -540,7 +575,6 @@
               : "Өтүнмө жөнөтүлдү! Координатордун ырастоосун күтүңүз.";
         }
 
-
         renderHeaderSummary(payload, currentUser.email);
       } catch (err) {
         console.error(err);
@@ -560,10 +594,10 @@
       });
       e.target.reset();
       achNotice.textContent = "Кошулду!";
-      loadAchievements(currentUser.uid);
+      await loadAchievements(currentUser.uid);
     });
 
-    btnLogout.addEventListener("click", async () => {
+    btnLogoutEl.addEventListener("click", async () => {
       await signOut(auth);
       location.href = "index.html";
     });
