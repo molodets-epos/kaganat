@@ -9,19 +9,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
           :root {
-        --bg-dark: #ffffff;
-        --bg-section: #ffffff;
-        --surface: #f8fafc;
-        --gold: #d97706;
-        --gold-bright: #f59e0b;
-        --crimson: #dc2626;
-        --crimson-glow: rgba(220, 38, 38, 0.12);
-        --royal-glow: rgba(14, 165, 233, 0.12);
-        --text-main: #0f172a;
-        --text-muted: #475569;
-        --border: #e2e8f0;
-        --border-strong: #cbd5e1;
-      }
+  --bg-dark: #070b14;
+  --bg-section: #070b14;
+  --surface: rgba(15, 23, 42, 0.88);
+  --gold: #f4c44e;
+  --gold-bright: #ffe08a;
+  --crimson: #dc2626;
+  --crimson-glow: rgba(220, 38, 38, 0.24);
+  --royal-glow: rgba(37, 99, 235, 0.24);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: rgba(244, 196, 78, 0.22);
+  --border-strong: rgba(244, 196, 78, 0.5);
+}
 
       * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -365,30 +365,45 @@
     @media (max-width: 520px) {
       .name-row { grid-template-columns: 1fr; }
     }
-    /* 1. Тонкий чёрный кыргызский орнамент на белом фоне */
-body {
-  background-color: #ffffff !important;
+    html, body {
+  background-color: #070b14 !important;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(217, 119, 6, 0.08), transparent 36%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%230f172a' stroke-opacity='0.055' stroke-width='1.4'%3E%3Cpath d='M60 8 L86 34 L60 60 L34 34 Z'/%3E%3Cpath d='M60 60 L86 86 L60 112 L34 86 Z'/%3E%3Cpath d='M8 60 L34 34 L60 60 L34 86 Z'/%3E%3Cpath d='M60 60 L86 34 L112 60 L86 86 Z'/%3E%3Ccircle cx='60' cy='60' r='8'/%3E%3C/g%3E%3C/svg%3E") !important;
-  background-attachment: fixed;
-  color: #0f172a !important;
+    radial-gradient(ellipse 900px 620px at 14% 18%, rgba(37, 99, 235, 0.22), transparent 65%),
+    radial-gradient(ellipse 860px 600px at 90% 22%, rgba(220, 38, 38, 0.20), transparent 65%),
+    linear-gradient(180deg, #070b14 0%, #090f1d 55%, #070b14 100%) !important;
+  background-attachment: fixed !important;
+  color: #f8fafc !important;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif !important;
 }
 
-/* 2. Контрастная шапка и читаемые ссылки + кнопка кабинета */
+h1, h2, h3, .brand-font, .logo-title {
+  font-family: 'Manrope', 'Inter', system-ui, sans-serif !important;
+  letter-spacing: -0.02em;
+}
+
+section,
+section:nth-of-type(odd),
+section:nth-of-type(even),
+.hero,
+header.hero {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 header, .navbar, nav {
-  background: rgba(255, 255, 255, 0.96) !important;
-  border-bottom: 1px solid #cbd5e1 !important;
+  background: rgba(7, 11, 20, 0.92) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(244, 196, 78, 0.18) !important;
 }
 
 header a, .navbar a, nav a, .nav-links a {
-  color: #0f172a !important;
-  font-weight: 600 !important;
+  color: #f8fafc !important;
   opacity: 1 !important;
 }
 
 header a:hover, .nav-links a:hover {
-  color: #b45309 !important;
+  color: #f4c44e !important;
 }
 
 #authBar a,
@@ -396,56 +411,45 @@ header a:hover, .nav-links a:hover {
 #authBar .btn,
 a[href*="cabinet"],
 .cabinet-btn {
-  background: #0f172a !important;
-  color: #ffffff !important;
-  border: 1px solid #0f172a !important;
+  background: #f4c44e !important;
+  color: #070b14 !important;
+  border: 1px solid #f4c44e !important;
+  font-weight: 700 !important;
   opacity: 1 !important;
 }
 
-
-/* 3. Читаемый заголовок в hero (если hero остаётся тёмным/контрастным) */
 .hero h1, .hero h1 span, .hero-title, section.hero h1 {
-  color: #ffffff !important;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  color: #f8fafc !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
 }
 
-/* 4. Разные мягкие оттенки для «прямоугольников» (карточек) */
-section {
-  background: transparent !important;
+.card,
+.admin-panel,
+.table-wrap,
+.archive-item,
+.org-box {
+  background: rgba(15, 23, 42, 0.88) !important;
+  border: 1px solid rgba(244, 196, 78, 0.24) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35) !important;
 }
 
-#about .card,
-.about-grid .card,
-section:has(#about) .card {
-  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%) !important;
-  border: 1px solid #f59e0b55 !important;
+table, th, td {
+  background: rgba(15, 23, 42, 0.88) !important;
+  color: #f8fafc !important;
+  border-color: rgba(244, 196, 78, 0.16) !important;
 }
 
-#clubs .card,
-#clubsList .card,
-.clubs-grid .card {
-  background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%) !important;
-  border: 1px solid #0284c744 !important;
+input, select, textarea {
+  background: rgba(7, 11, 20, 0.9) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(244, 196, 78, 0.32) !important;
 }
 
-.card:nth-child(3n+1) {
-  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%) !important;
-  border-color: #eab30855 !important;
-}
-
-.card:nth-child(3n+2) {
-  background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%) !important;
-  border-color: #0d948844 !important;
-}
-
-.card:nth-child(3n) {
-  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%) !important;
-  border-color: #2563eb44 !important;
-}
-
-.card, .archive-item, .table-wrap {
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
-  color: #0f172a !important;
+footer {
+  background: #050810 !important;
+  color: #94a3b8 !important;
+  border-top: 1px solid rgba(244, 196, 78, 0.18) !important;
 }
   </style>
 </head>
