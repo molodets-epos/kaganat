@@ -393,32 +393,75 @@
     }
 
     onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (!user) {
-        authGate.style.display = "block";
-        cabinetApp.style.display = "none";
-        btnLogout.style.display = "none";
-        return;
-      }
+  currentUser = user;
+  const loader = document.getElementById("cabinetLoader");
 
-      authGate.style.display = "none";
-      cabinetApp.style.display = "block";
-      btnLogout.style.display = "inline-flex";
+  if (!user) {
+    if (loader) loader.style.display = "none";
+    authGate.style.display = "block";
+    cabinetApp.style.display = "none";
+    cabinetApp.classList.remove("cabinet-ready");
+    cabinetApp.classList.add("cabinet-loading");
+    btnLogout.style.display = "none";
+    return;
+  }
 
-      const snap = await getDoc(doc(db, "users", user.uid));
-      const data = snap.exists() ? snap.data() : {};
-            const clubSelect = document.getElementById("pClub");
-      const clubsSnap = await getDocs(collection(db, "clubs"));
-      const clubsList = clubsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+  authGate.style.display = "none";
+  btnLogout.style.display = "inline-flex";
 
-      clubSelect.innerHTML = [
-        `<option value="free">Эркин спикерлер</option>`,
-        ...clubsList.map(c => `<option value="${c.id}">${c.name}</option>`)
-      ].join("");
+  const cacheKey = `kaganat_cabinet_${user.uid}`;
+  const clubSelect = document.getElementById("pClub");
+  let cached = null;
 
-      const memberSnap = await getDoc(doc(db, "clubMembers", user.uid));
-      const currentClubId = memberSnap.exists() ? memberSnap.data().clubId : (data.clubId || "free");
-      clubSelect.value = [...clubSelect.options].some(o => o.value === currentClubId) ? currentClubId : "free";
+  try {
+    cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+  } catch (_) {}
+
+  if (cached) {
+    if (cached.name) pName.value = cached.name;
+    if (cached.league) pLeague.value = cached.league;
+    if (cached.role) pRole.value = cached.role;
+    if (cached.phone) pPhone.value = cached.phone;
+    if (cached.clubId && cached.club) {
+      clubSelect.innerHTML = `<option value="${cached.clubId}">${cached.club}</option>`;
+      clubSelect.value = cached.clubId;
+    }
+    renderHeaderSummary(cached, user.email);
+    if (loader) loader.style.display = "none";
+    cabinetApp.style.display = "block";
+    cabinetApp.classList.remove("cabinet-loading");
+    cabinetApp.classList.add("cabinet-ready");
+  }
+
+  const [snap, clubsSnap, memberSnap] = await Promise.all([
+    getDoc(doc(db, "users", user.uid)),
+    getDocs(collection(db, "clubs")),
+    getDoc(doc(db, "clubMembers", user.uid))
+  ]);
+
+  const data = snap.exists() ? snap.data() : {};
+  const clubsList = clubsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+  clubSelect.innerHTML = [
+    `<option value="free">Эркин спикерлер</option>`,
+    ...clubsList.map((c) => `<option value="${c.id}">${c.name}</option>`)
+  ].join("");
+
+  const currentClubId = memberSnap.exists() ? memberSnap.data().clubId : (data.clubId || "free");
+  clubSelect.value = [...clubSelect.options].some((o) => o.value === currentClubId) ? currentClubId : "free";
+
+  const selectedClubName = clubSelect.options[clubSelect.selectedIndex]?.textContent || "Эркин спикерлер";
+  const mergedCache = { ...data, clubId: clubSelect.value, club: selectedClubName };
+
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify(mergedCache));
+  } catch (_) {}
+
+  renderHeaderSummary(mergedCache, user.email);
+  if (loader) loader.style.display = "none";
+  cabinetApp.style.display = "block";
+  cabinetApp.classList.remove("cabinet-loading");
+  cabinetApp.classList.add("cabinet-ready");
 
 
       pName.value = data.name || "";
@@ -449,6 +492,10 @@
         };
 
         await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
+        try {
+  localStorage.setItem(`kaganat_cabinet_${currentUser.uid}`, JSON.stringify(payload));
+} catch (_) {}
+  
 
         if (selectedClubId === "free") {
           await setDoc(doc(db, "clubMembers", currentUser.uid), {
