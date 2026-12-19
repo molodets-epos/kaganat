@@ -211,6 +211,17 @@
     .card h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
     .card p { color: var(--text-muted); font-size: 0.94rem; }
 
+    .winners-box {
+      margin: 0.7rem 0 1rem;
+      padding: 0.7rem 0.85rem;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(244, 196, 78, 0.2);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      display: grid;
+      gap: 0.3rem;
+    }
+
     .filter-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .tab-btn {
       padding: 0.5rem 1rem;
@@ -255,6 +266,7 @@
 
     form { display: grid; gap: 0.85rem; }
     .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+    .field-lbl { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.2rem; display: block; }
     input, select {
       width: 100%;
       padding: 0.85rem 1rem;
@@ -504,12 +516,38 @@
           </form>
 
           <form id="addTournamentForm">
-            <strong>Турнир кошуу</strong>
-            <input type="text" id="tName" placeholder="Турнирдин аталышы" required />
-            <input type="text" id="tDate" placeholder="Датасы (мис. 15-февраль, 2027)" required />
-            <input type="text" id="tFormat" placeholder="Формат (мис. БПФ)" required />
-            <input type="url" id="tTabUrl" placeholder="Tabbycat шилтемеси (https://...)" />
-            <button type="submit" class="btn btn-crimson">Жарыялоо</button>
+            <strong>Турнир каттоо (жеңүүчүлөр милдеттүү эмес)</strong>
+            <input type="text" id="tName" placeholder="Турнирдин аталышы (мис. Zhany Zhyl Cup)" required />
+            <div class="name-row">
+              <input type="text" id="tDate" placeholder="Датасы (милдеттүү эмес)" />
+              <input type="text" id="tYear" placeholder="Жылы (мис. 2026)" value="2026" required />
+            </div>
+            <div class="name-row">
+              <input type="text" id="tFormat" placeholder="Формат (мис. БПФ)" value="БПФ" />
+              <input type="url" id="tTabUrl" placeholder="Tabbycat шилтемеси (милдеттүү эмес)" />
+            </div>
+            <div style="font-size:0.82rem;color:var(--gold-bright);margin-top:0.2rem;">Жеңүүчүлөр (азыр белгисиз болсо бош калтырыңыз):</div>
+            <div class="name-row">
+              <div>
+                <span class="field-lbl">Чемпион 1</span>
+                <select id="tChamp1" class="winner-select"></select>
+              </div>
+              <div>
+                <span class="field-lbl">Чемпион 2</span>
+                <select id="tChamp2" class="winner-select"></select>
+              </div>
+            </div>
+            <div class="name-row">
+              <div>
+                <span class="field-lbl">Мыкты спикер</span>
+                <select id="tBestSpeaker" class="winner-select"></select>
+              </div>
+              <div>
+                <span class="field-lbl">Мыкты калыс</span>
+                <select id="tBestJudge" class="winner-select"></select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-crimson" id="btnAddTournament">Турнирди каттоо</button>
           </form>
 
           <form id="addClubForm" style="margin-top: 1.25rem; grid-column: 1 / -1;">
@@ -595,7 +633,7 @@
       createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, addDoc, doc, setDoc, query, where
+      getFirestore, collection, getDocs, addDoc, doc, setDoc, deleteDoc, query, where
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
@@ -617,9 +655,11 @@
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     let currentUser = null;
+    let isCurrentAdmin = false;
     let currentLeagueFilter = "all";
     let verifiedEmail = "";
     let ratingCache = [];
+    let tournamentsCache = [];
     let usersListCache = [];
     let usersById = {};
     let usersByEmail = {};
@@ -859,13 +899,19 @@
     };
 
     function populateAdminUsersSelect() {
-      const sel = document.getElementById("rUserSelect");
-      if (!sel) return;
       const sorted = [...usersListCache].sort((a, b) => formatUserName(a).localeCompare(formatUserName(b), "ky"));
-      sel.innerHTML = [
-        `<option value="">Катталган дебатчыны тандоо (же кол менен жазуу)</option>`,
-        ...sorted.map(u => `<option value="${esc(u.id)}">${esc(formatUserName(u))} (${esc(u.club || "Эркин спикерлер")})</option>`)
-      ].join("");
+      const optionsHtml = sorted
+        .map(u => `<option value="${esc(u.id)}">${esc(formatUserName(u))} (${esc(u.club || "Эркин спикерлер")})</option>`)
+        .join("");
+
+      const rSel = document.getElementById("rUserSelect");
+      if (rSel) {
+        rSel.innerHTML = `<option value="">Катталган дебатчыны тандоо (же кол менен жазуу)</option>${optionsHtml}`;
+      }
+
+      document.querySelectorAll(".winner-select").forEach(sel => {
+        sel.innerHTML = `<option value="">— Тандалган жок —</option>${optionsHtml}`;
+      });
     }
 
     document.getElementById("rUserSelect")?.addEventListener("change", (e) => {
@@ -909,6 +955,60 @@
       }).join("");
     }
 
+    function renderTournaments() {
+      const tGrid = document.getElementById("tournamentsGrid");
+      if (!tournamentsCache.length) {
+        tGrid.innerHTML = `<div class="card"><p>Азырынча катталган турнирлер жок.</p></div>`;
+        return;
+      }
+
+      const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      tGrid.innerHTML = sorted.map(t => {
+        const datePart = [t.date, t.year].filter(Boolean).join(", ");
+        const w = t.winners || {};
+        const winnerLines = [];
+
+        const champLinks = [w.champion1, w.champion2]
+          .filter(Boolean)
+          .map(uid => makeProfileLink(uid, formatUserName(usersById[uid] || { name: "Дебатчы" })));
+        if (champLinks.length) {
+          winnerLines.push(`<div>🏆 <strong>Чемпиондор:</strong> ${champLinks.join(", ")}</div>`);
+        }
+        if (w.bestSpeaker) {
+          winnerLines.push(`<div>🎤 <strong>Мыкты спикер:</strong> ${makeProfileLink(w.bestSpeaker, formatUserName(usersById[w.bestSpeaker] || { name: "Дебатчы" }))}</div>`);
+        }
+        if (w.bestJudge) {
+          winnerLines.push(`<div>⚖️ <strong>Мыкты калыс:</strong> ${makeProfileLink(w.bestJudge, formatUserName(usersById[w.bestJudge] || { name: "Дебатчы" }))}</div>`);
+        }
+
+        const winnersHtml = winnerLines.length ? `<div class="winners-box">${winnerLines.join("")}</div>` : "";
+        const delBtn = isCurrentAdmin && t.id
+          ? `<button type="button" class="btn btn-outline btn-sm" data-del-tour="${esc(t.id)}" title="Турнирди өчүрүү">×</button>`
+          : "";
+
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+              <h3>${esc(t.name)}</h3>
+              ${delBtn}
+            </div>
+            <p style="margin: 0.35rem 0 0.8rem;">📅 ${esc(datePart || "—")} • ⚖️ ${esc(t.format || "БПФ")}</p>
+            ${winnersHtml}
+            <a href="${esc(t.tabUrl || '#tab')}" class="btn btn-gold btn-sm">Тэб / Каттоо</a>
+          </div>
+        `;
+      }).join("");
+
+      tGrid.querySelectorAll("[data-del-tour]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!isCurrentAdmin) return;
+          if (!confirm("Бул турнирди тизмеден өчүрөсүзбү?")) return;
+          await deleteDoc(doc(db, "tournaments", btn.dataset.delTour));
+          await loadPublicData();
+        });
+      });
+    }
+
     window.filterLeague = (league, btn) => {
       currentLeagueFilter = league;
       document.querySelectorAll("#rating .tab-btn").forEach(b => b.classList.remove("active"));
@@ -941,21 +1041,13 @@
       } catch (_) {}
       renderRating();
 
-      const tGrid = document.getElementById("tournamentsGrid");
-      let tournaments = [
-        { name: "Kaganat Open Cup 2026", date: "28–29-декабрь, 2026", format: "БПФ", tabUrl: "#tab" }
-      ];
       try {
         const tSnap = await getDocs(collection(db, "tournaments"));
-        if (!tSnap.empty) tournaments = tSnap.docs.map(d => d.data());
-      } catch (_) {}
-      tGrid.innerHTML = tournaments.map(t => `
-        <div class="card">
-          <h3>${esc(t.name)}</h3>
-          <p style="margin: 0.4rem 0 1rem;">📅 ${esc(t.date)} • ⚖️ ${esc(t.format)}</p>
-          <a href="${esc(t.tabUrl || '#tab')}" class="btn btn-gold btn-sm">Тэб / Каттоо</a>
-        </div>
-      `).join("");
+        tournamentsCache = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (_) {
+        tournamentsCache = [];
+      }
+      renderTournaments();
 
       document.getElementById("archiveList").innerHTML = `
         <div class="archive-item"><div><strong>Күзгү Кубок 2026</strong><div style="color:var(--text-muted);font-size:0.88rem;">Резолюциялар жана жыйынтыктар</div></div><a href="#tab" class="tab-btn">Ачуу →</a></div>
@@ -1044,6 +1136,7 @@
       const heroCabBtn = document.getElementById("heroCabinetBtn");
 
       if (user) {
+        isCurrentAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
         bar.innerHTML = `
           <a href="cabinet.html" class="btn btn-sm btn-outline">Жеке кабинетим</a>
           <button class="btn btn-sm btn-crimson" onclick="logoutUser()">Чыгуу</button>
@@ -1051,14 +1144,16 @@
         if (heroCabBtn) {
           heroCabBtn.onclick = () => { location.href = "cabinet.html"; };
         }
-        adminPanel.classList.toggle("visible", (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase());
+        adminPanel.classList.toggle("visible", isCurrentAdmin);
       } else {
+        isCurrentAdmin = false;
         bar.innerHTML = `<button class="btn btn-sm btn-gold" onclick="openModal('authModal')">Кирүү / Каттоо</button>`;
         if (heroCabBtn) {
           heroCabBtn.onclick = () => openModal("authModal");
         }
         adminPanel.classList.remove("visible");
       }
+      renderTournaments();
     });
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -1115,15 +1210,86 @@
 
     document.getElementById("addTournamentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, "tournaments"), {
-        name: tName.value,
-        date: tDate.value,
-        format: tFormat.value,
-        tabUrl: tTabUrl.value || "#tab"
-      });
-      adminNotice.textContent = "Турнир кошулду!";
-      e.target.reset();
-      loadPublicData();
+      const btn = document.getElementById("btnAddTournament");
+      btn.disabled = true;
+
+      try {
+        const name = tName.value.trim();
+        const date = tDate.value.trim();
+        const year = tYear.value.trim() || String(new Date().getFullYear());
+        const format = tFormat.value.trim() || "БПФ";
+        const tabUrl = tTabUrl.value.trim() || "#tab";
+
+        const champion1 = document.getElementById("tChamp1").value || "";
+        const champion2 = document.getElementById("tChamp2").value || "";
+        const bestSpeaker = document.getElementById("tBestSpeaker").value || "";
+        const bestJudge = document.getElementById("tBestJudge").value || "";
+
+        const tourRef = await addDoc(collection(db, "tournaments"), {
+          name,
+          date,
+          year,
+          format,
+          tabUrl,
+          winners: {
+            champion1,
+            champion2: champion2 && champion2 !== champion1 ? champion2 : "",
+            bestSpeaker,
+            bestJudge
+          },
+          createdAt: Date.now()
+        });
+
+        const awardsToGrant = [];
+        if (champion1) awardsToGrant.push({ uid: champion1, type: "cup", note: "Чемпион" });
+        if (champion2 && champion2 !== champion1) awardsToGrant.push({ uid: champion2, type: "cup", note: "Чемпион" });
+        if (bestSpeaker) awardsToGrant.push({ uid: bestSpeaker, type: "speaker", note: "Мыкты спикер" });
+        if (bestJudge) awardsToGrant.push({ uid: bestJudge, type: "judge", note: "Мыкты калыс" });
+
+        for (const aw of awardsToGrant) {
+          const uObj = usersById[aw.uid] || {};
+          const achId = `${tourRef.id}_${aw.type}`;
+          await setDoc(doc(db, "users", aw.uid, "achievements", achId), {
+            tournamentId: tourRef.id,
+            tournament: name,
+            year,
+            type: aw.type,
+            note: aw.note,
+            approvedBy: ADMIN_EMAIL,
+            createdAt: Date.now()
+          });
+          await setDoc(doc(db, "achievementRequests", `${aw.uid}_${achId}`), {
+            uid: aw.uid,
+            fullName: formatUserName(uObj),
+            email: (uObj.email || "").toLowerCase(),
+            clubId: uObj.clubId || "free",
+            clubName: uObj.club || "Эркин спикерлер",
+            tournamentId: tourRef.id,
+            tournament: name,
+            year,
+            type: aw.type,
+            note: aw.note,
+            status: "approved",
+            decisionSeen: false,
+            decisionAt: Date.now(),
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+        }
+
+        adminNotice.textContent = awardsToGrant.length
+          ? "Турнир катталды жана жеңүүчүлөрдүн профилине сыйлыктар кошулду!"
+          : "Турнир тизмеге ийгиликтүү кошулду!";
+        e.target.reset();
+        tYear.value = String(new Date().getFullYear());
+        tFormat.value = "БПФ";
+        await loadPublicData();
+      } catch (err) {
+        console.error(err);
+        adminNotice.textContent = "Ката: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     loadPublicData();
