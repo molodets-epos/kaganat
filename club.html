@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Клуб — КАГАНАТ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #111827;
+      --border: rgba(255,255,255,0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f4c44e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .back {
+      display: inline-block;
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .top {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .logo {
+      width: 92px;
+      height: 92px;
+      border-radius: 16px;
+      object-fit: cover;
+      background: #fff;
+      padding: 6px;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat small { color: var(--muted); display: block; margin-bottom: 4px; }
+    .stat strong { font-size: 1.15rem; color: var(--gold); }
+    ul { padding-left: 20px; display: grid; gap: 8px; }
+    a.user-link { color: #e2e8f0; text-decoration: none; }
+    a.user-link:hover { color: var(--gold); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="index.html#clubs">← Башкы бетке кайтуу</a>
+    <div class="box" id="clubBox">Жүктөлүүдө...</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
+      authDomain: "kaganat-debate.firebaseapp.com",
+      projectId: "kaganat-debate",
+      storageBucket: "kaganat-debate.firebasestorage.app",
+      messagingSenderId: "114321917284",
+      appId: "1:114321917284:web:eaca33c6e488b61b422671",
+      measurementId: "G-26WZ9D46ZP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const params = new URLSearchParams(location.search);
+    const clubId = params.get("id") || "free";
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const fmtName = (u) => `${u.lastName || ""} ${u.firstName || ""}`.trim() || u.name || u.fullName || "Дебатчы";
+
+    async function loadClub() {
+      const box = document.getElementById("clubBox");
+      let club = { id: "free", name: "Эркин спикерлер", coordinatorName: "Көз карандысыз дебатчылар", foundedYear: "—", logoUrl: "logo.png" };
+
+      if (clubId !== "free") {
+        const snap = await getDoc(doc(db, "clubs", clubId));
+        if (!snap.exists()) {
+          box.innerHTML = "<p>Клуб табылган жок.</p>";
+          return;
+        }
+        club = { id: snap.id, ...snap.data() };
+      }
+
+      const [mSnap, uSnap] = await Promise.all([
+        getDocs(query(collection(db, "clubMembers"), where("clubId", "==", club.id), where("status", "==", "approved"))),
+        getDocs(collection(db, "users"))
+      ]);
+
+      const usersMap = {};
+      uSnap.docs.forEach(d => { usersMap[d.id] = d.data(); });
+
+      const members = mSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .map(m => {
+          const uid = m.uid || m.id;
+          return { uid, name: fmtName(usersMap[uid] || m) };
+        })
+        .sort((a, b) => a.name.localeCompare(b.name, "ky"));
+
+      const membersHtml = members.length
+        ? `<ul>${members.map(m => `<li><a class="user-link" href="profile.html?uid=${encodeURIComponent(m.uid)}">${esc(m.name)}</a></li>`).join("")}</ul>`
+        : `<p style="color:var(--muted);">Азырынча мүчөлөр жок.</p>`;
+
+      box.innerHTML = `
+        <div class="top">
+          <img class="logo" src="${esc(club.logoUrl || "logo.png")}" alt="${esc(club.name)}" />
+          <div>
+            <h1 style="font-size:1.8rem;">${esc(club.name)}</h1>
+            <p style="color:var(--muted);margin-top:6px;">${esc(club.description || "Кыргыз лигасынын дебаттык клубу")}</p>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="stat"><small>Негизделген жылы</small><strong>${esc(club.foundedYear || club.year || "—")}</strong></div>
+          <div class="stat"><small>Координатор</small><strong>${esc(club.coordinatorName || "Дайындала элек")}</strong></div>
+          <div class="stat"><small>Мүчөлөрдүн саны</small><strong>${members.length}</strong></div>
+        </div>
+        <h3 style="margin-bottom:12px;">Клуб мүчөлөрү</h3>
+        ${membersHtml}
+      `;
+    }
+
+    loadClub();
+  </script>
+</body>
+</html>
