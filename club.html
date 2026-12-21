@@ -101,7 +101,7 @@
 
     async function loadClub() {
       const box = document.getElementById("clubBox");
-      let club = { id: "free", name: "Эркин спикерлер", coordinatorName: "Көз карандысыз дебатчылар", foundedYear: "—", logoUrl: "logo.png" };
+      let club = { id: "free", name: "Эркин спикерлер", coordinatorName: "Көз карандысыз дебатчылар", foundedYear: "—", logoUrl: "https://kaganat.kg/erkin-logo.png" };
 
       if (clubId !== "free") {
         const snap = await getDoc(doc(db, "clubs", clubId));
