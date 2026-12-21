@@ -1218,109 +1218,164 @@ footer {
       });
     }
 
-    async function loadPublicData() {
-      usersListCache = [];
+        const CACHE_KEY = "kaganat_public_cache_v1";
+    const CACHE_TTL_MS = 1000 * 60 * 10;
+
+    function readPublicCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.savedAt) return null;
+        if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
+        return parsed.data || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writePublicCache(data) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data }));
+      } catch (_) {}
+    }
+
+    function applyUsersToState(users) {
+      usersListCache = users;
       usersById = {};
       usersByEmail = {};
       usersByName = {};
+      for (const u of usersListCache) {
+        usersById[u.id] = u;
+        if (u.email) usersByEmail[u.email.trim().toLowerCase()] = u;
+        const fullKey = normalizeNameKey(formatUserName(u));
+        if (fullKey) usersByName[fullKey] = u;
+        if (u.name) usersByName[normalizeNameKey(u.name)] = u;
+      }
+      populateAdminUsersSelect();
+    }
+
+    function renderClubsSection(clubs, members, speakersCount, tournamentsCount) {
+      const cGrid = document.getElementById("clubsGrid");
+      if (!cGrid) return;
+
+      const statClubs = document.getElementById("statClubs");
+      const statSpeakers = document.getElementById("statSpeakers");
+      const statTournaments = document.getElementById("statTournaments");
+      if (statClubs) statClubs.textContent = String(clubs.length);
+      if (statSpeakers) statSpeakers.textContent = String(speakersCount);
+      if (statTournaments) statTournaments.textContent = String(tournamentsCount);
+
+      const allClubs = [
+        ...clubs,
+        { id: "free", name: "Эркин спикерлер", coordinatorName: "Көз карандысыз дебатчылар", isFree: true }
+      ];
+
+      cGrid.innerHTML = allClubs.map(c => {
+        const clubMembers = members
+          .filter(m => m.clubId === c.id)
+          .sort((a, b) => {
+            const nameA = formatUserName(usersById[a.uid || a.id] || a);
+            const nameB = formatUserName(usersById[b.uid || b.id] || b);
+            return nameA.localeCompare(nameB, "ky");
+          });
+
+        const membersHtml = clubMembers.length
+          ? `<ul style="margin-top:0.6rem;padding-left:1.2rem;color:#E2E8F0;display:grid;gap:0.25rem;">${
+              clubMembers.map(m => {
+                const uid = m.uid || m.id;
+                const userObj = usersById[uid] || m;
+                const displayName = formatUserName(userObj);
+                return `<li>${makeProfileLink(uid, displayName)}</li>`;
+              }).join("")
+            }</ul>`
+          : `<p style="margin-top:0.5rem;font-size:0.88rem;color:var(--text-muted);">Азырынча мүчөлөр жок</p>`;
+
+        const coordUser = !c.isFree && c.coordinatorEmail
+          ? usersByEmail[c.coordinatorEmail.trim().toLowerCase()]
+          : null;
+        const coordDisplay = coordUser
+          ? makeProfileLink(coordUser.id, formatUserName(coordUser))
+          : esc(c.coordinatorName || "Дайындала элек");
+
+        return `
+          <div class="card">
+            <h3 style="color:var(--gold);">${esc(c.name)}</h3>
+            <div style="margin:0.5rem 0 0.8rem;padding:0.55rem 0.8rem;background:rgba(244,196,78,0.1);border-left:3px solid var(--gold);border-radius:6px;font-size:0.9rem;">
+              <strong>${c.isFree ? "Статус:" : "Координатор:"}</strong> ${coordDisplay}
+            </div>
+            <div style="font-size:0.84rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Клуб мүчөлөрү (${clubMembers.length}):</div>
+            ${membersHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadPublicData() {
+      const archiveEl = document.getElementById("archiveList");
+      const tabsEl = document.getElementById("tabsGrid");
+      if (archiveEl) {
+        archiveEl.innerHTML = `
+          <div class="archive-item"><div><strong>Күзгү Кубок 2026</strong><div style="color:var(--text-muted);font-size:0.88rem;">Резолюциялар жана жыйынтыктар</div></div><a href="#tab" class="tab-btn">Ачуу →</a></div>
+        `;
+      }
+      if (tabsEl) {
+        tabsEl.innerHTML = `
+          <div class="card"><h3>Kaganat Winter Tab</h3><p style="margin:0.5rem 0 1rem;">Tabbycat сеткасы жана спикердик упайлар.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-crimson btn-sm">Tabbycat ↗</a></div>
+          <div class="card"><h3>Архивдик тэб</h3><p style="margin:0.5rem 0 1rem;">Өткөн раунддардын протоколу.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-outline btn-sm">Көрүү ↗</a></div>
+        `;
+      }
+
+      const cached = readPublicCache();
+      if (cached) {
+        applyUsersToState(cached.users || []);
+        autoRatingCache = cached.rating || [];
+        tournamentsCache = cached.tournaments || [];
+        renderRating();
+        renderTournaments();
+        renderClubsSection(
+          cached.clubs || [],
+          cached.members || [],
+          (cached.users || []).length,
+          tournamentsCache.length
+        );
+      }
+
+      let users = cached?.users || [];
+      let tournaments = cached?.tournaments || [];
+      let clubs = cached?.clubs || [];
+      let members = cached?.members || [];
 
       try {
-        const uSnap = await getDocs(collection(db, "users"));
-        usersListCache = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        for (const u of usersListCache) {
-          usersById[u.id] = u;
-          if (u.email) usersByEmail[u.email.trim().toLowerCase()] = u;
-          const fullKey = normalizeNameKey(formatUserName(u));
-          if (fullKey) usersByName[fullKey] = u;
-          if (u.name) usersByName[normalizeNameKey(u.name)] = u;
-        }
-        populateAdminUsersSelect();
+        const [uSnap, tSnap, cSnap, mSnap] = await Promise.all([
+          getDocs(collection(db, "users")),
+          getDocs(collection(db, "tournaments")),
+          getDocs(collection(db, "clubs")),
+          getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved")))
+        ]);
+        users = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        tournaments = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (_) {}
 
-              try {
-          await buildAutoRatingFromAchievements();
-        } catch (_) {}
-        renderRating();
-
+      applyUsersToState(users);
+      tournamentsCache = tournaments;
+      renderTournaments();
+      renderClubsSection(clubs, members, users.length, tournaments.length);
 
       try {
-        const tSnap = await getDocs(collection(db, "tournaments"));
-        tournamentsCache = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      } catch (_) {
-        tournamentsCache = [];
-      }
-      renderTournaments();
+        await buildAutoRatingFromAchievements();
+      } catch (_) {}
+      renderRating();
 
-      document.getElementById("archiveList").innerHTML = `
-        <div class="archive-item"><div><strong>Күзгү Кубок 2026</strong><div style="color:var(--text-muted);font-size:0.88rem;">Резолюциялар жана жыйынтыктар</div></div><a href="#tab" class="tab-btn">Ачуу →</a></div>
-      `;
-      document.getElementById("tabsGrid").innerHTML = `
-        <div class="card"><h3>Kaganat Winter Tab</h3><p style="margin:0.5rem 0 1rem;">Tabbycat сеткасы жана спикердик упайлар.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-crimson btn-sm">Tabbycat ↗</a></div>
-        <div class="card"><h3>Архивдик тэб</h3><p style="margin:0.5rem 0 1rem;">Өткөн раунддардын протоколу.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-outline btn-sm">Көрүү ↗</a></div>
-      `;
-
-      const cGrid = document.getElementById("clubsGrid");
-      if (cGrid) {
-        let clubs = [];
-        let members = [];
-        try {
-          const [cSnap, mSnap] = await Promise.all([
-            getDocs(collection(db, "clubs")),
-            getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved")))
-          ]);
-          clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-          members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-                } catch (_) {}
-
-        document.getElementById("statClubs").textContent = String(clubs.length);
-        document.getElementById("statSpeakers").textContent = String(usersListCache.length);
-        document.getElementById("statTournaments").textContent = String(tournamentsCache.length);
-
-        const allClubs = [
-          ...clubs,
-          { id: "free", name: "Эркин спикерлер", coordinatorName: "Көз карандысыз дебатчылар", isFree: true }
-        ];
-
-
-        cGrid.innerHTML = allClubs.map(c => {
-          const clubMembers = members
-            .filter(m => m.clubId === c.id)
-            .sort((a, b) => {
-              const nameA = formatUserName(usersById[a.uid || a.id] || a);
-              const nameB = formatUserName(usersById[b.uid || b.id] || b);
-              return nameA.localeCompare(nameB, "ky");
-            });
-
-          const membersHtml = clubMembers.length
-            ? `<ul style="margin-top:0.6rem;padding-left:1.2rem;color:#E2E8F0;display:grid;gap:0.25rem;">${
-                clubMembers.map(m => {
-                  const uid = m.uid || m.id;
-                  const userObj = usersById[uid] || m;
-                  const displayName = formatUserName(userObj);
-                  return `<li>${makeProfileLink(uid, displayName)}</li>`;
-                }).join("")
-              }</ul>`
-            : `<p style="margin-top:0.5rem;font-size:0.88rem;color:var(--text-muted);">Азырынча мүчөлөр жок</p>`;
-
-          const coordUser = !c.isFree && c.coordinatorEmail
-            ? usersByEmail[c.coordinatorEmail.trim().toLowerCase()]
-            : null;
-          const coordDisplay = coordUser
-            ? makeProfileLink(coordUser.id, formatUserName(coordUser))
-            : esc(c.coordinatorName || "Дайындала элек");
-
-          return `
-            <div class="card">
-              <h3 style="color:var(--gold);">${esc(c.name)}</h3>
-              <div style="margin:0.5rem 0 0.8rem;padding:0.55rem 0.8rem;background:rgba(244,196,78,0.1);border-left:3px solid var(--gold);border-radius:6px;font-size:0.9rem;">
-                <strong>${c.isFree ? "Статус:" : "Координатор:"}</strong> ${coordDisplay}
-              </div>
-              <div style="font-size:0.84rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Клуб мүчөлөрү (${clubMembers.length}):</div>
-              ${membersHtml}
-            </div>
-          `;
-        }).join("");
-      }
+      writePublicCache({
+        users,
+        tournaments,
+        clubs,
+        members,
+        rating: autoRatingCache
+      });
     }
 
     document.getElementById("addClubForm")?.addEventListener("submit", async (e) => {
