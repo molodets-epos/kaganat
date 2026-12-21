@@ -1281,7 +1281,7 @@ footer {
         `;
       }).join("");
     }
-
+async function loadPublicData() {
       const cached = readPublicCache();
       if (cached) {
         applyUsersToState(cached.users || []);
