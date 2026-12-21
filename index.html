@@ -1272,7 +1272,7 @@ footer {
 
       cGrid.innerHTML = allClubs.map(c => {
         const href = `club.html?id=${encodeURIComponent(c.id)}`;
-        const logoSrc = esc(c.logoUrl || "logo.png");
+        const logoSrc = esc(c.id === "free" ? "[https://kaganat.kg/erkin-logo.png](https://kaganat.kg/erkin-logo.png)" : (c.logoUrl || "logo.png"));
         return `
           <a class="card" href="${href}" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;text-decoration:none;">
             <img src="${logoSrc}" alt="${esc(c.name)}" style="width:76px;height:76px;border-radius:14px;object-fit:cover;background:#fff;padding:4px;" />
