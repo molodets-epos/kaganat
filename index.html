@@ -1254,7 +1254,7 @@ footer {
       populateAdminUsersSelect();
     }
 
-    function renderClubsSection(clubs, members, speakersCount, tournamentsCount) {
+        function renderClubsSection(clubs, members, speakersCount, tournamentsCount) {
       const cGrid = document.getElementById("clubsGrid");
       if (!cGrid) return;
 
@@ -1267,63 +1267,20 @@ footer {
 
       const allClubs = [
         ...clubs,
-        { id: "free", name: "Эркин спикерлер", coordinatorName: "Көз карандысыз дебатчылар", isFree: true }
+        { id: "free", name: "Эркин спикерлер", isFree: true }
       ];
 
       cGrid.innerHTML = allClubs.map(c => {
-        const clubMembers = members
-          .filter(m => m.clubId === c.id)
-          .sort((a, b) => {
-            const nameA = formatUserName(usersById[a.uid || a.id] || a);
-            const nameB = formatUserName(usersById[b.uid || b.id] || b);
-            return nameA.localeCompare(nameB, "ky");
-          });
-
-        const membersHtml = clubMembers.length
-          ? `<ul style="margin-top:0.6rem;padding-left:1.2rem;color:#E2E8F0;display:grid;gap:0.25rem;">${
-              clubMembers.map(m => {
-                const uid = m.uid || m.id;
-                const userObj = usersById[uid] || m;
-                const displayName = formatUserName(userObj);
-                return `<li>${makeProfileLink(uid, displayName)}</li>`;
-              }).join("")
-            }</ul>`
-          : `<p style="margin-top:0.5rem;font-size:0.88rem;color:var(--text-muted);">Азырынча мүчөлөр жок</p>`;
-
-        const coordUser = !c.isFree && c.coordinatorEmail
-          ? usersByEmail[c.coordinatorEmail.trim().toLowerCase()]
-          : null;
-        const coordDisplay = coordUser
-          ? makeProfileLink(coordUser.id, formatUserName(coordUser))
-          : esc(c.coordinatorName || "Дайындала элек");
-
+        const href = `club.html?id=${encodeURIComponent(c.id)}`;
+        const logoSrc = esc(c.logoUrl || "logo.png");
         return `
-          <div class="card">
-            <h3 style="color:var(--gold);">${esc(c.name)}</h3>
-            <div style="margin:0.5rem 0 0.8rem;padding:0.55rem 0.8rem;background:rgba(244,196,78,0.1);border-left:3px solid var(--gold);border-radius:6px;font-size:0.9rem;">
-              <strong>${c.isFree ? "Статус:" : "Координатор:"}</strong> ${coordDisplay}
-            </div>
-            <div style="font-size:0.84rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Клуб мүчөлөрү (${clubMembers.length}):</div>
-            ${membersHtml}
-          </div>
+          <a class="card" href="${href}" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;text-decoration:none;">
+            <img src="${logoSrc}" alt="${esc(c.name)}" style="width:76px;height:76px;border-radius:14px;object-fit:cover;background:#fff;padding:4px;" />
+            <h3 style="color:var(--gold);margin:0;">${esc(c.name)}</h3>
+          </a>
         `;
       }).join("");
     }
-
-    async function loadPublicData() {
-      const archiveEl = document.getElementById("archiveList");
-      const tabsEl = document.getElementById("tabsGrid");
-      if (archiveEl) {
-        archiveEl.innerHTML = `
-          <div class="archive-item"><div><strong>Күзгү Кубок 2026</strong><div style="color:var(--text-muted);font-size:0.88rem;">Резолюциялар жана жыйынтыктар</div></div><a href="#tab" class="tab-btn">Ачуу →</a></div>
-        `;
-      }
-      if (tabsEl) {
-        tabsEl.innerHTML = `
-          <div class="card"><h3>Kaganat Winter Tab</h3><p style="margin:0.5rem 0 1rem;">Tabbycat сеткасы жана спикердик упайлар.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-crimson btn-sm">Tabbycat ↗</a></div>
-          <div class="card"><h3>Архивдик тэб</h3><p style="margin:0.5rem 0 1rem;">Өткөн раунддардын протоколу.</p><a href="https://kaganat.kg" target="_blank" class="btn btn-outline btn-sm">Көрүү ↗</a></div>
-        `;
-      }
 
       const cached = readPublicCache();
       if (cached) {
