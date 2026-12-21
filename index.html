@@ -533,7 +533,6 @@ footer {
             <button class="tab-btn" onclick="filterRatingMode('judges', this)">Калыстар</button>
             <button class="tab-btn" onclick="filterLeague('all', this)">Баары</button>
             <button class="tab-btn" onclick="filterLeague('ky', this)">Кыргыз лигасы</button>
-            <button class="tab-btn" onclick="filterLeague('ru', this)">Орус лигасы</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -1115,7 +1114,7 @@ footer {
                 <td><strong>${i + 1}</strong></td>
                 <td>${makeProfileLink(r.uid, r.name, { club: r.club })}</td>
                 <td>${esc(r.club)}</td>
-                <td>${r.league === "ky" ? "Кыргыз лигасы" : "Орус лигасы"}</td>
+                <td>Кыргыз лигасы</td>
                 <td style="color: var(--gold); font-weight: 800;">${r.bestJudge}</td>
               </tr>
             `).join("")
@@ -1152,7 +1151,7 @@ footer {
               <td><strong>${i + 1}</strong></td>
               <td>${makeProfileLink(r.uid, r.name, { club: r.club })}</td>
               <td>${esc(r.club)}</td>
-              <td>${r.league === "ky" ? "Кыргыз лигасы" : "Орус лигасы"}</td>
+              <td>Кыргыз лигасы</td>
               <td style="color: var(--gold); font-weight: 800;">${r.cups}</td>
               <td>${r.bestSpeaker}</td>
               <td>${r.place2}</td>
