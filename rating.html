@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ky" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Рейтинг — КАГАНАТ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-section: #070b14;
+      --surface: rgba(15, 23, 42, 0.88);
+      --gold: #f4c44e;
+      --gold-bright: #ffe08a;
+      --crimson: #dc2626;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(244, 196, 78, 0.22);
+      --border-strong: rgba(244, 196, 78, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .brand-font {
+      font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(244, 196, 78, 0.18);
+    }
+
+    .nav-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .logo-wrap img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+      padding: 3px;
+    }
+
+    .logo-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      gap: 1.15rem;
+      align-items: center;
+    }
+
+    nav a {
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    nav a:hover { color: var(--gold); }
+
+    .user-link {
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 1px dashed rgba(244, 196, 78, 0.45);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .user-link:hover {
+      color: var(--gold-bright);
+      border-bottom-color: var(--gold-bright);
+    }
+
+    .auth-bar { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.72rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font-size: 0.9rem;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-sm { padding: 0.5rem 0.9rem; font-size: 0.84rem; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #070B14; }
+    .btn-crimson { background: linear-gradient(135deg, #E63946, var(--crimson)); color: #fff; }
+    .btn-outline { background: rgba(255, 255, 255, 0.05); color: #fff; border: 1px solid var(--border-strong); }
+    .btn:hover { transform: translateY(-2px); }
+
+    section { padding: 4rem 1.5rem; }
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .section-tag {
+      color: var(--gold);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .section-head h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+
+    .filter-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: #E2E8F0;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tab-btn.active, .tab-btn:hover { background: var(--gold); color: #070B14; border-color: var(--gold); }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow-x: auto;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; }
+    th {
+      background: rgba(7,11,20,0.85);
+      color: var(--gold);
+      padding: 1rem 1.2rem;
+      text-align: left;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(244, 196, 78, 0.16);
+    }
+    td {
+      padding: 0.95rem 1.2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: #f8fafc;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    html, body {
+      background-color: #070b14 !important;
+      background-image:
+        radial-gradient(ellipse 900px 620px at 14% 18%, rgba(37, 99, 235, 0.22), transparent 65%),
+        radial-gradient(ellipse 860px 600px at 90% 22%, rgba(220, 38, 38, 0.20), transparent 65%),
+        linear-gradient(180deg, #070b14 0%, #090f1d 55%, #070b14 100%) !important;
+      background-attachment: fixed !important;
+      color: #f8fafc !important;
+    }
+
+    footer {
+      background: #050810 !important;
+      color: #94a3b8 !important;
+      border-top: 1px solid rgba(244, 196, 78, 0.18) !important;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo-wrap">
+        <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
+        <span class="logo-title brand-font">КАГАНАТ</span>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html#about">Биз жөнүндө</a></li>
+          <li><a href="index.html#clubs">Клубдар</a></li>
+          <li><a href="rating.html">Рейтинг</a></li>
+          <li><a href="index.html#tournaments">Турнирлер</a></li>
+          <li><a href="index.html#archive">Архив</a></li>
+          <li><a href="index.html#tab">Теб</a></li>
+          <li><a href="index.html#organize">Турнир уюштуруу</a></li>
+        </ul>
+      </nav>
+      <div class="auth-bar" id="authBar">
+        <a href="index.html" class="btn btn-sm btn-gold">← Башкы бетке</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="rating">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="section-tag">Жалпы сезондор</span><h1>Рейтинг</h1></div>
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="filterRatingMode('speakers', this)">Спикерлер</button>
+          <button class="tab-btn" onclick="filterRatingMode('judges', this)">Калыстар</button>
+          <button class="tab-btn" onclick="filterLeague('all', this)">Баары</button>
+          <button class="tab-btn" onclick="filterLeague('ky', this)">Кыргыз лигасы</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="ratingHead">
+            <tr>
+              <th>#</th>
+              <th>Дебатчы</th>
+              <th>Клуб</th>
+              <th>Лига</th>
+              <th>🏆 Кубок</th>
+              <th>🎤 Мыкты спикер</th>
+              <th>2-орун</th>
+              <th>3-орун</th>
+            </tr>
+          </thead>
+          <tbody id="ratingBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2026 КАГАНАТ — kaganat.kg</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
+      authDomain: "kaganat-debate.firebaseapp.com",
+      projectId: "kaganat-debate",
+      storageBucket: "kaganat-debate.firebasestorage.app",
+      messagingSenderId: "114321917284",
+      appId: "1:114321917284:web:eaca33c6e488b61b422671",
+      measurementId: "G-26WZ9D46ZP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    let currentLeagueFilter = "all";
+    let currentRatingMode = "speakers"; // "speakers" | "judges"
+    let autoRatingCache = [];
+    let usersListCache = [];
+
+    const CACHE_KEY = "kaganat_public_cache_v1";
+    const CACHE_TTL_MS = 1000 * 60 * 10;
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function splitName(data) {
+      if (data && (data.lastName || data.firstName)) {
+        return {
+          lastName: (data.lastName || "").trim(),
+          firstName: (data.firstName || "").trim()
+        };
+      }
+      const raw = ((data && (data.name || data.fullName)) || "").trim().replace(/\s+/g, " ");
+      if (!raw) return { lastName: "", firstName: "" };
+      const parts = raw.split(" ");
+      return {
+        lastName: parts[0] || "",
+        firstName: parts.slice(1).join(" ")
+      };
+    }
+
+    function formatUserName(data) {
+      const { lastName, firstName } = splitName(data);
+      const joined = `${lastName} ${firstName}`.trim();
+      return joined || (data && (data.name || data.fullName || data.email)) || "Дебатчы";
+    }
+
+    function makeProfileLink(uid, displayName, fallbackParams = {}) {
+      const safeName = esc(displayName || "Дебатчы");
+      if (uid) {
+        return `<a href="profile.html?uid=${encodeURIComponent(uid)}" class="user-link">${safeName}</a>`;
+      }
+      const qs = new URLSearchParams();
+      if (displayName) qs.set("name", displayName);
+      if (fallbackParams.club) qs.set("club", fallbackParams.club);
+      return `<a href="profile.html?${qs.toString()}" class="user-link">${safeName}</a>`;
+    }
+
+    function readPublicCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.savedAt) return null;
+        if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
+        return parsed.data || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    window.filterRatingMode = (mode, btn) => {
+      currentRatingMode = mode;
+      btn.parentElement.querySelectorAll(".tab-btn").forEach((b, idx) => {
+        if (idx < 2) b.classList.remove("active");
+      });
+      btn.classList.add("active");
+      renderRating();
+    };
+
+    window.filterLeague = (league, btn) => {
+      currentLeagueFilter = league;
+      btn.parentElement.querySelectorAll(".tab-btn").forEach((b, idx) => {
+        if (idx >= 2) b.classList.remove("active");
+      });
+      btn.classList.add("active");
+      renderRating();
+    };
+
+    async function buildAutoRatingFromAchievements() {
+      const rows = [];
+      const snapshots = await Promise.all(
+        usersListCache.map(async (u) => {
+          try {
+            const snap = await getDocs(collection(db, "users", u.id, "achievements"));
+            return { user: u, items: snap.docs.map(d => d.data()) };
+          } catch (_) {
+            return { user: u, items: [] };
+          }
+        })
+      );
+
+      for (const { user, items } of snapshots) {
+        if (!items.length) continue;
+
+        let cups = 0;
+        let bestSpeaker = 0;
+        let place2 = 0;
+        let place3 = 0;
+        let bestJudge = 0;
+
+        for (const it of items) {
+          if (it.type === "cup") cups += 1;
+          else if (it.type === "speaker") bestSpeaker += 1;
+          else if (it.type === "place2") place2 += 1;
+          else if (it.type === "place3") place3 += 1;
+          else if (it.type === "judge") bestJudge += 1;
+        }
+
+        const leagueRaw = (user.league || "").toLowerCase();
+        const league = leagueRaw.includes("орус") || leagueRaw.includes("ru") ? "ru" : "ky";
+
+        rows.push({
+          uid: user.id,
+          name: formatUserName(user),
+          club: user.club || "Эркин спикерлер",
+          league,
+          cups,
+          bestSpeaker,
+          place2,
+          place3,
+          bestJudge
+        });
+      }
+
+      autoRatingCache = rows;
+    }
+
+    function renderRating() {
+      const thead = document.getElementById("ratingHead");
+      const tbody = document.getElementById("ratingBody");
+
+      const filtered = autoRatingCache.filter(r =>
+        currentLeagueFilter === "all" || r.league === currentLeagueFilter
+      );
+
+      if (currentRatingMode === "judges") {
+        thead.innerHTML = `
+          <tr>
+            <th>#</th>
+            <th>Калыс</th>
+            <th>Клуб</th>
+            <th>Лига</th>
+            <th>⚖️ Мыкты калыс</th>
+          </tr>
+        `;
+        const judges = filtered
+          .filter(r => r.bestJudge > 0)
+          .sort((a, b) =>
+            (b.bestJudge - a.bestJudge) ||
+            (b.cups - a.cups) ||
+            a.name.localeCompare(b.name, "ky")
+          );
+
+        tbody.innerHTML = judges.length
+          ? judges.map((r, i) => `
+              <tr>
+                <td><strong>${i + 1}</strong></td>
+                <td>${makeProfileLink(r.uid, r.name, { club: r.club })}</td>
+                <td>${esc(r.club)}</td>
+                <td>Кыргыз лигасы</td>
+                <td style="color: var(--gold); font-weight: 800;">${r.bestJudge}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" style="color:var(--text-muted);">Азырынча «Мыкты калыс» сыйлыгы бар дебатчылар жок.</td></tr>`;
+        return;
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th>#</th>
+          <th>Дебатчы</th>
+          <th>Клуб</th>
+          <th>Лига</th>
+          <th>🏆 Кубок</th>
+          <th>🎤 Мыкты спикер</th>
+          <th>2-орун</th>
+          <th>3-орун</th>
+        </tr>
+      `;
+
+      const speakers = filtered
+        .filter(r => (r.cups + r.bestSpeaker + r.place2 + r.place3) > 0)
+        .sort((a, b) =>
+          (b.cups - a.cups) ||
+          (b.bestSpeaker - a.bestSpeaker) ||
+          (b.place2 - a.place2) ||
+          (b.place3 - a.place3) ||
+          a.name.localeCompare(b.name, "ky")
+        );
+
+      tbody.innerHTML = speakers.length
+        ? speakers.map((r, i) => `
+            <tr>
+              <td><strong>${i + 1}</strong></td>
+              <td>${makeProfileLink(r.uid, r.name, { club: r.club })}</td>
+              <td>${esc(r.club)}</td>
+              <td>Кыргыз лигасы</td>
+              <td style="color: var(--gold); font-weight: 800;">${r.cups}</td>
+              <td>${r.bestSpeaker}</td>
+              <td>${r.place2}</td>
+              <td>${r.place3}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="8" style="color:var(--text-muted);">Азырынча тастыкталган жетишкендиктер жок.</td></tr>`;
+    }
+
+    async function loadRatingPage() {
+      const cached = readPublicCache();
+      if (cached) {
+        usersListCache = cached.users || [];
+        autoRatingCache = cached.rating || [];
+        renderRating();
+      }
+
+      try {
+        const uSnap = await getDocs(collection(db, "users"));
+        usersListCache = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        await buildAutoRatingFromAchievements();
+      } catch (_) {}
+
+      renderRating();
+    }
+
+    window.logoutUser = () => signOut(auth);
+
+    onAuthStateChanged(auth, (user) => {
+      const bar = document.getElementById("authBar");
+      if (!bar) return;
+      if (user) {
+        bar.innerHTML = `
+          <a href="index.html" class="btn btn-sm btn-outline">← Башкы бетке</a>
+          <a href="cabinet.html" class="btn btn-sm btn-gold">Жеке кабинетим</a>
+          <button class="btn btn-sm btn-crimson" onclick="logoutUser()">Чыгуу</button>
+        `;
+      } else {
+        bar.innerHTML = `<a href="index.html" class="btn btn-sm btn-gold">← Башкы бетке</a>`;
+      }
+    });
+
+    loadRatingPage();
+  </script>
+</body>
+</html>
