@@ -552,6 +552,10 @@ footer {
             <tbody id="ratingBody"></tbody>
           </table>
         </div>
+                  <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
+        <a href="rating.html" class="btn btn-gold">Толук рейтингди көрүү →</a>
+      </div>
+            
       </div>
   </section>
 
@@ -1109,7 +1113,7 @@ footer {
           );
 
         tbody.innerHTML = judges.length
-          ? judges.map((r, i) => `
+                ? judges.slice(0, 3).map((r, i) => `
               <tr>
                 <td><strong>${i + 1}</strong></td>
                 <td>${makeProfileLink(r.uid, r.name, { club: r.club })}</td>
@@ -1146,7 +1150,7 @@ footer {
         );
 
       tbody.innerHTML = speakers.length
-        ? speakers.map((r, i) => `
+              ? speakers.slice(0, 3).map((r, i) => `
             <tr>
               <td><strong>${i + 1}</strong></td>
               <td>${makeProfileLink(r.uid, r.name, { club: r.club })}</td>
