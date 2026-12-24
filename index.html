@@ -1017,14 +1017,12 @@ footer {
       document.getElementById("rLeague").value = (u.league || "").includes("Орус") ? "ru" : "ky";
     });
 
-        window.filterRatingMode = (mode, btn) => {
-      currentRatingMode = mode;
-      btn.parentElement.querySelectorAll(".tab-btn").forEach((b, idx) => {
-        if (idx < 2) b.classList.remove("active");
-      });
-      btn.classList.add("active");
-      renderRating();
-    };
+          window.filterRatingMode = (mode, btn) => {
+    currentRatingMode = mode;
+    btn.parentElement.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderRating();
+  };
 
     window.filterLeague = (league, btn) => {
       currentLeagueFilter = league;
