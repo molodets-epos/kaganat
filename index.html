@@ -1157,18 +1157,14 @@ footer {
     }
 
 
-    async function renderTournaments() {
+    function renderTournaments() {
   const tGrid = document.getElementById("tournamentsGrid");
   if (!tournamentsCache.length) {
     tGrid.innerHTML = `<div class="card"><p>Азырынча катталган турнирлер жок.</p></div>`;
     return;
   }
 
-  let approvedReqs = [];
-  try {
-    const reqSnap = await getDocs(query(collection(db, "achievementRequests"), where("status", "==", "approved")));
-    reqSnap.forEach(d => approvedReqs.push(d.data() || {}));
-  } catch (_) {}
+  const approvedReqs = window.approvedRequestsCache || [];
 
   const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   tGrid.innerHTML = sorted.map(t => {
