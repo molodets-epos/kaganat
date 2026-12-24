@@ -942,7 +942,7 @@ footer {
           .sort()
           .join(" ");
       }
-
+window.normalizePersonName = normalizePersonName;
       async function claimUnlinkedAchievements(uid, personName) {
         const targetKey = normalizePersonName(personName);
         if (!uid || !targetKey) return;
