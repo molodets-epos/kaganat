@@ -33,7 +33,6 @@
     .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.85rem; margin-top:.75rem; }
     .gallery-grid img { width:100%; height:180px; object-fit:cover; border-radius:12px; border:1px solid var(--border); background:var(--panel-2); display:block; }
 
-    /* Админ-панель внизу */
     .admin-box { margin-top:1.25rem; border-color:rgba(245,185,66,.35); display:none; }
     .admin-box.visible { display:block; }
     .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem; }
@@ -124,6 +123,7 @@
 
     const esc = (v) => String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
     const userName = (v, m) => !v ? "" : typeof v === "object" ? (v.name || v.fullName || v.displayName || m[v.id] || "") : (m[v] || String(v));
+    const withTimeout = (p, ms = 4000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
     let currentTournament = {};
 
@@ -148,4 +148,188 @@
       return { team, members: members.slice(0, 2) };
     }
 
-    
+    const renderPlace = (title, p) => (!p.team && !p.members.length)
+      ? `<div class="box"><h2>${title}</h2><p class="empty">Көрсөтүлгөн эмес</p></div>`
+      : `<div class="box"><h2>${title}</h2>${p.team ? `<div class="team-name">${esc(p.team)}</div>` : ""}<div class="members">${p.members.length ? p.members.map(esc).join(", ") : ""}</div></div>`;
+
+    const renderFinalPoint = (raw) => {
+      if (!raw) return `<p class="empty">Көрсөтүлгөн эмес</p>`;
+      if (typeof raw === "string") return `<div class="meta-row">${esc(raw)}</div>`;
+      if (Array.isArray(raw)) return raw.length ? raw.map(x => `<div class="meta-row">${esc(typeof x === "object" ? (x.motion || x.text || x.title || "") : x)}</div>`).join("") : `<p class="empty">Көрсөтүлгөн эмес</p>`;
+      const text = raw.motion || raw.text || raw.title || raw.summary || "";
+      const link = raw.url || raw.link || "";
+      return `${text ? `<div class="meta-row">${esc(text)}</div>` : `<p class="empty">Көрсөтүлгөн эмес</p>`}${link ? `<div class="actions"><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Толук көрүү →</a></div>` : ""}`;
+    };
+
+    function fillAdminForm(t, auto) {
+      const fp = t.finalPoint ?? t.final_point ?? t.finalMotion ?? t.final_motion ?? t.grandFinalMotion ?? "";
+      if (typeof fp === "object" && fp !== null) {
+        document.getElementById("fFinalPoint").value = fp.motion || fp.text || fp.title || fp.summary || "";
+        document.getElementById("fFinalPointUrl").value = fp.url || fp.link || "";
+      } else {
+        document.getElementById("fFinalPoint").value = Array.isArray(fp) ? fp.join("\n") : String(fp || "");
+        document.getElementById("fFinalPointUrl").value = "";
+      }
+      document.getElementById("fBestSpeaker").value = typeof (t.bestSpeaker || t.best_speaker) === "string" ? (t.bestSpeaker || t.best_speaker) : (auto.bestSpeaker || "");
+      document.getElementById("fBestJudge").value = typeof (t.bestJudge || t.best_judge) === "string" ? (t.bestJudge || t.best_judge) : (auto.bestJudge || "");
+      document.getElementById("fOrganizer").value = typeof (t.organizer || t.organizerName || t.club || t.host) === "string" ? (t.organizer || t.organizerName || t.club || t.host) : "";
+    }
+
+    function renderView(t, users, auto, reqError) {
+      currentTournament = t;
+      document.title = `${t.name || "Турнир"} — Kaganat.kg`;
+
+      const tabUrl = t.tabUrl || t.tab_url || t.tabLink || "";
+      const motionsUrl = t.motionsUrl || t.motions_url || "";
+      const finalPoint = t.finalPoint ?? t.final_point ?? t.finalMotion ?? t.final_motion ?? t.grandFinalMotion ?? "";
+      const gallery = t.gallery || t.photos || t.images || [];
+
+      const bestSpeakerName = userName(t.bestSpeaker || t.bestSpeakerId || t.best_speaker, users) || auto.bestSpeaker;
+      const bestJudgeName = userName(t.bestJudge || t.bestJudgeId || t.best_judge, users) || auto.bestJudge;
+      const organizerName = userName(t.organizer || t.organizerName || t.club || t.host, users);
+
+      box.innerHTML = `
+        <section class="hero-card">
+          <div class="tag">${esc(t.format || "БПФ")}${t.date || t.year ? ` • ${esc(t.date || t.year)}` : ""}</div>
+          <h1>${esc(t.name || "Турнир")}</h1>
+          <div class="actions">
+            ${tabUrl ? `<a class="btn btn-gold" href="${esc(tabUrl)}" target="_blank" rel="noopener">Тэб / Tabbycat →</a>` : ""}
+            ${motionsUrl ? `<a class="btn" href="${esc(motionsUrl)}" target="_blank" rel="noopener">Резолюциялар</a>` : ""}
+          </div>
+          ${reqError ? `<div class="warn">Жетишкендиктерди окууда ката (${esc(reqError)}).</div>` : ""}
+        </section>
+        <section class="grid-2">
+          ${renderPlace("🏆 1-орун", placeData(t, 1, users, auto[1]))}
+          ${renderPlace("🥈 2-орун", placeData(t, 2, users, auto[2]))}
+          ${renderPlace("🥉 3-орун", placeData(t, 3, users, auto[3]))}
+          <div class="box"><h2>🏁 Финалдык нукта</h2>${renderFinalPoint(finalPoint)}</div>
+          <div class="box" style="grid-column:1/-1;">
+            <h2>Номинациялар жана уюштуруу</h2>
+            <div class="meta-row"><strong>🎤 Мыкты спикер:</strong> ${esc(bestSpeakerName || "Көрсөтүлгөн эмес")}</div>
+            <div class="meta-row"><strong>⚖️ Мыкты калыс:</strong> ${esc(bestJudgeName || "Көрсөтүлгөн эмес")}</div>
+            <div class="meta-row"><strong>🏛️ Уюштуруучу:</strong> ${esc(organizerName || "Көрсөтүлгөн эмес")}</div>
+          </div>
+        </section>
+        <section class="box" style="margin-top:1rem;">
+          <h2>🖼️ Галерея</h2>
+          ${gallery.length ? `<div class="gallery-grid">${gallery.map(src => `<img src="${esc(src)}" alt="${esc(t.name || "Турнир")}" loading="lazy" />`).join("")}</div>` : `<p class="empty">Сүрөттөр кошулган эмес.</p>`}
+        </section>
+      `;
+      fillAdminForm(t, auto);
+    }
+
+    async function init() {
+      if (!id) {
+        box.innerHTML = `<div class="hero-card"><p class="empty">ID жок.</p></div>`;
+        return;
+      }
+
+      let t = {};
+      try {
+        const snap = await withTimeout(getDoc(doc(db, "tournaments", id)), 5000);
+        if (!snap.exists()) {
+          box.innerHTML = `<div class="hero-card"><p class="empty">Турнир табылган жок.</p></div>`;
+          return;
+        }
+        t = snap.data() || {};
+      } catch (e) {
+        box.innerHTML = `<div class="hero-card"><p class="empty">Турнирди жүктөөдө ката: ${esc(e?.message || "network")}</p></div>`;
+        return;
+      }
+
+      const users = {};
+      const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
+      let reqError = "";
+
+      renderView(t, users, auto, "");
+
+      const [usersSnap, byIdSnap] = await Promise.all([
+        withTimeout(getDocs(collection(db, "users")), 4000).catch(() => null),
+        withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id), where("status", "==", "approved"))), 4000).catch(e => ({ __err: e }))
+      ]);
+
+      if (usersSnap?.forEach) {
+        usersSnap.forEach(d => {
+          const u = d.data() || {};
+          users[d.id] = u.name || u.displayName || u.fullName || d.id;
+        });
+      }
+
+      const docsMap = new Map();
+      if (byIdSnap?.__err) {
+        reqError = byIdSnap.__err?.code || byIdSnap.__err?.message || "read-error";
+      } else if (byIdSnap?.forEach) {
+        byIdSnap.forEach(d => docsMap.set(d.id, d.data() || {}));
+      }
+
+      if (!docsMap.size && t.name) {
+        const byNameSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournament", "==", t.name), where("status", "==", "approved"))), 4000).catch(() => null);
+        byNameSnap?.forEach?.(d => docsMap.set(d.id, d.data() || {}));
+      }
+
+      docsMap.forEach((r) => {
+        const name = r.fullName || users[r.uid] || "";
+        const teamOrClub = r.teamName || r.team || r.clubName || "";
+        const type = String(r.type || "").toLowerCase();
+
+        if (["cup", "1", "firstplace", "champion", "winner"].includes(type)) {
+          if (name && !auto[1].members.includes(name)) auto[1].members.push(name);
+          if (!auto[1].team && teamOrClub) auto[1].team = teamOrClub;
+        } else if (["secondplace", "2", "finalist", "runnerup"].includes(type)) {
+          if (name && !auto[2].members.includes(name)) auto[2].members.push(name);
+          if (!auto[2].team && teamOrClub) auto[2].team = teamOrClub;
+        } else if (["thirdplace", "3", "semifinalist"].includes(type)) {
+          if (name && !auto[3].members.includes(name)) auto[3].members.push(name);
+          if (!auto[3].team && teamOrClub) auto[3].team = teamOrClub;
+        } else if (["bestspeaker", "speaker"].includes(type)) {
+          auto.bestSpeaker = name;
+        } else if (["bestjudge", "judge"].includes(type)) {
+          auto.bestJudge = name;
+        }
+      });
+
+      renderView(t, users, auto, reqError);
+    }
+
+    adminForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!id) return;
+      saveAdminBtn.disabled = true;
+      adminStatus.className = "status-msg";
+      adminStatus.textContent = "Сакталууда...";
+
+      const motionText = document.getElementById("fFinalPoint").value.trim();
+      const motionUrl = document.getElementById("fFinalPointUrl").value.trim();
+      const bestSpeaker = document.getElementById("fBestSpeaker").value.trim();
+      const bestJudge = document.getElementById("fBestJudge").value.trim();
+      const organizer = document.getElementById("fOrganizer").value.trim();
+
+      const finalPointPayload = motionUrl ? { motion: motionText, url: motionUrl } : motionText;
+
+      try {
+        await updateDoc(doc(db, "tournaments", id), {
+          finalPoint: finalPointPayload,
+          bestSpeaker,
+          bestJudge,
+          organizer
+        });
+        adminStatus.className = "status-msg status-ok";
+        adminStatus.textContent = "Сакталды.";
+        await init();
+      } catch (err) {
+        adminStatus.className = "status-msg status-err";
+        adminStatus.textContent = "Ката: " + (err?.code || err?.message || "save-failed");
+      } finally {
+        saveAdminBtn.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      const isAdmin = Boolean(user?.email && user.email.toLowerCase() === ADMIN_EMAIL);
+      adminPanel.classList.toggle("visible", isAdmin);
+    });
+
+    init();
+  </script>
+</body>
+</html>
