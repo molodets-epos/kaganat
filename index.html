@@ -1473,17 +1473,17 @@ async function loadPublicData() {
       const btn = document.getElementById("btnAddTournament");
       btn.disabled = true;
 
-      try {
+            try {
         const name = tName.value.trim();
         const date = tDate.value.trim();
         const year = tYear.value.trim() || String(new Date().getFullYear());
         const format = tFormat.value.trim() || "БПФ";
         const tabUrl = tTabUrl.value.trim() || "#tab";
 
-        const champion1 = document.getElementById("tChamp1").value || "";
-        const champion2 = document.getElementById("tChamp2").value || "";
-        const bestSpeaker = document.getElementById("tBestSpeaker").value || "";
-        const bestJudge = document.getElementById("tBestJudge").value || "";
+        const champion1 = (document.getElementById("tChamp1").value || "").trim();
+        const champion2 = (document.getElementById("tChamp2").value || "").trim();
+        const bestSpeaker = (document.getElementById("tBestSpeaker").value || "").trim();
+        const bestJudge = (document.getElementById("tBestJudge").value || "").trim();
 
         const tourRef = await addDoc(collection(db, "tournaments"), {
           name,
@@ -1500,45 +1500,66 @@ async function loadPublicData() {
           createdAt: Date.now()
         });
 
-        const awardsToGrant = [];
-        if (champion1) awardsToGrant.push({ uid: champion1, type: "cup", note: "1-орун (Жеңүүчү)" });
-        if (champion2 && champion2 !== champion1) awardsToGrant.push({ uid: champion2, type: "cup", note: "1-орун (Жеңүүчү)" });
+        const usersList = Object.entries(usersById || {}).map(([uid, u]) => ({
+          uid,
+          uObj: u || {},
+          fullName: u?.name || u?.fullName || u?.displayName || ""
+        }));
 
-        if (bestSpeaker) awardsToGrant.push({ uid: bestSpeaker, type: "speaker", note: "Мыкты спикер" });
-        if (bestJudge) awardsToGrant.push({ uid: bestJudge, type: "judge", note: "Мыкты калыс" });
+        const syncManualAchievement = async (type, rawVal, note) => {
+          const cleanVal = String(rawVal || "").trim();
+          if (!cleanVal) return false;
 
-        for (const aw of awardsToGrant) {
-          const uObj = usersById[aw.uid] || {};
-          const achId = `${tourRef.id}_${aw.type}`;
-          await setDoc(doc(db, "users", aw.uid, "achievements", achId), {
-            tournamentId: tourRef.id,
-            tournament: name,
-            year,
-            type: aw.type,
-            note: aw.note,
-            approvedBy: ADMIN_EMAIL,
-            createdAt: Date.now()
-          });
-          await setDoc(doc(db, "achievementRequests", `${aw.uid}_${achId}`), {
-            uid: aw.uid,
-            fullName: formatUserName(uObj),
+          const matchedByUid = usersById?.[cleanVal]
+            ? {
+                uid: cleanVal,
+                uObj: usersById[cleanVal],
+                fullName: usersById[cleanVal].name || usersById[cleanVal].fullName || cleanVal
+              }
+            : null;
+
+          const key = normalizePersonName(matchedByUid ? matchedByUid.fullName : cleanVal);
+          const matchedByKey =
+            matchedByUid ||
+            usersList.find((u) => normalizePersonName(u.fullName) === key) ||
+            null;
+
+          const uObj = matchedByKey?.uObj || {};
+          const docId = `admin_${tourRef.id}_${type}_${(key || "manual").replace(/\s+/g, "_")}`;
+
+          await setDoc(doc(db, "achievementRequests", docId), {
+            uid: matchedByKey ? matchedByKey.uid : "",
+            fullName: matchedByKey ? matchedByKey.fullName : cleanVal,
+            nameKey: key,
             email: (uObj.email || "").toLowerCase(),
             clubId: uObj.clubId || "free",
             clubName: uObj.club || "Эркин спикерлер",
             tournamentId: tourRef.id,
             tournament: name,
             year,
-            type: aw.type,
-            note: aw.note,
+            type,
+            note,
             status: "approved",
+            approvedBy: ADMIN_EMAIL,
             decisionSeen: false,
             decisionAt: Date.now(),
             createdAt: Date.now(),
             updatedAt: Date.now()
-          });
-        }
+          }, { merge: true });
 
-        adminNotice.textContent = awardsToGrant.length
+          return true;
+        };
+
+        const cleanChamp2 = champion2 && champion2 !== champion1 ? champion2 : "";
+        const results = await Promise.all([
+          syncManualAchievement("cup", champion1, "1-орун (Жеңүүчү)"),
+          syncManualAchievement("cup", cleanChamp2, "1-орун (Жеңүүчү)"),
+          syncManualAchievement("speaker", bestSpeaker, "Мыкты спикер"),
+          syncManualAchievement("judge", bestJudge, "Мыкты калыс")
+        ]);
+        const grantedCount = results.filter(Boolean).length;
+
+        adminNotice.textContent = grantedCount
           ? "Турнир катталды жана жеңүүчүлөрдүн профилине сыйлыктар кошулду!"
           : "Турнир тизмеге ийгиликтүү кошулду!";
         e.target.reset();
@@ -1557,3 +1578,4 @@ async function loadPublicData() {
   </script>
 </body>
 </html>
+
