@@ -611,28 +611,29 @@ footer {
               <input type="text" id="tFormat" placeholder="Формат (мис. БПФ)" value="БПФ" />
               <input type="url" id="tTabUrl" placeholder="Tabbycat шилтемеси (милдеттүү эмес)" />
             </div>
-            <div style="font-size:0.82rem;color:var(--gold-bright);margin-top:0.2rem;">Жеңүүчүлөр (азыр белгисиз болсо бош калтырыңыз):</div>
-                        <div class="name-row">
-              <div>
-                <span class="field-lbl">1-орун (Жеңүүчү 1)</span>
-                <select id="tChamp1" class="winner-select"></select>
+            <div style="font-size:0.82rem;color:var(--gold-bright);margin-top:0.2rem;">Жеңүүчүлөр (азыр белгисиз болсо бош калтырыңыз):</div>  
+        <div class="name-row">
+          <div>
+            <span class="field-lbl">1-орун (Жеңүүчү 1)</span>
+            <input type="text" id="tChamp1" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
+          </div>
+          <div>
+            <span class="field-lbl">1-орун (Жеңүүчү 2)</span>
+            <input type="text" id="tChamp2" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
+          </div>
+        </div>
+        <div class="name-row">
+          <div>
+            <span class="field-lbl">Мыкты спикер</span>
+            <input type="text" id="tBestSpeaker" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
+          </div>
+          <div>
+            <span class="field-lbl">Мыкты калыс</span>
+            <input type="text" id="tBestJudge" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
+          </div>
+        </div>
+        <datalist id="usersDatalist"></datalist>
               </div>
-              <div>
-                <span class="field-lbl">1-орун (Жеңүүчү 2)</span>
-                <select id="tChamp2" class="winner-select"></select>
-              </div>
-            </div>
-
-            <div class="name-row">
-              <div>
-                <span class="field-lbl">Мыкты спикер</span>
-                <select id="tBestSpeaker" class="winner-select"></select>
-              </div>
-              <div>
-                <span class="field-lbl">Мыкты калыс</span>
-                <select id="tBestJudge" class="winner-select"></select>
-              </div>
-            </div>
             <button type="submit" class="btn btn-crimson" id="btnAddTournament">Турнирди каттоо</button>
           </form>
 
