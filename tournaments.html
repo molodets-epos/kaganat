@@ -114,7 +114,6 @@
           ${t.winner ? `<div>🏆 Жеңүүчүлөр: <strong>${esc(t.winner)}</strong></div>` : ""}
           <div style="margin-top: auto; padding-top: 0.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
             <a href="tournament.html?id=${encodeURIComponent(t.id)}" class="btn btn-gold">Кененирээк →</a>
-            ${t.tabUrl ? `<a href="${esc(t.tabUrl)}" target="_blank" rel="noopener" class="btn">Тэб / Каттоо</a>` : ""}
           </div>
         </article>
       `).join("");
