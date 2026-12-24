@@ -1065,53 +1065,145 @@ window.normalizePersonName = normalizePersonName;
       renderRating();
     };
 
+        const normalizePersonKey = (str) => {
+      if (typeof window !== "undefined" && typeof window.normalizePersonName === "function") {
+        return window.normalizePersonName(str);
+      }
+      return String(str || "")
+        .toLowerCase()
+        .replace(/ё/g, "e")
+        .replace(/[^a-zа-яөңү\s]/gi, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .sort()
+        .join(" ");
+    };
+
+    const normalizeAwardType = (rawType) => {
+      const t = String(rawType || "").toLowerCase().trim();
+      if (["cup", "1", "firstplace", "champion", "winner"].includes(t)) return "cup";
+      if (["bestspeaker", "speaker"].includes(t)) return "speaker";
+      if (["bestjudge", "judge"].includes(t)) return "judge";
+      if (["place2", "2", "secondplace"].includes(t)) return "place2";
+      if (["place3", "3", "thirdplace"].includes(t)) return "place3";
+      return t;
+    };
+
+    const renderPersonLabel = (uid, name, extra = {}) => {
+      if (uid && usersById?.[uid]) {
+        return makeProfileLink(uid, name, extra);
+      }
+      return esc(name);
+    };
+
     async function buildAutoRatingFromAchievements() {
-      const rows = [];
+      const mapByKey = new Map();
+
+      const ensureRow = ({ uid = "", name = "", club = "", league = "ky" }) => {
+        const cleanName = String(name || "").trim() || "Дебатчы";
+        const key = uid ? `uid:${uid}` : `name:${normalizePersonKey(cleanName) || cleanName.toLowerCase()}`;
+        if (!mapByKey.has(key)) {
+          const leagueRaw = String(league || "").toLowerCase();
+          const normLeague = leagueRaw.includes("орус") || leagueRaw.includes("ru") ? "ru" : "ky";
+          const userObj = uid ? usersById?.[uid] : null;
+          mapByKey.set(key, {
+            uid: uid || "",
+            name: userObj ? formatUserName(userObj) : cleanName,
+            club: userObj?.club || club || "Эркин спикерлер",
+            league: normLeague,
+            cups: 0,
+            bestSpeaker: 0,
+            place2: 0,
+            place3: 0,
+            bestJudge: 0,
+            seenKeys: new Set()
+          });
+        }
+        return mapByKey.get(key);
+      };
+
+      const applyAward = (row, type, dedupKey) => {
+        if (dedupKey) {
+          if (row.seenKeys.has(dedupKey)) return;
+          row.seenKeys.add(dedupKey);
+        }
+        if (type === "cup") row.cups += 1;
+        else if (type === "speaker") row.bestSpeaker += 1;
+        else if (type === "place2") row.place2 += 1;
+        else if (type === "place3") row.place3 += 1;
+        else if (type === "judge") row.bestJudge += 1;
+      };
+
+      // 1. Награды из подколлекций пользователей
       const snapshots = await Promise.all(
         usersListCache.map(async (u) => {
           try {
             const snap = await getDocs(collection(db, "users", u.id, "achievements"));
-            return { user: u, items: snap.docs.map(d => d.data()) };
+            return { user: u, docs: snap.docs.map(d => ({ id: d.id, ...d.data() })) };
           } catch (_) {
-            return { user: u, items: [] };
+            return { user: u, docs: [] };
           }
         })
       );
 
-      for (const { user, items } of snapshots) {
-        if (!items.length) continue;
-
-        let cups = 0;
-        let bestSpeaker = 0;
-        let place2 = 0;
-        let place3 = 0;
-        let bestJudge = 0;
-
-        for (const it of items) {
-          if (it.type === "cup") cups += 1;
-          else if (it.type === "speaker") bestSpeaker += 1;
-          else if (it.type === "place2") place2 += 1;
-          else if (it.type === "place3") place3 += 1;
-          else if (it.type === "judge") bestJudge += 1;
+      for (const { user, docs } of snapshots) {
+        for (const it of docs) {
+          const type = normalizeAwardType(it.type);
+          if (!["cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
+          const row = ensureRow({
+            uid: user.id,
+            name: formatUserName(user),
+            club: user.club,
+            league: user.league
+          });
+          const dedupKey = `${it.tournamentId || it.tournament || it.id || ""}:${type}`;
+          applyAward(row, type, dedupKey);
         }
-
-        const leagueRaw = (user.league || "").toLowerCase();
-        const league = leagueRaw.includes("орус") || leagueRaw.includes("ru") ? "ru" : "ky";
-
-        rows.push({
-          uid: user.id,
-          name: formatUserName(user),
-          club: user.club || "Эркин спикерлер",
-          league,
-          cups,
-          bestSpeaker,
-          place2,
-          place3,
-          bestJudge
-        });
       }
 
-      autoRatingCache = rows;
+      // 2. Одобренные заявки и ручные записи из админки (включая людей без аккаунта)
+      const approvedReqs = (window.approvedRequestsCache || []).filter(
+        r => !r.status || String(r.status).toLowerCase() === "approved"
+      );
+
+      for (const r of approvedReqs) {
+        const type = normalizeAwardType(r.type);
+        if (!["cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
+
+        const uid = r.uid && usersById?.[r.uid] ? r.uid : "";
+        const name = uid ? formatUserName(usersById[uid]) : (r.fullName || r.name || "Дебатчы");
+        const row = ensureRow({
+          uid,
+          name,
+          club: r.clubName || r.club || "Эркин спикерлер",
+          league: r.league || "ky"
+        });
+        const dedupKey = `${r.tournamentId || r.tournament || r.id || ""}:${type}`;
+        applyAward(row, type, dedupKey);
+      }
+
+      // 3. Страховка: если турнир есть в tournamentsCache, но в achievementRequests чего-то не хватило
+      for (const t of tournamentsCache || []) {
+        const w = t.winners || {};
+        const fallbackEntries = [
+          { type: "cup", val: w.champion1 },
+          { type: "cup", val: w.champion2 },
+          { type: "speaker", val: w.bestSpeaker },
+          { type: "judge", val: w.bestJudge }
+        ];
+        for (const entry of fallbackEntries) {
+          if (!entry.val) continue;
+          const isUid = Boolean(usersById?.[entry.val]);
+          const uid = isUid ? entry.val : "";
+          const name = isUid ? formatUserName(usersById[uid]) : String(entry.val).trim();
+          const row = ensureRow({ uid, name });
+          const dedupKey = `${t.id || t.name || ""}:${entry.type}:${normalizePersonKey(name)}`;
+          applyAward(row, entry.type, dedupKey);
+        }
+      }
+
+      autoRatingCache = Array.from(mapByKey.values()).map(({ seenKeys, ...rest }) => rest);
     }
 
     function renderRating() {
@@ -1141,12 +1233,12 @@ window.normalizePersonName = normalizePersonName;
           );
 
         tbody.innerHTML = judges.length
-                ? judges.slice(0, 3).map((r, i) => `
+          ? judges.slice(0, 3).map((r, i) => `
               <tr>
                 <td><strong>${i + 1}</strong></td>
-                <td>${makeProfileLink(r.uid, r.name, { club: r.club })}</td>
+                <td>${renderPersonLabel(r.uid, r.name, { club: r.club })}</td>
                 <td>${esc(r.club)}</td>
-                <td>Кыргыз лигасы</td>
+                <td>${r.league === "ru" ? "Орус лигасы" : "Кыргыз лигасы"}</td>
                 <td style="color: var(--gold); font-weight: 800;">${r.bestJudge}</td>
               </tr>
             `).join("")
@@ -1178,12 +1270,12 @@ window.normalizePersonName = normalizePersonName;
         );
 
       tbody.innerHTML = speakers.length
-              ? speakers.slice(0, 3).map((r, i) => `
+        ? speakers.slice(0, 3).map((r, i) => `
             <tr>
               <td><strong>${i + 1}</strong></td>
-              <td>${makeProfileLink(r.uid, r.name, { club: r.club })}</td>
+              <td>${renderPersonLabel(r.uid, r.name, { club: r.club })}</td>
               <td>${esc(r.club)}</td>
-              <td>Кыргыз лигасы</td>
+              <td>${r.league === "ru" ? "Орус лигасы" : "Кыргыз лигасы"}</td>
               <td style="color: var(--gold); font-weight: 800;">${r.cups}</td>
               <td>${r.bestSpeaker}</td>
               <td>${r.place2}</td>
@@ -1193,62 +1285,73 @@ window.normalizePersonName = normalizePersonName;
         : `<tr><td colspan="8" style="color:var(--text-muted);">Азырынча тастыкталган жетишкендиктер жок.</td></tr>`;
     }
 
-
     function renderTournaments() {
-  const tGrid = document.getElementById("tournamentsGrid");
-  if (!tournamentsCache.length) {
-    tGrid.innerHTML = `<div class="card"><p>Азырынча катталган турнирлер жок.</p></div>`;
-    return;
-  }
+      const tGrid = document.getElementById("tournamentsGrid");
+      if (!tournamentsCache.length) {
+        tGrid.innerHTML = `<div class="card"><p>Азырынча катталган турнирлер жок.</p></div>`;
+        return;
+      }
 
-  const approvedReqs = window.approvedRequestsCache || [];
+      const approvedReqs = (window.approvedRequestsCache || []).filter(
+        r => !r.status || String(r.status).toLowerCase() === "approved"
+      );
 
-  const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  tGrid.innerHTML = sorted.map(t => {
-    const datePart = [t.date, t.year].filter(Boolean).join(", ");
-    const w = t.winners || {};
-    const winnerLines = [];
+      const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      tGrid.innerHTML = sorted.map(t => {
+        const datePart = [t.date, t.year].filter(Boolean).join(", ");
+        const w = t.winners || {};
+        const winnerLines = [];
 
-    const tourReqs = approvedReqs.filter(r =>
-      (t.id && r.tournamentId === t.id) || (t.name && r.tournament === t.name)
-    );
+        const tourReqs = approvedReqs.filter(r =>
+          (t.id && r.tournamentId === t.id) || (t.name && r.tournament === t.name)
+        );
 
-    const cupUids = [...new Set(
-      tourReqs
-        .filter(r => ["cup", "1", "firstplace", "champion", "winner"].includes(String(r.type || "").toLowerCase()))
-        .map(r => r.uid)
-        .filter(Boolean)
-    )];
+        const cupEntries = tourReqs
+          .filter(r => normalizeAwardType(r.type) === "cup")
+          .map(r => {
+            const uid = r.uid && usersById?.[r.uid] ? r.uid : "";
+            const name = uid ? formatUserName(usersById[uid]) : (r.fullName || r.name || "Дебатчы");
+            return { uid, name, key: normalizePersonKey(name) };
+          });
 
-    const finalChampUids = cupUids.length ? cupUids : [w.champion1, w.champion2].filter(Boolean);
-    const champLinks = finalChampUids.map(uid => {
-      const reqUser = tourReqs.find(r => r.uid === uid);
-      const uObj = usersById[uid] || (reqUser?.fullName ? { name: reqUser.fullName } : { name: "Дебатчы" });
-      return makeProfileLink(uid, formatUserName(uObj));
-    });
-    if (champLinks.length) {
-      winnerLines.push(`<div>🏆 <strong>Жеңүүчүлөр (1-орун):</strong> ${champLinks.join(", ")}</div>`);
-    }
+        if (!cupEntries.length) {
+          for (const raw of [w.champion1, w.champion2]) {
+            if (!raw) continue;
+            const uid = usersById?.[raw] ? raw : "";
+            const name = uid ? formatUserName(usersById[uid]) : String(raw).trim();
+            cupEntries.push({ uid, name, key: normalizePersonKey(name) });
+          }
+        }
 
-    const speakerReq = tourReqs.find(r => ["bestspeaker", "speaker"].includes(String(r.type || "").toLowerCase()));
-    const bestSpeakerVal = speakerReq?.uid || w.bestSpeaker;
-    if (bestSpeakerVal) {
-      const spObj = usersById[bestSpeakerVal] || { name: speakerReq?.fullName || bestSpeakerVal };
-      const spHtml = usersById[bestSpeakerVal] || speakerReq?.uid
-        ? makeProfileLink(bestSpeakerVal, formatUserName(spObj))
-        : esc(bestSpeakerVal);
-      winnerLines.push(`<div>🎤 <strong>Мыкты спикер:</strong> ${spHtml}</div>`);
-    }
+        const uniqueCups = [];
+        const seenCupKeys = new Set();
+        for (const c of cupEntries) {
+          const k = c.uid || c.key || c.name.toLowerCase();
+          if (seenCupKeys.has(k)) continue;
+          seenCupKeys.add(k);
+          uniqueCups.push(c);
+        }
 
-    const judgeReq = tourReqs.find(r => ["bestjudge", "judge"].includes(String(r.type || "").toLowerCase()));
-    const bestJudgeVal = judgeReq?.uid || w.bestJudge;
-    if (bestJudgeVal) {
-      const jgObj = usersById[bestJudgeVal] || { name: judgeReq?.fullName || bestJudgeVal };
-      const jgHtml = usersById[bestJudgeVal] || judgeReq?.uid
-        ? makeProfileLink(bestJudgeVal, formatUserName(jgObj))
-        : esc(bestJudgeVal);
-      winnerLines.push(`<div>⚖️ <strong>Мыкты калыс:</strong> ${jgHtml}</div>`);
-    }
+        if (uniqueCups.length) {
+          const champHtml = uniqueCups.map(c => renderPersonLabel(c.uid, c.name)).join(", ");
+          winnerLines.push(`<div>🏆 <strong>Жеңүүчүлөр (1-орун):</strong> ${champHtml}</div>`);
+        }
+
+        const speakerReq = tourReqs.find(r => normalizeAwardType(r.type) === "speaker");
+        const bestSpeakerVal = speakerReq?.uid || speakerReq?.fullName || w.bestSpeaker;
+        if (bestSpeakerVal) {
+          const spUid = usersById?.[bestSpeakerVal] ? bestSpeakerVal : (speakerReq?.uid && usersById?.[speakerReq.uid] ? speakerReq.uid : "");
+          const spName = spUid ? formatUserName(usersById[spUid]) : (speakerReq?.fullName || String(bestSpeakerVal).trim());
+          winnerLines.push(`<div>🎤 <strong>Мыкты спикер:</strong> ${renderPersonLabel(spUid, spName)}</div>`);
+        }
+
+        const judgeReq = tourReqs.find(r => normalizeAwardType(r.type) === "judge");
+        const bestJudgeVal = judgeReq?.uid || judgeReq?.fullName || w.bestJudge;
+        if (bestJudgeVal) {
+          const jgUid = usersById?.[bestJudgeVal] ? bestJudgeVal : (judgeReq?.uid && usersById?.[judgeReq.uid] ? judgeReq.uid : "");
+          const jgName = jgUid ? formatUserName(usersById[jgUid]) : (judgeReq?.fullName || String(bestJudgeVal).trim());
+          winnerLines.push(`<div>⚖️ <strong>Мыкты калыс:</strong> ${renderPersonLabel(jgUid, jgName)}</div>`);
+        }
 
         const winnersHtml = winnerLines.length ? `<div class="winners-box">${winnerLines.join("")}</div>` : "";
         const delBtn = isCurrentAdmin && t.id
