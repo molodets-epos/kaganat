@@ -4,12 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Турнир — Kaganat.kg</title>
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root { --bg: #0b0d14; --card: #141824; --text: #f3f4f6; --muted: #9ca3af; --gold: #eab308; --border: #262c3d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
+    a { color: var(--gold); text-decoration: none; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
+    .site-header { border-bottom: 1px solid var(--border); padding: 1rem 0; background: #0e111b; }
+    .nav-wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; color: var(--text); }
+    .nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+    .nav a { color: var(--muted); font-weight: 500; }
+    .nav a:hover, .nav a.active { color: var(--gold); }
+    .section-tag { color: var(--gold); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .btn { display: inline-block; padding: 0.55rem 1rem; border-radius: 8px; border: 1px solid var(--border); color: var(--text); font-size: 0.9rem; }
+    .btn:hover { border-color: var(--gold); }
+    .btn-gold { background: var(--gold); color: #111; border-color: var(--gold); font-weight: 600; }
+    .btn-gold:hover { opacity: 0.9; }
+    .meta-grid { display: grid; gap: 0.65rem; margin-bottom: 1.5rem; }
+    .meta-row { padding: 0.65rem 0.9rem; background: #0e111b; border: 1px solid var(--border); border-radius: 8px; }
+  </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-wrap">
-      <a href="index.html" class="brand">Kaganat.kg</a>
+      <a href="index.html" class="brand">КАГАНАТ</a>
       <nav class="nav">
         <a href="index.html">Башкы бет</a>
         <a href="rating.html">Рейтинг</a>
@@ -18,16 +38,25 @@
     </div>
   </header>
 
-  <main class="container" style="padding: 2.5rem 0;">
+  <main class="container" style="padding: 2.5rem 1rem;">
     <a href="tournaments.html" class="btn" style="margin-bottom: 1.5rem; display: inline-block;">← Бардык турнирлерге</a>
-    <div id="tournamentDetails" class="card" style="padding: 2rem;">Жүктөлүүдө...</div>
+    <div id="tournamentDetails" class="card" style="padding: 2rem; color: var(--muted);">Жүктөлүүдө...</div>
   </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const firebaseConfig = {};
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
+      authDomain: "kaganat-debate.firebaseapp.com",
+      projectId: "kaganat-debate",
+      storageBucket: "kaganat-debate.firebasestorage.app",
+      messagingSenderId: "114321917284",
+      appId: "1:114321917284:web:eaca33c6e488b61b422671",
+      measurementId: "G-26WZ9D46ZP"
+    };
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -39,34 +68,40 @@
     }[m]));
 
     if (!id) {
-      box.innerHTML = `<p>Турнирдин ID'си көрсөтүлгөн эмес.</p>`;
+      box.innerHTML = `<p style="margin:0; color:var(--text);">Турнирдин ID'си көрсөтүлгөн эмес.</p>`;
     } else {
-      const snap = await getDoc(doc(db, "tournaments", id));
-      if (!snap.exists()) {
-        box.innerHTML = `<p>Турнир табылган жок.</p>`;
-      } else {
-        const t = snap.data();
-        document.title = `${t.name || "Турнир"} — Kaganat.kg`;
-        box.innerHTML = `
-          <span class="section-tag">${esc(t.format || "БПФ")} ${t.year ? `• ${esc(t.year)}` : ""}</span>
-          <h1 style="margin: 0.5rem 0 1rem;">${esc(t.name || "Турнир")}</h1>
-          ${t.description ? `<p style="line-height: 1.6; margin-bottom: 1.5rem;">${esc(t.description)}</p>` : ""}
+      try {
+        const snap = await getDoc(doc(db, "tournaments", id));
+        if (!snap.exists()) {
+          box.innerHTML = `<p style="margin:0; color:var(--text);">Турнир табылган жок.</p>`;
+        } else {
+          const t = snap.data();
+          document.title = `${t.name || "Турнир"} — Kaganat.kg`;
+          box.style.color = "var(--text)";
+          box.innerHTML = `
+            <span class="section-tag">${esc(t.format || "БПФ")} ${t.year ? `• ${esc(t.year)}` : ""}</span>
+            <h1 style="margin: 0.5rem 0 1rem; font-size: 2rem;">${esc(t.name || "Турнир")}</h1>
+            ${t.description ? `<p style="line-height: 1.6; margin-bottom: 1.5rem; color: var(--muted);">${esc(t.description)}</p>` : ""}
 
-          <div style="display: grid; gap: 0.6rem; margin-bottom: 1.5rem;">
-            ${t.date ? `<div><strong>Дата:</strong> ${esc(t.date)}</div>` : ""}
-            ${t.location ? `<div><strong>Өткөн жери:</strong> ${esc(t.location)}</div>` : ""}
-            ${t.winner ? `<div><strong>🏆 1-орун:</strong> ${esc(t.winner)}</div>` : ""}
-            ${t.runnerUp ? `<div><strong>🥈 2-орун:</strong> ${esc(t.runnerUp)}</div>` : ""}
-            ${t.thirdPlace ? `<div><strong>🥉 3-орун:</strong> ${esc(t.thirdPlace)}</div>` : ""}
-            ${t.bestSpeaker ? `<div><strong>🎤 Мыкты спикер:</strong> ${esc(t.bestSpeaker)}</div>` : ""}
-            ${t.bestJudge ? `<div><strong>⚖️ Мыкты калыс:</strong> ${esc(t.bestJudge)}</div>` : ""}
-          </div>
+            <div class="meta-grid">
+              ${t.date ? `<div class="meta-row"><strong>Дата:</strong> ${esc(t.date)}</div>` : ""}
+              ${t.location ? `<div class="meta-row"><strong>Өткөн жери:</strong> ${esc(t.location)}</div>` : ""}
+              ${t.winner ? `<div class="meta-row"><strong>🏆 1-орун:</strong> ${esc(t.winner)}</div>` : ""}
+              ${t.runnerUp ? `<div class="meta-row"><strong>🥈 2-орун:</strong> ${esc(t.runnerUp)}</div>` : ""}
+              ${t.thirdPlace ? `<div class="meta-row"><strong>🥉 3-орун:</strong> ${esc(t.thirdPlace)}</div>` : ""}
+              ${t.bestSpeaker ? `<div class="meta-row"><strong>🎤 Мыкты спикер:</strong> ${esc(t.bestSpeaker)}</div>` : ""}
+              ${t.bestJudge ? `<div class="meta-row"><strong>⚖️ Мыкты калыс:</strong> ${esc(t.bestJudge)}</div>` : ""}
+            </div>
 
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            ${t.tabUrl ? `<a href="${esc(t.tabUrl)}" target="_blank" rel="noopener" class="btn btn-gold">Tabbycat / Каттоо</a>` : ""}
-            ${t.motionsUrl ? `<a href="${esc(t.motionsUrl)}" target="_blank" rel="noopener" class="btn">Резолюциялар</a>` : ""}
-          </div>
-        `;
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              ${t.tabUrl ? `<a href="${esc(t.tabUrl)}" target="_blank" rel="noopener" class="btn btn-gold">Tabbycat / Каттоо</a>` : ""}
+              ${t.motionsUrl ? `<a href="${esc(t.motionsUrl)}" target="_blank" rel="noopener" class="btn">Резолюциялар</a>` : ""}
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.error(err);
+        box.innerHTML = `<p style="margin:0; color:#f87171;">Маалымат жүктөлгөн жок: ${esc(err.message)}</p>`;
       }
     }
   </script>
