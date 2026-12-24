@@ -924,9 +924,38 @@ footer {
         notice.textContent = "Сыр сөз кеминде 6 символ болушу керек.";
         return;
       }
-      if (pass1 !== pass2) {
+           if (pass1 !== pass2) {
         notice.textContent = "Сыр сөздөр дал келген жок.";
         return;
+      }
+
+      function normalizePersonName(str) {
+        return String(str || "")
+          .toLowerCase()
+          .replace(/ё/g, "е")
+          .replace(/[^a-zа-я0-9ңүө\s]/gi, " ")
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .sort()
+          .join(" ");
+      }
+
+      async function claimUnlinkedAchievements(uid, personName) {
+        const targetKey = normalizePersonName(personName);
+        if (!uid || !targetKey) return;
+        try {
+          const snap = await getDocs(query(collection(db, "achievementRequests"), where("uid", "==", "")));
+          const updates = [];
+          snap.forEach((d) => {
+            const data = d.data() || {};
+            const rowKey = data.nameKey || normalizePersonName(data.fullName);
+            if (rowKey === targetKey) {
+              updates.push(updateDoc(doc(db, "achievementRequests", d.id), { uid }));
+            }
+          });
+          if (updates.length) await Promise.all(updates);
+        } catch (_) {}
       }
 
       const fullName = `${lastName} ${firstName}`.trim();
@@ -943,11 +972,11 @@ footer {
           club: "Эркин спикерлер",
           league: "Кыргыз лигасы",
           role: "Спикер",
-          emailVerifiedByOtp: true,
-          createdAt: Date.now()
-        });
-        await setDoc(doc(db, "clubMembers", cred.user.uid), {
-          uid: cred.user.uid,
+                emailVerifiedByOtp: true,
+      createdAt: Date.now()
+    });
+    await claimUnlinkedAchievements(cred.user.uid, fullName);
+    await setDoc(doc(db, "clubMembers", cred.user.uid), {
           lastName,
           firstName,
           fullName,
