@@ -1157,32 +1157,65 @@ footer {
     }
 
 
-    function renderTournaments() {
-      const tGrid = document.getElementById("tournamentsGrid");
-      if (!tournamentsCache.length) {
-        tGrid.innerHTML = `<div class="card"><p>Азырынча катталган турнирлер жок.</p></div>`;
-        return;
-      }
+    async function renderTournaments() {
+  const tGrid = document.getElementById("tournamentsGrid");
+  if (!tournamentsCache.length) {
+    tGrid.innerHTML = `<div class="card"><p>Азырынча катталган турнирлер жок.</p></div>`;
+    return;
+  }
 
-      const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      tGrid.innerHTML = sorted.map(t => {
-        const datePart = [t.date, t.year].filter(Boolean).join(", ");
-        const w = t.winners || {};
-        const winnerLines = [];
+  let approvedReqs = [];
+  try {
+    const reqSnap = await getDocs(query(collection(db, "achievementRequests"), where("status", "==", "approved")));
+    reqSnap.forEach(d => approvedReqs.push(d.data() || {}));
+  } catch (_) {}
 
-        const champLinks = [w.champion1, w.champion2]
-          .filter(Boolean)
-          .map(uid => makeProfileLink(uid, formatUserName(usersById[uid] || { name: "Дебатчы" })));
-                if (champLinks.length) {
-          winnerLines.push(`<div>🏆 <strong>Жеңүүчүлөр (1-орун):</strong> ${champLinks.join(", ")}</div>`);
-        }
+  const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  tGrid.innerHTML = sorted.map(t => {
+    const datePart = [t.date, t.year].filter(Boolean).join(", ");
+    const w = t.winners || {};
+    const winnerLines = [];
 
-        if (w.bestSpeaker) {
-          winnerLines.push(`<div>🎤 <strong>Мыкты спикер:</strong> ${makeProfileLink(w.bestSpeaker, formatUserName(usersById[w.bestSpeaker] || { name: "Дебатчы" }))}</div>`);
-        }
-        if (w.bestJudge) {
-          winnerLines.push(`<div>⚖️ <strong>Мыкты калыс:</strong> ${makeProfileLink(w.bestJudge, formatUserName(usersById[w.bestJudge] || { name: "Дебатчы" }))}</div>`);
-        }
+    const tourReqs = approvedReqs.filter(r =>
+      (t.id && r.tournamentId === t.id) || (t.name && r.tournament === t.name)
+    );
+
+    const cupUids = [...new Set(
+      tourReqs
+        .filter(r => ["cup", "1", "firstplace", "champion", "winner"].includes(String(r.type || "").toLowerCase()))
+        .map(r => r.uid)
+        .filter(Boolean)
+    )];
+
+    const finalChampUids = cupUids.length ? cupUids : [w.champion1, w.champion2].filter(Boolean);
+    const champLinks = finalChampUids.map(uid => {
+      const reqUser = tourReqs.find(r => r.uid === uid);
+      const uObj = usersById[uid] || (reqUser?.fullName ? { name: reqUser.fullName } : { name: "Дебатчы" });
+      return makeProfileLink(uid, formatUserName(uObj));
+    });
+    if (champLinks.length) {
+      winnerLines.push(`<div>🏆 <strong>Жеңүүчүлөр (1-орун):</strong> ${champLinks.join(", ")}</div>`);
+    }
+
+    const speakerReq = tourReqs.find(r => ["bestspeaker", "speaker"].includes(String(r.type || "").toLowerCase()));
+    const bestSpeakerVal = speakerReq?.uid || w.bestSpeaker;
+    if (bestSpeakerVal) {
+      const spObj = usersById[bestSpeakerVal] || { name: speakerReq?.fullName || bestSpeakerVal };
+      const spHtml = usersById[bestSpeakerVal] || speakerReq?.uid
+        ? makeProfileLink(bestSpeakerVal, formatUserName(spObj))
+        : esc(bestSpeakerVal);
+      winnerLines.push(`<div>🎤 <strong>Мыкты спикер:</strong> ${spHtml}</div>`);
+    }
+
+    const judgeReq = tourReqs.find(r => ["bestjudge", "judge"].includes(String(r.type || "").toLowerCase()));
+    const bestJudgeVal = judgeReq?.uid || w.bestJudge;
+    if (bestJudgeVal) {
+      const jgObj = usersById[bestJudgeVal] || { name: judgeReq?.fullName || bestJudgeVal };
+      const jgHtml = usersById[bestJudgeVal] || judgeReq?.uid
+        ? makeProfileLink(bestJudgeVal, formatUserName(jgObj))
+        : esc(bestJudgeVal);
+      winnerLines.push(`<div>⚖️ <strong>Мыкты калыс:</strong> ${jgHtml}</div>`);
+    }
 
         const winnersHtml = winnerLines.length ? `<div class="winners-box">${winnerLines.join("")}</div>` : "";
         const delBtn = isCurrentAdmin && t.id
@@ -1291,28 +1324,32 @@ async function loadPublicData() {
         );
       }
 
-      let users = cached?.users || [];
-      let tournaments = cached?.tournaments || [];
-      let clubs = cached?.clubs || [];
-      let members = cached?.members || [];
+          let users = cached?.users || [];
+    let tournaments = cached?.tournaments || [];
+    let clubs = cached?.clubs || [];
+    let members = cached?.members || [];
+    let approvedRequests = [];
 
-      try {
-        const [uSnap, tSnap, cSnap, mSnap] = await Promise.all([
-          getDocs(collection(db, "users")),
-          getDocs(collection(db, "tournaments")),
-          getDocs(collection(db, "clubs")),
-          getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved")))
-        ]);
-        users = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        tournaments = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      } catch (_) {}
+    try {
+      const [uSnap, tSnap, cSnap, mSnap, rSnap] = await Promise.all([
+        getDocs(collection(db, "users")),
+        getDocs(collection(db, "tournaments")),
+        getDocs(collection(db, "clubs")),
+        getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved"))),
+        getDocs(query(collection(db, "achievementRequests"), where("status", "==", "approved"))).catch(() => null)
+      ]);
+      users = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      tournaments = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      approvedRequests = rSnap ? rSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+    } catch (_) {}
 
-      applyUsersToState(users);
-      tournamentsCache = tournaments;
-      renderTournaments();
-      renderClubsSection(clubs, members, users.length, tournaments.length);
+    applyUsersToState(users);
+    tournamentsCache = tournaments;
+    window.approvedRequestsCache = approvedRequests;
+    renderTournaments();
+    renderClubsSection(clubs, members, users.length, tournaments.length);
 
       try {
         await buildAutoRatingFromAchievements();
