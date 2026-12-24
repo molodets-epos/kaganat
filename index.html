@@ -1097,18 +1097,53 @@ window.normalizePersonName = normalizePersonName;
       return esc(name);
     };
 
-    async function buildAutoRatingFromAchievements() {
+        async function buildAutoRatingFromAchievements() {
       const mapByKey = new Map();
+      const nameToKey = new Map();
+
+      const resolveUidByName = (name) => {
+        const target = normalizePersonKey(name);
+        if (!target) return "";
+        for (const [uid, u] of Object.entries(usersById || {})) {
+          const uName = formatUserName(u);
+          if (normalizePersonKey(uName) === target) return uid;
+        }
+        return "";
+      };
 
       const ensureRow = ({ uid = "", name = "", club = "", league = "ky" }) => {
         const cleanName = String(name || "").trim() || "Дебатчы";
-        const key = uid ? `uid:${uid}` : `name:${normalizePersonKey(cleanName) || cleanName.toLowerCase()}`;
+        const normName = normalizePersonKey(cleanName) || cleanName.toLowerCase();
+        const resolvedUid = (uid && usersById?.[uid]) ? uid : resolveUidByName(cleanName);
+
+        let key = resolvedUid ? `uid:${resolvedUid}` : (nameToKey.get(normName) || `name:${normName}`);
+
+        if (resolvedUid && nameToKey.has(normName) && nameToKey.get(normName) !== `uid:${resolvedUid}`) {
+          const oldKey = nameToKey.get(normName);
+          const oldRow = mapByKey.get(oldKey);
+          if (oldRow) {
+            mapByKey.delete(oldKey);
+            const userObj = usersById[resolvedUid];
+            const merged = {
+              ...oldRow,
+              uid: resolvedUid,
+              name: formatUserName(userObj),
+              club: userObj?.club || oldRow.club || "Эркин спикерлер",
+              seenKeys: new Set(oldRow.seenKeys)
+            };
+            mapByKey.set(`uid:${resolvedUid}`, merged);
+            key = `uid:${resolvedUid}`;
+          }
+        }
+
+        nameToKey.set(normName, key);
+
         if (!mapByKey.has(key)) {
           const leagueRaw = String(league || "").toLowerCase();
           const normLeague = leagueRaw.includes("орус") || leagueRaw.includes("ru") ? "ru" : "ky";
-          const userObj = uid ? usersById?.[uid] : null;
+          const userObj = resolvedUid ? usersById[resolvedUid] : null;
           mapByKey.set(key, {
-            uid: uid || "",
+            uid: resolvedUid || "",
             name: userObj ? formatUserName(userObj) : cleanName,
             club: userObj?.club || club || "Эркин спикерлер",
             league: normLeague,
@@ -1135,7 +1170,9 @@ window.normalizePersonName = normalizePersonName;
         else if (type === "judge") row.bestJudge += 1;
       };
 
-      // 1. Награды из подколлекций пользователей
+      const tourKey = (tId, tName) =>
+        String(tId || tName || "").trim().toLowerCase().replace(/^admin_/, "");
+
       const snapshots = await Promise.all(
         usersListCache.map(async (u) => {
           try {
@@ -1157,12 +1194,11 @@ window.normalizePersonName = normalizePersonName;
             club: user.club,
             league: user.league
           });
-          const dedupKey = `${it.tournamentId || it.tournament || it.id || ""}:${type}`;
-          applyAward(row, type, dedupKey);
+          const tk = tourKey(it.tournamentId, it.tournament) || it.id || "";
+          applyAward(row, type, `${tk}:${type}`);
         }
       }
 
-      // 2. Одобренные заявки и ручные записи из админки (включая людей без аккаунта)
       const approvedReqs = (window.approvedRequestsCache || []).filter(
         r => !r.status || String(r.status).toLowerCase() === "approved"
       );
@@ -1170,21 +1206,28 @@ window.normalizePersonName = normalizePersonName;
       for (const r of approvedReqs) {
         const type = normalizeAwardType(r.type);
         if (!["cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
-
-        const uid = r.uid && usersById?.[r.uid] ? r.uid : "";
-        const name = uid ? formatUserName(usersById[uid]) : (r.fullName || r.name || "Дебатчы");
+        const name = r.fullName || r.name || (r.uid && usersById?.[r.uid] ? formatUserName(usersById[r.uid]) : "Дебатчы");
         const row = ensureRow({
-          uid,
+          uid: r.uid || "",
           name,
           club: r.clubName || r.club || "Эркин спикерлер",
           league: r.league || "ky"
         });
-        const dedupKey = `${r.tournamentId || r.tournament || r.id || ""}:${type}`;
-        applyAward(row, type, dedupKey);
+        const tk = tourKey(r.tournamentId, r.tournament) || r.id || "";
+        applyAward(row, type, `${tk}:${type}`);
       }
 
-      // 3. Страховка: если турнир есть в tournamentsCache, но в achievementRequests чего-то не хватило
+      const coveredTours = new Set();
+      for (const row of mapByKey.values()) {
+        for (const k of row.seenKeys) {
+          const prefix = k.split(":")[0];
+          if (prefix) coveredTours.add(prefix);
+        }
+      }
+
       for (const t of tournamentsCache || []) {
+        const tk = tourKey(t.id, t.name);
+        if (tk && coveredTours.has(tk)) continue;
         const w = t.winners || {};
         const fallbackEntries = [
           { type: "cup", val: w.champion1 },
@@ -1198,8 +1241,7 @@ window.normalizePersonName = normalizePersonName;
           const uid = isUid ? entry.val : "";
           const name = isUid ? formatUserName(usersById[uid]) : String(entry.val).trim();
           const row = ensureRow({ uid, name });
-          const dedupKey = `${t.id || t.name || ""}:${entry.type}:${normalizePersonKey(name)}`;
-          applyAward(row, entry.type, dedupKey);
+          applyAward(row, entry.type, `${tk}:${entry.type}:${normalizePersonKey(name)}`);
         }
       }
 
