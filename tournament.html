@@ -35,11 +35,13 @@
 
     .admin-box { margin-top:1.25rem; border-color:rgba(245,185,66,.35); display:none; }
     .admin-box.visible { display:block; }
-    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem; }
-    @media (max-width:720px) { .form-grid { grid-template-columns:1fr; } }
-    .field label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:.35rem; }
-    .field input, .field textarea { width:100%; padding:.7rem .85rem; border-radius:12px; border:1px solid var(--border); background:var(--panel-2); color:var(--text); font:inherit; }
-    .field textarea { min-height:84px; resize:vertical; }
+    .admin-sub { margin:1.1rem 0 .5rem; font-size:.95rem; font-weight:700; color:var(--gold); border-top:1px solid var(--border); padding-top:.9rem; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; }
+    .form-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+    @media (max-width:720px) { .form-grid, .form-grid-3 { grid-template-columns:1fr; } }
+    .field label { display:block; font-size:.82rem; color:var(--muted); margin-bottom:.3rem; }
+    .field input, .field textarea { width:100%; padding:.65rem .8rem; border-radius:12px; border:1px solid var(--border); background:var(--panel-2); color:var(--text); font:inherit; font-size:.92rem; }
+    .field textarea { min-height:76px; resize:vertical; }
     .status-msg { font-size:.9rem; margin-top:.75rem; }
     .status-ok { color:var(--ok); }
     .status-err { color:var(--err); }
@@ -62,32 +64,40 @@
     <div id="tournamentContent"><div class="hero-card"><p class="empty">Маалымат жүктөлүүдө...</p></div></div>
 
     <section class="box admin-box" id="adminPanel">
-      <h2>🛠️ Админ-панель: турнир маалыматы</h2>
+      <h2>🛠️ Админ-панель: турнир жыйынтыктары жана маалыматы</h2>
       <form id="adminForm">
-        <div class="form-grid">
-          <div class="field" style="grid-column:1/-1;">
-            <label for="fFinalPoint">Финалдык нукта (текст)</label>
-            <textarea id="fFinalPoint" placeholder="Финалдык резолюция же кыскача жыйынтык..."></textarea>
-          </div>
-          <div class="field" style="grid-column:1/-1;">
-            <label for="fFinalPointUrl">Финалдык нукта шилтемеси (милдеттүү эмес)</label>
-            <input id="fFinalPointUrl" type="url" placeholder="https://..." />
-          </div>
-          <div class="field">
-            <label for="fBestSpeaker">Мыкты спикер</label>
-            <input id="fBestSpeaker" type="text" placeholder="Аты-жөнү" />
-          </div>
-          <div class="field">
-            <label for="fBestJudge">Мыкты калыс</label>
-            <input id="fBestJudge" type="text" placeholder="Аты-жөнү" />
-          </div>
-          <div class="field" style="grid-column:1/-1;">
-            <label for="fOrganizer">Уюштуруучу</label>
-            <input id="fOrganizer" type="text" placeholder="Клуб же уюм" />
-          </div>
+        <div class="admin-sub" style="border-top:none;padding-top:0;margin-top:0;">🏆 1-орун (Чемпиондор)</div>
+        <div class="form-grid-3">
+          <div class="field"><label for="fTeam1">Команда / Клуб</label><input id="fTeam1" type="text" placeholder='Мисалы: "Манас" ДК' /></div>
+          <div class="field"><label for="fP1M1">1-катышуучу (Аты-жөнү)</label><input id="fP1M1" type="text" placeholder="Бекзат Байраков" /></div>
+          <div class="field"><label for="fP1M2">2-катышуучу (Аты-жөнү)</label><input id="fP1M2" type="text" placeholder="Аты-жөнү" /></div>
         </div>
+
+        <div class="admin-sub">🥈 2-орун (Финалисттер)</div>
+        <div class="form-grid-3">
+          <div class="field"><label for="fTeam2">Команда / Клуб</label><input id="fTeam2" type="text" placeholder="Команда аты" /></div>
+          <div class="field"><label for="fP2M1">1-катышуучу (Аты-жөнү)</label><input id="fP2M1" type="text" placeholder="Аты-жөнү" /></div>
+          <div class="field"><label for="fP2M2">2-катышуучу (Аты-жөнү)</label><input id="fP2M2" type="text" placeholder="Аты-жөнү" /></div>
+        </div>
+
+        <div class="admin-sub">🥉 3-орун</div>
+        <div class="form-grid-3">
+          <div class="field"><label for="fTeam3">Команда / Клуб</label><input id="fTeam3" type="text" placeholder="Команда аты" /></div>
+          <div class="field"><label for="fP3M1">1-катышуучу (Аты-жөнү)</label><input id="fP3M1" type="text" placeholder="Аты-жөнү" /></div>
+          <div class="field"><label for="fP3M2">2-катышуучу (Аты-жөнү)</label><input id="fP3M2" type="text" placeholder="Аты-жөнү" /></div>
+        </div>
+
+        <div class="admin-sub">Номинациялар жана уюштуруу</div>
+        <div class="form-grid">
+          <div class="field"><label for="fBestSpeaker">🎤 Мыкты спикер</label><input id="fBestSpeaker" type="text" placeholder="Аты-жөнү" /></div>
+          <div class="field"><label for="fBestJudge">⚖️ Мыкты калыс</label><input id="fBestJudge" type="text" placeholder="Аты-жөнү" /></div>
+          <div class="field" style="grid-column:1/-1;"><label for="fOrganizer">🏛️ Уюштуруучу</label><input id="fOrganizer" type="text" placeholder="Клуб же уюм" /></div>
+          <div class="field" style="grid-column:1/-1;"><label for="fFinalPoint">🏁 Финалдык нукта (текст)</label><textarea id="fFinalPoint" placeholder="Финалдык резолюция..."></textarea></div>
+          <div class="field" style="grid-column:1/-1;"><label for="fFinalPointUrl">Финалдык нукта шилтемеси (милдеттүү эмес)</label><input id="fFinalPointUrl" type="url" placeholder="https://..." /></div>
+        </div>
+
         <div class="actions">
-          <button class="btn btn-gold" type="submit" id="saveAdminBtn">Сактоо</button>
+          <button class="btn btn-gold" type="submit" id="saveAdminBtn">Сактоо жана рейтингге кошуу</button>
         </div>
         <div class="status-msg" id="adminStatus"></div>
       </form>
@@ -96,7 +106,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, updateDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, updateDoc, setDoc, deleteDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
@@ -123,25 +133,23 @@
 
     const esc = (v) => String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
     const userName = (v, m) => !v ? "" : typeof v === "object" ? (v.name || v.fullName || v.displayName || m[v.id] || "") : (m[v] || String(v));
-    const withTimeout = (p, ms = 15000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+    const withTimeout = (p, ms = 18000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
-    function readCachedTournament(tourId) {
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k) continue;
-          const raw = localStorage.getItem(k);
-          if (!raw || !raw.includes(tourId)) continue;
-          const parsed = JSON.parse(raw);
-          const list = Array.isArray(parsed) ? parsed : (parsed?.tournaments || parsed?.data?.tournaments || []);
-          const found = Array.isArray(list) ? list.find(x => x && (x.id === tourId || x.docId === tourId)) : null;
-          if (found) return found;
-        }
-      } catch (_) {}
-      return null;
+    function nameKey(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(/[^a-zа-я0-9ңүө\s]/gi, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .sort()
+        .join(" ");
     }
 
     let currentTournament = {};
+    let usersMap = {};
+    let usersByKey = {};
 
     function placeData(t, n, users, autoPlace) {
       const k = { 1:["firstPlace","winner","champion","place1"], 2:["secondPlace","runnerUp","place2"], 3:["thirdPlace","place3"] }[n];
@@ -158,8 +166,8 @@
       }
       if (!members.length) for (const key of mk) if (Array.isArray(t[key])) { members = t[key].map(x => userName(x, users)).filter(Boolean); if (members.length) break; }
 
-      if (!members.length && autoPlace?.members?.length) members = autoPlace.members;
-      if (!team && autoPlace?.team) team = autoPlace.team;
+      if (autoPlace?.members?.length) members = autoPlace.members;
+      if (autoPlace?.team) team = autoPlace.team;
 
       return { team, members: members.slice(0, 2) };
     }
@@ -178,6 +186,22 @@
     };
 
     function fillAdminForm(t, auto) {
+      const p1 = placeData(t, 1, usersMap, auto[1]);
+      const p2 = placeData(t, 2, usersMap, auto[2]);
+      const p3 = placeData(t, 3, usersMap, auto[3]);
+
+      document.getElementById("fTeam1").value = p1.team || "";
+      document.getElementById("fP1M1").value = p1.members[0] || "";
+      document.getElementById("fP1M2").value = p1.members[1] || "";
+
+      document.getElementById("fTeam2").value = p2.team || "";
+      document.getElementById("fP2M1").value = p2.members[0] || "";
+      document.getElementById("fP2M2").value = p2.members[1] || "";
+
+      document.getElementById("fTeam3").value = p3.team || "";
+      document.getElementById("fP3M1").value = p3.members[0] || "";
+      document.getElementById("fP3M2").value = p3.members[1] || "";
+
       const fp = t.finalPoint ?? t.final_point ?? t.finalMotion ?? t.final_motion ?? t.grandFinalMotion ?? "";
       if (typeof fp === "object" && fp !== null) {
         document.getElementById("fFinalPoint").value = fp.motion || fp.text || fp.title || fp.summary || "";
@@ -186,12 +210,12 @@
         document.getElementById("fFinalPoint").value = Array.isArray(fp) ? fp.join("\n") : String(fp || "");
         document.getElementById("fFinalPointUrl").value = "";
       }
-      document.getElementById("fBestSpeaker").value = typeof (t.bestSpeaker || t.best_speaker) === "string" ? (t.bestSpeaker || t.best_speaker) : (auto.bestSpeaker || "");
-      document.getElementById("fBestJudge").value = typeof (t.bestJudge || t.best_judge) === "string" ? (t.bestJudge || t.best_judge) : (auto.bestJudge || "");
+      document.getElementById("fBestSpeaker").value = auto.bestSpeaker || (typeof (t.bestSpeaker || t.best_speaker) === "string" ? (t.bestSpeaker || t.best_speaker) : "");
+      document.getElementById("fBestJudge").value = auto.bestJudge || (typeof (t.bestJudge || t.best_judge) === "string" ? (t.bestJudge || t.best_judge) : "");
       document.getElementById("fOrganizer").value = typeof (t.organizer || t.organizerName || t.club || t.host) === "string" ? (t.organizer || t.organizerName || t.club || t.host) : "";
     }
 
-    function renderView(t, users, auto, reqError) {
+    function renderView(t, auto, reqError) {
       currentTournament = t;
       document.title = `${t.name || "Турнир"} — Kaganat.kg`;
 
@@ -200,9 +224,9 @@
       const finalPoint = t.finalPoint ?? t.final_point ?? t.finalMotion ?? t.final_motion ?? t.grandFinalMotion ?? "";
       const gallery = t.gallery || t.photos || t.images || [];
 
-      const bestSpeakerName = userName(t.bestSpeaker || t.bestSpeakerId || t.best_speaker, users) || auto.bestSpeaker;
-      const bestJudgeName = userName(t.bestJudge || t.bestJudgeId || t.best_judge, users) || auto.bestJudge;
-      const organizerName = userName(t.organizer || t.organizerName || t.club || t.host, users);
+      const bestSpeakerName = auto.bestSpeaker || userName(t.bestSpeaker || t.bestSpeakerId || t.best_speaker, usersMap);
+      const bestJudgeName = auto.bestJudge || userName(t.bestJudge || t.bestJudgeId || t.best_judge, usersMap);
+      const organizerName = userName(t.organizer || t.organizerName || t.club || t.host, usersMap);
 
       box.innerHTML = `
         <section class="hero-card">
@@ -215,9 +239,9 @@
           ${reqError ? `<div class="warn">Жетишкендиктерди окууда ката (${esc(reqError)}).</div>` : ""}
         </section>
         <section class="grid-2">
-          ${renderPlace("🏆 1-орун", placeData(t, 1, users, auto[1]))}
-          ${renderPlace("🥈 2-орун", placeData(t, 2, users, auto[2]))}
-          ${renderPlace("🥉 3-орун", placeData(t, 3, users, auto[3]))}
+          ${renderPlace("🏆 1-орун", placeData(t, 1, usersMap, auto[1]))}
+          ${renderPlace("🥈 2-орун", placeData(t, 2, usersMap, auto[2]))}
+          ${renderPlace("🥉 3-орун", placeData(t, 3, usersMap, auto[3]))}
           <div class="box"><h2>🏁 Финалдык нукта</h2>${renderFinalPoint(finalPoint)}</div>
           <div class="box" style="grid-column:1/-1;">
             <h2>Номинациялар жана уюштуруу</h2>
@@ -240,44 +264,39 @@
         return;
       }
 
-      const users = {};
-      const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
-      let t = readCachedTournament(id);
-      if (t) renderView(t, users, auto, "");
-
       let snap = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          snap = await withTimeout(getDoc(doc(db, "tournaments", id)), 20000);
-          break;
-        } catch (e) {
-          if (attempt === 1) {
-            if (!t) {
-              box.innerHTML = `<div class="hero-card"><p class="empty">Турнирди жүктөөдө ката: ${esc(e?.message || "network")}</p><div class="actions"><button class="btn btn-gold" type="button" onclick="location.reload()">Кайра жүктөө</button></div></div>`;
-              return;
-            }
-          }
-        }
-      }
-
-      if (!snap || !snap.exists()) {
-        if (!t) box.innerHTML = `<div class="hero-card"><p class="empty">Турнир табылган жок.</p></div>`;
+      try {
+        snap = await withTimeout(getDoc(doc(db, "tournaments", id)), 20000);
+      } catch (e) {
+        box.innerHTML = `<div class="hero-card"><p class="empty">Турнирди жүктөөдө ката: ${esc(e?.message || "network")}</p><div class="actions"><button class="btn btn-gold" type="button" onclick="location.reload()">Кайра жүктөө</button></div></div>`;
         return;
       }
 
-      t = snap.data() || {};
-      renderView(t, users, auto, "");
+      if (!snap.exists()) {
+        box.innerHTML = `<div class="hero-card"><p class="empty">Турнир табылган жок.</p></div>`;
+        return;
+      }
 
+      const t = snap.data() || {};
+      const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
       let reqError = "";
+
       const [usersSnap, byIdSnap] = await Promise.all([
         withTimeout(getDocs(collection(db, "users")), 15000).catch(() => null),
         withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id), where("status", "==", "approved"))), 15000).catch(e => ({ __err: e }))
       ]);
 
+      usersMap = {};
+      usersByKey = {};
       if (usersSnap?.forEach) {
         usersSnap.forEach(d => {
           const u = d.data() || {};
-          users[d.id] = u.name || u.displayName || u.fullName || d.id;
+          const full = u.name || u.fullName || u.displayName || "";
+          if (full) {
+            usersMap[d.id] = full;
+            const k = nameKey(full);
+            if (k && !usersByKey[k]) usersByKey[k] = { uid: d.id, fullName: full };
+          }
         });
       }
 
@@ -294,7 +313,7 @@
       }
 
       docsMap.forEach((r) => {
-        const name = r.fullName || users[r.uid] || "";
+        const name = (r.uid && usersMap[r.uid]) ? usersMap[r.uid] : (r.fullName || "");
         const teamOrClub = r.teamName || r.team || r.clubName || "";
         const type = String(r.type || "").toLowerCase();
 
@@ -314,7 +333,33 @@
         }
       });
 
-      renderView(t, users, auto, reqError);
+      renderView(t, auto, reqError);
+    }
+
+    async function syncAchievementSlot(slotKey, type, rawName, teamName) {
+      const docId = `admin_${id}_${slotKey}`;
+      const ref = doc(db, "achievementRequests", docId);
+      const cleanName = String(rawName || "").trim();
+
+      if (!cleanName) {
+        await deleteDoc(ref).catch(() => {});
+        return;
+      }
+
+      const key = nameKey(cleanName);
+      const matchedUser = usersByKey[key] || null;
+
+      await setDoc(ref, {
+        tournamentId: id,
+        tournament: currentTournament.name || "",
+        type,
+        status: "approved",
+        uid: matchedUser ? matchedUser.uid : "",
+        fullName: matchedUser ? matchedUser.fullName : cleanName,
+        nameKey: key,
+        teamName: String(teamName || "").trim(),
+        updatedAt: Date.now()
+      }, { merge: true });
     }
 
     adminForm.addEventListener("submit", async (e) => {
@@ -324,23 +369,45 @@
       adminStatus.className = "status-msg";
       adminStatus.textContent = "Сакталууда...";
 
-      const motionText = document.getElementById("fFinalPoint").value.trim();
-      const motionUrl = document.getElementById("fFinalPointUrl").value.trim();
+      const t1 = document.getElementById("fTeam1").value.trim();
+      const p1m1 = document.getElementById("fP1M1").value.trim();
+      const p1m2 = document.getElementById("fP1M2").value.trim();
+
+      const t2 = document.getElementById("fTeam2").value.trim();
+      const p2m1 = document.getElementById("fP2M1").value.trim();
+      const p2m2 = document.getElementById("fP2M2").value.trim();
+
+      const t3 = document.getElementById("fTeam3").value.trim();
+      const p3m1 = document.getElementById("fP3M1").value.trim();
+      const p3m2 = document.getElementById("fP3M2").value.trim();
+
       const bestSpeaker = document.getElementById("fBestSpeaker").value.trim();
       const bestJudge = document.getElementById("fBestJudge").value.trim();
       const organizer = document.getElementById("fOrganizer").value.trim();
-
+      const motionText = document.getElementById("fFinalPoint").value.trim();
+      const motionUrl = document.getElementById("fFinalPointUrl").value.trim();
       const finalPointPayload = motionUrl ? { motion: motionText, url: motionUrl } : motionText;
 
       try {
-        await updateDoc(doc(db, "tournaments", id), {
-          finalPoint: finalPointPayload,
-          bestSpeaker,
-          bestJudge,
-          organizer
-        });
+        await Promise.all([
+          updateDoc(doc(db, "tournaments", id), {
+            finalPoint: finalPointPayload,
+            bestSpeaker,
+            bestJudge,
+            organizer
+          }),
+          syncAchievementSlot("p1_1", "cup", p1m1, t1),
+          syncAchievementSlot("p1_2", "cup", p1m2, t1),
+          syncAchievementSlot("p2_1", "secondPlace", p2m1, t2),
+          syncAchievementSlot("p2_2", "secondPlace", p2m2, t2),
+          syncAchievementSlot("p3_1", "thirdPlace", p3m1, t3),
+          syncAchievementSlot("p3_2", "thirdPlace", p3m2, t3),
+          syncAchievementSlot("speaker", "bestSpeaker", bestSpeaker, ""),
+          syncAchievementSlot("judge", "bestJudge", bestJudge, "")
+        ]);
+
         adminStatus.className = "status-msg status-ok";
-        adminStatus.textContent = "Сакталды.";
+        adminStatus.textContent = "Сакталды! Бардык жыйынтыктар жаңыланды.";
         await init();
       } catch (err) {
         adminStatus.className = "status-msg status-err";
