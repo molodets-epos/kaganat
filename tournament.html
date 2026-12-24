@@ -26,6 +26,7 @@
     .box h2 { margin:0 0 .7rem; font-size:1.05rem; color:var(--gold); }
     .team-name { font-size:1.1rem; font-weight:700; margin-bottom:.35rem; }
     .members, .empty { color:var(--muted); font-size:.94rem; line-height:1.5; }
+    .warn { margin-top:.85rem; padding:.75rem .95rem; border-radius:12px; background:rgba(245,185,66,.1); border:1px solid rgba(245,185,66,.35); color:#fde68a; font-size:.9rem; }
     .meta-row { margin:.45rem 0; line-height:1.5; }
     .meta-row strong { color:var(--muted); font-weight:600; }
     .actions { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.1rem; }
@@ -84,14 +85,9 @@
         break;
       }
       if (!members.length) for (const key of mk) if (Array.isArray(t[key])) { members = t[key].map(x => userName(x, users)).filter(Boolean); if (members.length) break; }
-      
-      // Подстановка из одобренных достижений (единый источник истины)
-      if (!members.length && autoPlace && autoPlace.members.length) {
-        members = autoPlace.members;
-      }
-      if (!team && autoPlace && autoPlace.team) {
-        team = autoPlace.team;
-      }
+
+      if (!members.length && autoPlace?.members?.length) members = autoPlace.members;
+      if (!team && autoPlace?.team) team = autoPlace.team;
 
       return { team, members: members.slice(0, 2) };
     }
@@ -111,13 +107,13 @@
 
     async function init() {
       if (!id) return void (box.innerHTML = `<div class="hero-card"><p class="empty">ID жок.</p></div>`);
-      
+
       const users = {};
-      try { 
-        (await getDocs(collection(db, "users"))).forEach(d => { 
-          const u = d.data() || {}; 
-          users[d.id] = u.name || u.displayName || u.fullName || d.id; 
-        }); 
+      try {
+        (await getDocs(collection(db, "users"))).forEach(d => {
+          const u = d.data() || {};
+          users[d.id] = u.name || u.displayName || u.fullName || d.id;
+        });
       } catch (_) {}
 
       const snap = await getDoc(doc(db, "tournaments", id));
@@ -125,38 +121,57 @@
       const t = snap.data() || {};
       document.title = `${t.name || "Турнир"} — Kaganat.kg`;
 
-      // Автоматически собираем все одобренные достижения по этому турниру
       const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
+      let reqError = "";
+
       try {
-        const reqSnap = await getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id)));
-        reqSnap.forEach(d => {
-          const r = d.data() || {};
-          if (r.status !== "approved") return;
+        const byIdSnap = await getDocs(query(
+          collection(db, "achievementRequests"),
+          where("tournamentId", "==", id),
+          where("status", "==", "approved")
+        ));
+        const docsMap = new Map();
+        byIdSnap.forEach(d => docsMap.set(d.id, d.data() || {}));
+
+        if (!docsMap.size && t.name) {
+          const byNameSnap = await getDocs(query(
+            collection(db, "achievementRequests"),
+            where("tournament", "==", t.name),
+            where("status", "==", "approved")
+          ));
+          byNameSnap.forEach(d => docsMap.set(d.id, d.data() || {}));
+        }
+
+        docsMap.forEach((r) => {
           const name = r.fullName || users[r.uid] || "";
           const teamOrClub = r.teamName || r.team || r.clubName || "";
-          
-          if (r.type === "cup" || r.type === "1" || r.type === "firstPlace") {
+          const type = String(r.type || "").toLowerCase();
+
+          if (["cup", "1", "firstplace", "champion", "winner"].includes(type)) {
             if (name && !auto[1].members.includes(name)) auto[1].members.push(name);
             if (!auto[1].team && teamOrClub) auto[1].team = teamOrClub;
-          } else if (r.type === "secondPlace" || r.type === "2" || r.type === "finalist") {
+          } else if (["secondplace", "2", "finalist", "runnerup"].includes(type)) {
             if (name && !auto[2].members.includes(name)) auto[2].members.push(name);
             if (!auto[2].team && teamOrClub) auto[2].team = teamOrClub;
-          } else if (r.type === "thirdPlace" || r.type === "3" || r.type === "semifinalist") {
+          } else if (["thirdplace", "3", "semifinalist"].includes(type)) {
             if (name && !auto[3].members.includes(name)) auto[3].members.push(name);
             if (!auto[3].team && teamOrClub) auto[3].team = teamOrClub;
-          } else if (r.type === "bestSpeaker") {
+          } else if (["bestspeaker", "speaker"].includes(type)) {
             auto.bestSpeaker = name;
-          } else if (r.type === "bestJudge") {
+          } else if (["bestjudge", "judge"].includes(type)) {
             auto.bestJudge = name;
           }
         });
-      } catch (_) {}
+      } catch (e) {
+        reqError = e?.code || e?.message || "read-error";
+        console.error("achievementRequests read error:", e);
+      }
 
       const tabUrl = t.tabUrl || t.tab_url || t.tabLink || "";
       const motionsUrl = t.motionsUrl || t.motions_url || "";
       const finalPoint = t.finalPoint ?? t.final_point ?? t.finalMotion ?? t.final_motion ?? t.grandFinalMotion ?? "";
       const gallery = t.gallery || t.photos || t.images || [];
-      
+
       const bestSpeakerName = userName(t.bestSpeaker || t.bestSpeakerId || t.best_speaker, users) || auto.bestSpeaker;
       const bestJudgeName = userName(t.bestJudge || t.bestJudgeId || t.best_judge, users) || auto.bestJudge;
       const organizerName = userName(t.organizer || t.organizerName || t.club || t.host, users);
@@ -169,6 +184,7 @@
             ${tabUrl ? `<a class="btn btn-gold" href="${esc(tabUrl)}" target="_blank" rel="noopener">Тэб / Tabbycat →</a>` : ""}
             ${motionsUrl ? `<a class="btn" href="${esc(motionsUrl)}" target="_blank" rel="noopener">Резолюциялар</a>` : ""}
           </div>
+          ${reqError ? `<div class="warn">Жетишкендиктерди окууда ката (${esc(reqError)}). Firestore Rules текшериңиз.</div>` : ""}
         </section>
         <section class="grid-2">
           ${renderPlace("🏆 1-орун", placeData(t, 1, users, auto[1]))}
