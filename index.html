@@ -1501,6 +1501,20 @@ async function loadPublicData() {
           createdAt: Date.now()
         });
 
+                const normalizePersonName =
+          typeof window !== "undefined" && typeof window.normalizePersonName === "function"
+            ? window.normalizePersonName
+            : (str) =>
+                String(str || "")
+                  .toLowerCase()
+                  .replace(/ё/g, "e")
+                  .replace(/[^a-zа-яөңү\s]/gi, " ")
+                  .trim()
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .sort()
+                  .join(" ");
+
         const usersList = Object.entries(usersById || {}).map(([uid, u]) => ({
           uid,
           uObj: u || {},
@@ -1579,4 +1593,5 @@ async function loadPublicData() {
   </script>
 </body>
 </html>
+
 
