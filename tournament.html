@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Турнир — Kaganat.kg</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">Kaganat.kg</a>
+      <nav class="nav">
+        <a href="index.html">Башкы бет</a>
+        <a href="rating.html">Рейтинг</a>
+        <a href="tournaments.html" class="active">Турнирлер</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 2.5rem 0;">
+    <a href="tournaments.html" class="btn" style="margin-bottom: 1.5rem; display: inline-block;">← Бардык турнирлерге</a>
+    <div id="tournamentDetails" class="card" style="padding: 2rem;">Жүктөлүүдө...</div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {};
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const box = document.getElementById("tournamentDetails");
+    const id = new URLSearchParams(location.search).get("id");
+
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    if (!id) {
+      box.innerHTML = `<p>Турнирдин ID'си көрсөтүлгөн эмес.</p>`;
+    } else {
+      const snap = await getDoc(doc(db, "tournaments", id));
+      if (!snap.exists()) {
+        box.innerHTML = `<p>Турнир табылган жок.</p>`;
+      } else {
+        const t = snap.data();
+        document.title = `${t.name || "Турнир"} — Kaganat.kg`;
+        box.innerHTML = `
+          <span class="section-tag">${esc(t.format || "БПФ")} ${t.year ? `• ${esc(t.year)}` : ""}</span>
+          <h1 style="margin: 0.5rem 0 1rem;">${esc(t.name || "Турнир")}</h1>
+          ${t.description ? `<p style="line-height: 1.6; margin-bottom: 1.5rem;">${esc(t.description)}</p>` : ""}
+
+          <div style="display: grid; gap: 0.6rem; margin-bottom: 1.5rem;">
+            ${t.date ? `<div><strong>Дата:</strong> ${esc(t.date)}</div>` : ""}
+            ${t.location ? `<div><strong>Өткөн жери:</strong> ${esc(t.location)}</div>` : ""}
+            ${t.winner ? `<div><strong>🏆 1-орун:</strong> ${esc(t.winner)}</div>` : ""}
+            ${t.runnerUp ? `<div><strong>🥈 2-орун:</strong> ${esc(t.runnerUp)}</div>` : ""}
+            ${t.thirdPlace ? `<div><strong>🥉 3-орун:</strong> ${esc(t.thirdPlace)}</div>` : ""}
+            ${t.bestSpeaker ? `<div><strong>🎤 Мыкты спикер:</strong> ${esc(t.bestSpeaker)}</div>` : ""}
+            ${t.bestJudge ? `<div><strong>⚖️ Мыкты калыс:</strong> ${esc(t.bestJudge)}</div>` : ""}
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            ${t.tabUrl ? `<a href="${esc(t.tabUrl)}" target="_blank" rel="noopener" class="btn btn-gold">Tabbycat / Каттоо</a>` : ""}
+            ${t.motionsUrl ? `<a href="${esc(t.motionsUrl)}" target="_blank" rel="noopener" class="btn">Резолюциялар</a>` : ""}
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
