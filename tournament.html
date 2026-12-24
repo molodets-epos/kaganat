@@ -94,7 +94,7 @@
 
     const renderPlace = (title, p) => (!p.team && !p.members.length)
       ? `<div class="box"><h2>${title}</h2><p class="empty">Көрсөтүлгөн эмес</p></div>`
-      : `<div class="box"><h2>${title}</h2>${p.team ? `<div class="team-name">${esc(p.team)}</div>` : ""}<div class="members">${p.members.length ? "Катышуучулар: " + p.members.map(esc).join(", ") : ""}</div></div>`;
+      : `<div class="box"><h2>${title}</h2>${p.team ? `<div class="team-name">${esc(p.team)}</div>` : ""}<div class="members">${p.members.length ? p.members.map(esc).join(", ") : ""}</div></div>`;
 
     const renderFinalPoint = (raw) => {
       if (!raw) return `<p class="empty">Көрсөтүлгөн эмес</p>`;
@@ -208,3 +208,4 @@
   </script>
 </body>
 </html>
+
