@@ -1025,10 +1025,16 @@ footer {
       if (rSel) {
         rSel.innerHTML = `<option value="">Катталган дебатчыны тандоо (же кол менен жазуу)</option>${optionsHtml}`;
       }
-
-      document.querySelectorAll(".winner-select").forEach(sel => {
-        sel.innerHTML = `<option value="">— Тандалган жок —</option>${optionsHtml}`;
-      });
+      const usersDatalist = document.getElementById("usersDatalist");
+      if (usersDatalist) {
+        const names = Object.values(usersById || {})
+          .map(u => u?.name || u?.fullName || u?.displayName || "")
+          .filter(Boolean);
+        const uniqueNames = [...new Set(names)];
+        usersDatalist.innerHTML = uniqueNames
+          .map(n => `<option value="${String(n).replaceAll('"', "&quot;")}"></option>`)
+          .join("");
+      }
     }
 
     document.getElementById("rUserSelect")?.addEventListener("change", (e) => {
