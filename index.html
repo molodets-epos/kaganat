@@ -1195,7 +1195,7 @@ footer {
             </div>
             <p style="margin: 0.35rem 0 0.8rem;">📅 ${esc(datePart || "—")} • ⚖️ ${esc(t.format || "БПФ")}</p>
             ${winnersHtml}
-            <a href="${esc(t.tabUrl || '#tab')}" class="btn btn-gold btn-sm">Тэб / Каттоо</a>
+            <a href="tournament.html?id=${encodeURIComponent(t.id || "")}" class="btn btn-gold btn-sm">Кеңири маалымат</a>
           </div>
         `;
       }).join("");
