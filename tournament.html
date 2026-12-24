@@ -5,104 +5,133 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Турнир — Kaganat.kg</title>
   <style>
-    :root { --bg: #0b0d14; --card: #141824; --text: #f3f4f6; --muted: #9ca3af; --gold: #eab308; --border: #262c3d; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
-    a { color: var(--gold); text-decoration: none; }
-    .container { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
-    .site-header { border-bottom: 1px solid var(--border); padding: 1rem 0; background: #0e111b; }
-    .nav-wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; color: var(--text); }
-    .nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
-    .nav a { color: var(--muted); font-weight: 500; }
-    .nav a:hover, .nav a.active { color: var(--gold); }
-    .section-tag { color: var(--gold); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
-    .btn { display: inline-block; padding: 0.55rem 1rem; border-radius: 8px; border: 1px solid var(--border); color: var(--text); font-size: 0.9rem; }
-    .btn:hover { border-color: var(--gold); }
-    .btn-gold { background: var(--gold); color: #111; border-color: var(--gold); font-weight: 600; }
-    .btn-gold:hover { opacity: 0.9; }
-    .meta-grid { display: grid; gap: 0.65rem; margin-bottom: 1.5rem; }
-    .meta-row { padding: 0.65rem 0.9rem; background: #0e111b; border: 1px solid var(--border); border-radius: 8px; }
+    :root { --bg:#070b14; --panel:#0d1424; --panel-2:#111b30; --text:#eef2ff; --muted:#9aa8c7; --gold:#f5b942; --border:rgba(255,255,255,.09); --radius:16px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,sans-serif; background:radial-gradient(circle at 20% 0%,#132140 0%,var(--bg) 55%); color:var(--text); min-height:100vh; }
+    .container { max-width:1040px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+    header { border-bottom:1px solid var(--border); background:rgba(7,11,20,.85); backdrop-filter:blur(10px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1040px; margin:0 auto; padding:.9rem 1.25rem; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .brand { color:var(--text); text-decoration:none; font-weight:800; letter-spacing:.06em; }
+    .nav-links { display:flex; gap:1rem; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:.95rem; }
+    .nav-links a.active, .nav-links a:hover { color:var(--gold); }
+    .btn { display:inline-flex; align-items:center; gap:.45rem; padding:.65rem 1.1rem; border-radius:12px; border:1px solid var(--border); background:var(--panel-2); color:var(--text); text-decoration:none; font-weight:600; font-size:.92rem; }
+    .btn-gold { background:var(--gold); color:#111; border-color:transparent; }
+    .hero-card, .box { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:1.35rem; }
+    .hero-card { margin-top:1.5rem; }
+    .tag { color:var(--gold); font-size:.82rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    h1 { margin:.4rem 0 0; font-size:clamp(1.6rem,3.5vw,2.4rem); }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1.25rem; }
+    @media (max-width:720px) { .grid-2 { grid-template-columns:1fr; } }
+    .box h2 { margin:0 0 .7rem; font-size:1.05rem; color:var(--gold); }
+    .team-name { font-size:1.1rem; font-weight:700; margin-bottom:.35rem; }
+    .members, .empty { color:var(--muted); font-size:.94rem; line-height:1.5; }
+    .meta-row { margin:.45rem 0; line-height:1.5; }
+    .meta-row strong { color:var(--muted); font-weight:600; }
+    .actions { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.1rem; }
+    .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.85rem; margin-top:.75rem; }
+    .gallery-grid img { width:100%; height:180px; object-fit:cover; border-radius:12px; border:1px solid var(--border); background:var(--panel-2); display:block; }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container nav-wrap">
-      <a href="index.html" class="brand">КАГАНАТ</a>
-      <nav class="nav">
+  <header>
+    <nav class="nav">
+      <a class="brand" href="index.html">КАГАНАТ</a>
+      <div class="nav-links">
         <a href="index.html">Башкы бет</a>
         <a href="rating.html">Рейтинг</a>
-        <a href="tournaments.html" class="active">Турнирлер</a>
-      </nav>
-    </div>
+        <a class="active" href="tournaments.html">Турнирлер</a>
+      </div>
+    </nav>
   </header>
 
-  <main class="container" style="padding: 2.5rem 1rem;">
-    <a href="tournaments.html" class="btn" style="margin-bottom: 1.5rem; display: inline-block;">← Бардык турнирлерге</a>
-    <div id="tournamentDetails" class="card" style="padding: 2rem; color: var(--muted);">Жүктөлүүдө...</div>
+  <main class="container">
+    <a class="btn" href="tournaments.html">← Бардык турнирлерге</a>
+    <div id="tournamentContent"><div class="hero-card"><p class="empty">Маалымат жүктөлүүдө...</p></div></div>
   </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
-      authDomain: "kaganat-debate.firebaseapp.com",
-      projectId: "kaganat-debate",
-      storageBucket: "kaganat-debate.firebasestorage.app",
-      messagingSenderId: "114321917284",
-      appId: "1:114321917284:web:eaca33c6e488b61b422671",
-      measurementId: "G-26WZ9D46ZP"
+    const firebaseConfig = { apiKey:"AIzaSyD-PLACEHOLDER", authDomain:"kaganat-debate.firebaseapp.com", projectId:"kaganat-debate", storageBucket:"kaganat-debate.appspot.com", messagingSenderId:"0", appId:"1:0:web:0" };
+    const db = getFirestore(initializeApp(firebaseConfig));
+    const box = document.getElementById("tournamentContent");
+    const id = new URLSearchParams(location.search).get("id");
+    const esc = (v) => String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    const userName = (v, m) => !v ? "" : typeof v === "object" ? (v.name || v.fullName || v.displayName || m[v.id] || "") : (m[v] || String(v));
+
+    function placeData(t, n, users) {
+      const k = { 1:["firstPlace","winner","champion","place1"], 2:["secondPlace","runnerUp","place2"], 3:["thirdPlace","place3"] }[n];
+      const mk = { 1:["winnerMembers","firstPlaceMembers","winners"], 2:["runnerUpMembers","secondPlaceMembers"], 3:["thirdPlaceMembers"] }[n];
+      let team = "", members = [];
+      for (const key of k) {
+        const raw = t[key];
+        if (!raw) continue;
+        if (typeof raw === "string") { team = raw; break; }
+        team = raw.team || raw.teamName || raw.name || "";
+        members = Array.isArray(raw.members) ? raw.members.map(x => userName(x, users)).filter(Boolean)
+          : [raw.player1, raw.player2, raw.member1, raw.member2].map(x => userName(x, users)).filter(Boolean);
+        break;
+      }
+      if (!members.length) for (const key of mk) if (Array.isArray(t[key])) { members = t[key].map(x => userName(x, users)).filter(Boolean); if (members.length) break; }
+      return { team, members: members.slice(0, 2) };
+    }
+
+    const renderPlace = (title, p) => (!p.team && !p.members.length)
+      ? `<div class="box"><h2>${title}</h2><p class="empty">Көрсөтүлгөн эмес</p></div>`
+      : `<div class="box"><h2>${title}</h2><div class="team-name">${esc(p.team || "Команда жок")}</div><div class="members">${p.members.length ? "Катышуучулар: " + p.members.map(esc).join(", ") : "Катышуучулар жок"}</div></div>`;
+
+    const renderFinalPoint = (raw) => {
+      if (!raw) return `<p class="empty">Көрсөтүлгөн эмес</p>`;
+      if (typeof raw === "string") return `<div class="meta-row">${esc(raw)}</div>`;
+      if (Array.isArray(raw)) return raw.length ? raw.map(x => `<div class="meta-row">${esc(typeof x === "object" ? (x.motion || x.text || x.title || "") : x)}</div>`).join("") : `<p class="empty">Көрсөтүлгөн эмес</p>`;
+      const text = raw.motion || raw.text || raw.title || raw.summary || "";
+      const link = raw.url || raw.link || "";
+      return `${text ? `<div class="meta-row">${esc(text)}</div>` : `<p class="empty">Көрсөтүлгөн эмес</p>`}${link ? `<div class="actions"><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Толук көрүү →</a></div>` : ""}`;
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    async function init() {
+      if (!id) return void (box.innerHTML = `<div class="hero-card"><p class="empty">ID жок.</p></div>`);
+      const users = {};
+      try { (await getDocs(collection(db, "users"))).forEach(d => { const u = d.data() || {}; users[d.id] = u.displayName || u.name || u.fullName || d.id; }); } catch (_) {}
+      const snap = await getDoc(doc(db, "tournaments", id));
+      if (!snap.exists()) return void (box.innerHTML = `<div class="hero-card"><p class="empty">Турнир табылган жок.</p></div>`);
+      const t = snap.data() || {};
+      document.title = `${t.name || "Турнир"} — Kaganat.kg`;
+      const tabUrl = t.tabUrl || t.tab_url || t.tabLink || "";
+      const motionsUrl = t.motionsUrl || t.motions_url || "";
+      const finalPoint = t.finalPoint ?? t.final_point ?? t.finalMotion ?? t.final_motion ?? t.grandFinalMotion ?? "";
+      const gallery = t.gallery || t.photos || t.images || [];
 
-    const box = document.getElementById("tournamentDetails");
-    const id = new URLSearchParams(location.search).get("id");
-
-    const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[m]));
-
-    if (!id) {
-      box.innerHTML = `<p style="margin:0; color:var(--text);">Турнирдин ID'си көрсөтүлгөн эмес.</p>`;
-    } else {
-      try {
-        const snap = await getDoc(doc(db, "tournaments", id));
-        if (!snap.exists()) {
-          box.innerHTML = `<p style="margin:0; color:var(--text);">Турнир табылган жок.</p>`;
-        } else {
-          const t = snap.data();
-          document.title = `${t.name || "Турнир"} — Kaganat.kg`;
-          box.style.color = "var(--text)";
-          box.innerHTML = `
-            <span class="section-tag">${esc(t.format || "БПФ")} ${t.year ? `• ${esc(t.year)}` : ""}</span>
-            <h1 style="margin: 0.5rem 0 1rem; font-size: 2rem;">${esc(t.name || "Турнир")}</h1>
-            ${t.description ? `<p style="line-height: 1.6; margin-bottom: 1.5rem; color: var(--muted);">${esc(t.description)}</p>` : ""}
-
-            <div class="meta-grid">
-              ${t.date ? `<div class="meta-row"><strong>Дата:</strong> ${esc(t.date)}</div>` : ""}
-              ${t.location ? `<div class="meta-row"><strong>Өткөн жери:</strong> ${esc(t.location)}</div>` : ""}
-              ${t.winner ? `<div class="meta-row"><strong>🏆 1-орун:</strong> ${esc(t.winner)}</div>` : ""}
-              ${t.runnerUp ? `<div class="meta-row"><strong>🥈 2-орун:</strong> ${esc(t.runnerUp)}</div>` : ""}
-              ${t.thirdPlace ? `<div class="meta-row"><strong>🥉 3-орун:</strong> ${esc(t.thirdPlace)}</div>` : ""}
-              ${t.bestSpeaker ? `<div class="meta-row"><strong>🎤 Мыкты спикер:</strong> ${esc(t.bestSpeaker)}</div>` : ""}
-              ${t.bestJudge ? `<div class="meta-row"><strong>⚖️ Мыкты калыс:</strong> ${esc(t.bestJudge)}</div>` : ""}
-            </div>
-
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-              ${t.motionsUrl ? `<a href="${esc(t.motionsUrl)}" target="_blank" rel="noopener" class="btn">Резолюциялар</a>` : ""}
-            </div>
-          `;
-        }
-      } catch (err) {
-        console.error(err);
-        box.innerHTML = `<p style="margin:0; color:#f87171;">Маалымат жүктөлгөн жок: ${esc(err.message)}</p>`;
-      }
+      box.innerHTML = `
+        <section class="hero-card">
+          <div class="tag">${esc(t.format || "БПФ")}${t.date || t.year ? ` • ${esc(t.date || t.year)}` : ""}</div>
+          <h1>${esc(t.name || "Турнир")}</h1>
+          <div class="actions">
+            ${tabUrl ? `<a class="btn btn-gold" href="${esc(tabUrl)}" target="_blank" rel="noopener">Тэб / Tabbycat →</a>` : ""}
+            ${motionsUrl ? `<a class="btn" href="${esc(motionsUrl)}" target="_blank" rel="noopener">Резолюциялар</a>` : ""}
+          </div>
+        </section>
+        <section class="grid-2">
+          ${renderPlace("🏆 1-орун", placeData(t, 1, users))}
+          ${renderPlace("🥈 2-орун", placeData(t, 2, users))}
+          ${renderPlace("🥉 3-орун", placeData(t, 3, users))}
+          <div class="box"><h2>🏁 Финалдык нукта</h2>${renderFinalPoint(finalPoint)}</div>
+          <div class="box" style="grid-column:1/-1;">
+            <h2>Номинациялар жана уюштуруу</h2>
+            <div class="meta-row"><strong>🎤 Мыкты спикер:</strong> ${esc(userName(t.bestSpeaker || t.bestSpeakerId || t.best_speaker, users) || "Көрсөтүлгөн эмес")}</div>
+            <div class="meta-row"><strong>⚖️ Мыкты калыс:</strong> ${esc(userName(t.bestJudge || t.bestJudgeId || t.best_judge, users) || "Көрсөтүлгөн эмес")}</div>
+            <div class="meta-row"><strong>🏛️ Уюштуруучу:</strong> ${esc(userName(t.organizer || t.organizerName || t.club || t.host, users) || "Көрсөтүлгөн эмес")}</div>
+          </div>
+        </section>
+        <section class="box" style="margin-top:1rem;">
+          <h2>🖼️ Галерея</h2>
+          ${gallery.length ? `<div class="gallery-grid">${gallery.map(src => `<img src="${esc(src)}" alt="${esc(t.name || "Турнир")}" loading="lazy" />`).join("")}</div>` : `<p class="empty">Сүрөттөр кошулган эмес.</p>`}
+        </section>
+      `;
     }
+    init();
   </script>
 </body>
 </html>
