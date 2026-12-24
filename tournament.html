@@ -123,7 +123,23 @@
 
     const esc = (v) => String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
     const userName = (v, m) => !v ? "" : typeof v === "object" ? (v.name || v.fullName || v.displayName || m[v.id] || "") : (m[v] || String(v));
-    const withTimeout = (p, ms = 4000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+    const withTimeout = (p, ms = 15000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+
+    function readCachedTournament(tourId) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          const raw = localStorage.getItem(k);
+          if (!raw || !raw.includes(tourId)) continue;
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : (parsed?.tournaments || parsed?.data?.tournaments || []);
+          const found = Array.isArray(list) ? list.find(x => x && (x.id === tourId || x.docId === tourId)) : null;
+          if (found) return found;
+        }
+      } catch (_) {}
+      return null;
+    }
 
     let currentTournament = {};
 
@@ -224,28 +240,38 @@
         return;
       }
 
-      let t = {};
-      try {
-        const snap = await withTimeout(getDoc(doc(db, "tournaments", id)), 5000);
-        if (!snap.exists()) {
-          box.innerHTML = `<div class="hero-card"><p class="empty">Турнир табылган жок.</p></div>`;
-          return;
+      const users = {};
+      const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
+      let t = readCachedTournament(id);
+      if (t) renderView(t, users, auto, "");
+
+      let snap = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          snap = await withTimeout(getDoc(doc(db, "tournaments", id)), 20000);
+          break;
+        } catch (e) {
+          if (attempt === 1) {
+            if (!t) {
+              box.innerHTML = `<div class="hero-card"><p class="empty">Турнирди жүктөөдө ката: ${esc(e?.message || "network")}</p><div class="actions"><button class="btn btn-gold" type="button" onclick="location.reload()">Кайра жүктөө</button></div></div>`;
+              return;
+            }
+          }
         }
-        t = snap.data() || {};
-      } catch (e) {
-        box.innerHTML = `<div class="hero-card"><p class="empty">Турнирди жүктөөдө ката: ${esc(e?.message || "network")}</p></div>`;
+      }
+
+      if (!snap || !snap.exists()) {
+        if (!t) box.innerHTML = `<div class="hero-card"><p class="empty">Турнир табылган жок.</p></div>`;
         return;
       }
 
-      const users = {};
-      const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
-      let reqError = "";
-
+      t = snap.data() || {};
       renderView(t, users, auto, "");
 
+      let reqError = "";
       const [usersSnap, byIdSnap] = await Promise.all([
-        withTimeout(getDocs(collection(db, "users")), 4000).catch(() => null),
-        withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id), where("status", "==", "approved"))), 4000).catch(e => ({ __err: e }))
+        withTimeout(getDocs(collection(db, "users")), 15000).catch(() => null),
+        withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id), where("status", "==", "approved"))), 15000).catch(e => ({ __err: e }))
       ]);
 
       if (usersSnap?.forEach) {
@@ -263,7 +289,7 @@
       }
 
       if (!docsMap.size && t.name) {
-        const byNameSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournament", "==", t.name), where("status", "==", "approved"))), 4000).catch(() => null);
+        const byNameSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournament", "==", t.name), where("status", "==", "approved"))), 15000).catch(() => null);
         byNameSnap?.forEach?.(d => docsMap.set(d.id, d.data() || {}));
       }
 
