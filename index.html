@@ -559,8 +559,10 @@ footer {
   <section id="tournaments">
     <div class="container">
       <div class="section-head"><div><span class="section-tag">Календарь</span><h2>Турнирлер</h2></div></div>
-      <div class="grid-2" id="tournamentsGrid"></div>
-    </div>
+              <div class="grid-2" id="tournamentsGrid"></div>
+        <div style="margin-top: 1rem; display: flex; justify-content: flex-start;">
+          <a href="tournaments.html" class="btn btn-gold">Кеңири маалымат →</a>
+        </div>
   </section>
 
   <section id="archive" class="section-alt">
@@ -1195,7 +1197,6 @@ footer {
             </div>
             <p style="margin: 0.35rem 0 0.8rem;">📅 ${esc(datePart || "—")} • ⚖️ ${esc(t.format || "БПФ")}</p>
             ${winnersHtml}
-            <a href="tournament.html?id=${encodeURIComponent(t.id || "")}" class="btn btn-gold btn-sm">Кеңири маалымат</a>
           </div>
         `;
       }).join("");
