@@ -54,7 +54,16 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const firebaseConfig = { apiKey:"AIzaSyD-PLACEHOLDER", authDomain:"kaganat-debate.firebaseapp.com", projectId:"kaganat-debate", storageBucket:"kaganat-debate.appspot.com", messagingSenderId:"0", appId:"1:0:web:0" };
+        const firebaseConfig = {
+      apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
+      authDomain: "kaganat-debate.firebaseapp.com",
+      projectId: "kaganat-debate",
+      storageBucket: "kaganat-debate.firebasestorage.app",
+      messagingSenderId: "114321917284",
+      appId: "1:114321917284:web:eaca33c6e488b61b422671",
+      measurementId: "G-26WZ9D46ZP"
+    };
+
     const db = getFirestore(initializeApp(firebaseConfig));
     const box = document.getElementById("tournamentContent");
     const id = new URLSearchParams(location.search).get("id");
