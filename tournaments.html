@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Турнирлер — Kaganat.kg</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">Kaganat.kg</a>
+      <nav class="nav">
+        <a href="index.html">Башкы бет</a>
+        <a href="rating.html">Рейтинг</a>
+        <a href="tournaments.html" class="active">Турнирлер</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 2.5rem 0;">
+    <div class="section-head">
+      <div>
+        <span class="section-tag">КАЛЕНДАРЬ</span>
+        <h1>Бардык турнирлер</h1>
+      </div>
+    </div>
+
+    <div class="filter-tabs" style="margin-bottom: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <input id="searchInput" type="search" placeholder="Аталышы боюнча издөө..." class="input" style="max-width: 280px;" />
+      <select id="yearFilter" class="input" style="max-width: 160px;">
+        <option value="all">Баардык жылдар</option>
+      </select>
+    </div>
+
+    <div id="tournamentsList" class="grid-2"></div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Вставь сюда тот же firebaseConfig, что в index.html
+    const firebaseConfig = {};
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const listEl = document.getElementById("tournamentsList");
+    const searchEl = document.getElementById("searchInput");
+    const yearEl = document.getElementById("yearFilter");
+
+    let allItems = [];
+
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    function render() {
+      const q = searchEl.value.trim().toLowerCase();
+      const yr = yearEl.value;
+
+      const filtered = allItems.filter((t) => {
+        const matchName = !q || (t.name || "").toLowerCase().includes(q);
+        const matchYear = yr === "all" || String(t.year || "") === yr;
+        return matchName && matchYear;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="color: var(--text-muted);">Турнирлер табылган жок.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((t) => `
+        <article class="card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem;">
+            <h2 style="margin: 0;">${esc(t.name || "Турнир")}</h2>
+            ${t.format ? `<span class="badge">${esc(t.format)}</span>` : ""}
+          </div>
+          <div style="color: var(--text-muted); font-size: 0.95rem;">
+            ${t.year ? `📅 ${esc(t.year)}` : ""} ${t.date ? `• ${esc(t.date)}` : ""}
+          </div>
+          ${t.winner ? `<div>🏆 Жеңүүчүлөр: <strong>${esc(t.winner)}</strong></div>` : ""}
+          <div style="margin-top: auto; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="tournament.html?id=${encodeURIComponent(t.id)}" class="btn btn-gold">Кененирээк →</a>
+            ${t.tabUrl ? `<a href="${esc(t.tabUrl)}" target="_blank" rel="noopener" class="btn">Тэб / Каттоо</a>` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    const snap = await getDocs(collection(db, "tournaments"));
+    allItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    allItems.sort((a, b) => String(b.year || "").localeCompare(String(a.year || "")));
+
+    const years = [...new Set(allItems.map((t) => t.year).filter(Boolean))].sort((a, b) => b - a);
+    years.forEach((y) => {
+      const opt = document.createElement("option");
+      opt.value = String(y);
+      opt.textContent = String(y);
+      yearEl.appendChild(opt);
+    });
+
+    searchEl.addEventListener("input", render);
+    yearEl.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
