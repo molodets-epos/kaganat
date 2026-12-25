@@ -684,6 +684,18 @@
       return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
+    function personNameKey(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/ё/g, "e")
+        .replace(/[^a-zа-яөңү\s]/gi, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .sort()
+        .join(" ");
+    }
+
     function tourDedupKey(item) {
       const nameKey = normKey(item.tournament);
       if (nameKey) return `name:${nameKey}`;
@@ -733,6 +745,41 @@
     function formatFullName(data) {
       const { lastName, firstName } = splitName(data);
       return `${lastName} ${firstName}`.trim() || (data && (data.name || data.fullName)) || "";
+    }
+
+    async function claimUnassignedAchievements(user, fullName) {
+      const targetKey = personNameKey(fullName);
+      if (!user || !targetKey) return 0;
+
+      try {
+        const snap = await getDocs(
+          query(collection(db, "achievementRequests"), where("status", "==", "approved"))
+        );
+
+        const toClaim = snap.docs.filter(d => {
+          const r = d.data();
+          const hasNoUid = !r.uid || String(r.uid).trim() === "";
+          if (!hasNoUid) return false;
+          const rKey = personNameKey(r.fullName || r.name || "");
+          return rKey && rKey === targetKey;
+        });
+
+        if (!toClaim.length) return 0;
+
+        await Promise.all(
+          toClaim.map(d =>
+            setDoc(doc(db, "achievementRequests", d.id), {
+              uid: user.uid,
+              updatedAt: Date.now()
+            }, { merge: true })
+          )
+        );
+
+        return toClaim.length;
+      } catch (err) {
+        console.error("Claim achievements error:", err);
+        return 0;
+      }
     }
 
     notifBtnEl.addEventListener("click", (e) => {
@@ -999,7 +1046,6 @@
         });
       });
 
-      // Единый источник истины: обновляем только статус в achievementRequests (без копирования в users/{uid}/achievements)
       notifListEl.querySelectorAll("[data-approve-ach]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
@@ -1199,13 +1245,11 @@
       }
 
       try {
-        const [snap, clubsSnap, memberSnap, tourSnap, achSnap, achReqSnap] = await Promise.all([
+        const [snap, clubsSnap, memberSnap, tourSnap] = await Promise.all([
           getDoc(doc(db, "users", user.uid)),
           getDocs(collection(db, "clubs")),
           getDoc(doc(db, "clubMembers", user.uid)),
-          getDocs(collection(db, "tournaments")),
-          getDocs(collection(db, "users", user.uid, "achievements")),
-          getDocs(query(collection(db, "achievementRequests"), where("uid", "==", user.uid)))
+          getDocs(collection(db, "tournaments"))
         ]);
 
         const data = snap.exists() ? snap.data() : {};
@@ -1227,6 +1271,15 @@
 
         const { lastName, firstName } = splitName(data);
         const fullName = `${lastName} ${firstName}`.trim();
+
+        if (fullName) {
+          await claimUnassignedAchievements(user, fullName);
+        }
+
+        const [achSnap, achReqSnap] = await Promise.all([
+          getDocs(collection(db, "users", user.uid, "achievements")),
+          getDocs(query(collection(db, "achievementRequests"), where("uid", "==", user.uid)))
+        ]);
 
         currentProfile = {
           ...data,
@@ -1362,6 +1415,12 @@
             : alreadyApproved || isCurrentAdmin
               ? "Профиль сакталды!"
               : "Өтүнмө жөнөтүлдү! Координатордун ырастоосун күтүңүз.";
+        }
+
+        const claimedCount = await claimUnassignedAchievements(currentUser, fullName);
+        if (claimedCount > 0) {
+          await loadAchievements(currentUser.uid);
+          resultMsg += ` (${claimedCount} мурунку жетишкендик профилиңизге автоматтык кошулду!)`;
         }
 
         currentMemberStatus = nextStatus;
