@@ -701,7 +701,8 @@
           const prev = map.get(key);
           map.set(key, {
             ...prev,
-            id: prev.id || item.id,
+            id: prev.source === "requests" ? prev.id : (item.source === "requests" ? item.id : prev.id),
+            source: prev.source === "requests" ? prev.source : item.source,
             tournamentId: prev.tournamentId || item.tournamentId || "",
             tournament: prev.tournament || item.tournament || "",
             year: prev.year || item.year || "",
@@ -710,7 +711,7 @@
           });
         }
       }
-      return Array.from(map.values());
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
     function splitName(data) {
@@ -998,31 +999,20 @@
         });
       });
 
+      // Единый источник истины: обновляем только статус в achievementRequests (без копирования в users/{uid}/achievements)
       notifListEl.querySelectorAll("[data-approve-ach]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
           btn.disabled = true;
           const reqId = btn.dataset.approveAch;
           try {
-            const reqSnap = await getDoc(doc(db, "achievementRequests", reqId));
-            if (reqSnap.exists()) {
-              const r = reqSnap.data();
-              await setDoc(doc(db, "users", r.uid, "achievements", reqId), {
-                tournamentId: r.tournamentId || "",
-                tournament: r.tournament || "",
-                year: r.year || "",
-                type: r.type || "final",
-                note: r.note || "",
-                approvedBy: userEmail,
-                createdAt: r.createdAt || Date.now()
-              });
-              await setDoc(doc(db, "achievementRequests", reqId), {
-                status: "approved",
-                decisionSeen: false,
-                decisionAt: Date.now(),
-                updatedAt: Date.now()
-              }, { merge: true });
-            }
+            await setDoc(doc(db, "achievementRequests", reqId), {
+              status: "approved",
+              approvedBy: userEmail,
+              decisionSeen: false,
+              decisionAt: Date.now(),
+              updatedAt: Date.now()
+            }, { merge: true });
           } catch (err) {
             console.error(err);
             alert("Ырастоодо ката кетти: " + err.message);
@@ -1101,7 +1091,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:0.45rem;">
             <span class="ach-badge">${esc(TYPE_LABELS[item.type] || "Жетишкендик")}</span>
-            ${isCurrentAdmin && item.source !== "requests" ? `<button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${esc(item.id)}" title="Өчүрүү">×</button>` : ""}
+            ${isCurrentAdmin && item.id ? `<button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${esc(item.id)}" data-del-source="${esc(item.source || "requests")}" title="Өчүрүү">×</button>` : ""}
           </div>
         </div>
       `).join("");
@@ -1125,7 +1115,12 @@
         achList.querySelectorAll("[data-del]").forEach(btn => {
           btn.addEventListener("click", async () => {
             if (!currentUser) return;
-            await deleteDoc(doc(db, "users", currentUser.uid, "achievements", btn.dataset.del));
+            const source = btn.dataset.delSource;
+            if (source === "requests") {
+              await deleteDoc(doc(db, "achievementRequests", btn.dataset.del));
+            } else {
+              await deleteDoc(doc(db, "users", currentUser.uid, "achievements", btn.dataset.del));
+            }
             await loadAchievements(currentUser.uid);
           });
         });
@@ -1135,11 +1130,11 @@
     }
 
     function mergeUserAchievements(achDocs, reqDocs) {
-      const subItems = achDocs.map(d => ({ source: "sub", id: d.id, ...d.data() }));
       const approvedReqs = reqDocs
         .map(d => ({ source: "requests", id: d.id, ...d.data() }))
         .filter(r => r.status === "approved");
-      return dedupeAchievements([...subItems, ...approvedReqs]);
+      const legacySubItems = achDocs.map(d => ({ source: "sub", id: d.id, ...d.data() }));
+      return dedupeAchievements([...approvedReqs, ...legacySubItems]);
     }
 
     async function loadAchievements(uid) {
@@ -1418,36 +1413,27 @@
       achNotice.textContent = "Жөнөтүлүүдө...";
 
       try {
-        if (isCurrentAdmin) {
-          await addDoc(collection(db, "users", currentUser.uid, "achievements"), {
-            tournamentId: tour.id,
-            tournament: tour.name,
-            year,
-            type,
-            note,
-            approvedBy: ADMIN_EMAIL,
-            createdAt: Date.now()
-          });
-          achNotice.textContent = "Жетишкендик тизмеге кошулду!";
-        } else {
-          await addDoc(collection(db, "achievementRequests"), {
-            uid: currentUser.uid,
-            fullName: formatFullName(currentProfile) || currentUser.email,
-            email: (currentUser.email || "").toLowerCase(),
-            clubId: currentProfile.clubId || "free",
-            clubName: currentProfile.club || "Эркин спикерлер",
-            tournamentId: tour.id,
-            tournament: tour.name,
-            year,
-            type,
-            note,
-            status: "pending",
-            decisionSeen: true,
-            createdAt: Date.now(),
-            updatedAt: Date.now()
-          });
-          achNotice.textContent = "Өтүнмө жөнөтүлдү! Координатор же админ ырастагандан кийин профилге кошулат.";
-        }
+        await addDoc(collection(db, "achievementRequests"), {
+          uid: currentUser.uid,
+          fullName: formatFullName(currentProfile) || currentUser.email,
+          email: (currentUser.email || "").toLowerCase(),
+          clubId: currentProfile.clubId || "free",
+          clubName: currentProfile.club || "Эркин спикерлер",
+          tournamentId: tour.id,
+          tournament: tour.name,
+          year,
+          type,
+          note,
+          status: isCurrentAdmin ? "approved" : "pending",
+          approvedBy: isCurrentAdmin ? ADMIN_EMAIL : null,
+          decisionSeen: true,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+
+        achNotice.textContent = isCurrentAdmin
+          ? "Жетишкендик тизмеге кошулду!"
+          : "Өтүнмө жөнөтүлдү! Координатор же админ ырастагандан кийин профилге кошулат.";
 
         e.target.reset();
         await loadAchievements(currentUser.uid);
