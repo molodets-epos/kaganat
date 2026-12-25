@@ -540,7 +540,7 @@
                 <option value="">Жүктөлүүдө...</option>
               </select>
             </div>
-                        <div>
+            <div>
               <label for="aType">Ээлеген оруну</label>
               <select id="aType">
                 <option value="cup">1-орун (Жеңүүчү)</option>
@@ -640,7 +640,7 @@
 
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
 
-        const TYPE_LABELS = {
+    const TYPE_LABELS = {
       cup: "1-орун • Жеңүүчү",
       place2: "2-орун",
       place3: "3-орун",
@@ -678,6 +678,39 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function normKey(val) {
+      return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function tourDedupKey(item) {
+      const nameKey = normKey(item.tournament);
+      if (nameKey) return `name:${nameKey}`;
+      return `id:${normKey(item.tournamentId)}`;
+    }
+
+    function dedupeAchievements(items) {
+      const map = new Map();
+      for (const item of items) {
+        const type = item.type || "final";
+        const key = `${tourDedupKey(item)}:${type}`;
+        if (!map.has(key)) {
+          map.set(key, item);
+        } else {
+          const prev = map.get(key);
+          map.set(key, {
+            ...prev,
+            id: prev.id || item.id,
+            tournamentId: prev.tournamentId || item.tournamentId || "",
+            tournament: prev.tournament || item.tournament || "",
+            year: prev.year || item.year || "",
+            note: prev.note || item.note || "",
+            createdAt: Math.max(prev.createdAt || 0, item.createdAt || 0)
+          });
+        }
+      }
+      return Array.from(map.values());
     }
 
     function splitName(data) {
@@ -803,7 +836,6 @@
       const chunks = [];
       let badgeCount = 0;
 
-      // 1. Модерация заявок в клубы и заявок на жетишкендиктер
       if (canModerate) {
         const [pendingClubsSnap, pendingAchSnap] = await Promise.all([
           getDocs(query(collection(db, "clubMembers"), where("status", "==", "pending"))),
@@ -859,7 +891,6 @@
         }
       }
 
-      // 2. Личные уведомления участника (клуб + жетишкендиктер)
       const [selfClubSnap, selfAchReqSnap] = await Promise.all([
         getDoc(doc(db, "clubMembers", user.uid)),
         getDocs(query(collection(db, "achievementRequests"), where("uid", "==", user.uid)))
@@ -921,7 +952,6 @@
         ? chunks.join("")
         : `<div class="meta" style="font-size:0.84rem;">Жаңы билдирмелер жок.</div>`;
 
-      // Обработчики клубных заявок
       notifListEl.querySelectorAll("[data-approve-club]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
@@ -968,7 +998,6 @@
         });
       });
 
-      // Обработчики заявок на жетишкендиктер
       notifListEl.querySelectorAll("[data-approve-ach]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
@@ -999,6 +1028,7 @@
             alert("Ырастоодо ката кетти: " + err.message);
           }
           await loadNotifications(user, clubsList);
+          await loadAchievements(user.uid);
         });
       });
 
@@ -1022,7 +1052,6 @@
         });
       });
 
-      // Отметка «Окудум»
       notifListEl.querySelectorAll("[data-seen-club]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
@@ -1048,22 +1077,23 @@
     }
 
     function renderAchievementsUI(approvedItems, pendingItems = []) {
-      const cups = approvedItems.filter(i => i.type === "cup").length;
-      const bestSpeaker = approvedItems.filter(i => i.type === "speaker").length;
-      const bestJudge = approvedItems.filter(i => i.type === "judge").length;
-      const tournaments = new Set(approvedItems.map(i => (i.tournament || "").trim()).filter(Boolean)).size;
+      const uniqueApproved = dedupeAchievements(approvedItems);
+      const cups = uniqueApproved.filter(i => i.type === "cup").length;
+      const bestSpeaker = uniqueApproved.filter(i => i.type === "speaker").length;
+      const bestJudge = uniqueApproved.filter(i => i.type === "judge").length;
+      const tournaments = new Set(uniqueApproved.map(i => tourDedupKey(i)).filter(Boolean)).size;
 
       kpiCups.textContent = cups;
       kpiBestSpeaker.textContent = bestSpeaker;
       kpiBestJudge.textContent = bestJudge;
       kpiTournaments.textContent = tournaments;
 
-      if (!approvedItems.length && !pendingItems.length) {
+      if (!uniqueApproved.length && !pendingItems.length) {
         achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер жок. Төмөнкү тизмеден турнир тандап өтүнмө жөнөтүңүз.</div>`;
         return { cups, bestSpeaker, bestJudge, tournaments };
       }
 
-      const approvedHtml = approvedItems.map(item => `
+      const approvedHtml = uniqueApproved.map(item => `
         <div class="ach-item">
           <div>
             <div class="ach-title">${esc(item.tournament)}${item.year ? ` (${esc(item.year)})` : ""}</div>
@@ -1071,7 +1101,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:0.45rem;">
             <span class="ach-badge">${esc(TYPE_LABELS[item.type] || "Жетишкендик")}</span>
-            ${isCurrentAdmin ? `<button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${esc(item.id)}" title="Өчүрүү">×</button>` : ""}
+            ${isCurrentAdmin && item.source !== "requests" ? `<button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-del="${esc(item.id)}" title="Өчүрүү">×</button>` : ""}
           </div>
         </div>
       `).join("");
@@ -1104,13 +1134,21 @@
       return { cups, bestSpeaker, bestJudge, tournaments };
     }
 
+    function mergeUserAchievements(achDocs, reqDocs) {
+      const subItems = achDocs.map(d => ({ source: "sub", id: d.id, ...d.data() }));
+      const approvedReqs = reqDocs
+        .map(d => ({ source: "requests", id: d.id, ...d.data() }))
+        .filter(r => r.status === "approved");
+      return dedupeAchievements([...subItems, ...approvedReqs]);
+    }
+
     async function loadAchievements(uid) {
       const [achSnap, reqSnap] = await Promise.all([
         getDocs(collection(db, "users", uid, "achievements")),
         getDocs(query(collection(db, "achievementRequests"), where("uid", "==", uid)))
       ]);
 
-      approvedAchCache = achSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      approvedAchCache = mergeUserAchievements(achSnap.docs, reqSnap.docs);
       pendingAchReqCache = reqSnap.docs
         .map(d => ({ id: d.id, ...d.data() }))
         .filter(r => r.status === "pending");
@@ -1210,7 +1248,7 @@
 
         isClubLocked = !isCurrentAdmin && clubSelect.value !== "free";
 
-        approvedAchCache = achSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        approvedAchCache = mergeUserAchievements(achSnap.docs, achReqSnap.docs);
         pendingAchReqCache = achReqSnap.docs
           .map(d => ({ id: d.id, ...d.data() }))
           .filter(r => r.status === "pending");
@@ -1365,9 +1403,10 @@
       const note = aNote.value.trim();
       const year = tour.year || "";
 
+      const tourKey = normKey(tour.name) || normKey(tour.id);
       const alreadyExists =
-        approvedAchCache.some(a => (a.tournamentId === tour.id || a.tournament === tour.name) && a.type === type) ||
-        pendingAchReqCache.some(r => r.tournamentId === tour.id && r.type === type);
+        approvedAchCache.some(a => (normKey(a.tournament) === tourKey || normKey(a.tournamentId) === normKey(tour.id)) && a.type === type) ||
+        pendingAchReqCache.some(r => (normKey(r.tournament) === tourKey || normKey(r.tournamentId) === normKey(tour.id)) && r.type === type);
 
       if (alreadyExists) {
         achNotice.textContent = "Бул турнир боюнча ушундай жетишкендик мурун кошулган же текшерүүдө.";
