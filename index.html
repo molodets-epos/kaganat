@@ -1339,7 +1339,8 @@ window.normalizePersonName = normalizePersonName;
       );
 
       const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      tGrid.innerHTML = sorted.map(t => {
+const visible = sorted.slice(0, 3);
+tGrid.innerHTML = visible.map(t => {
         const datePart = [t.date, t.year].filter(Boolean).join(", ");
         const w = t.winners || {};
         const winnerLines = [];
