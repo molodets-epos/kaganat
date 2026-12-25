@@ -283,7 +283,7 @@
     const db = getFirestore(app);
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
 
-        const TYPE_LABELS = {
+    const TYPE_LABELS = {
       cup: "1-орун • Жеңүүчү",
       place2: "2-орун",
       place3: "3-орун",
@@ -299,6 +299,44 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function normKey(val) {
+      return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function nameKey(str) {
+      return normKey(str).split(" ").filter(Boolean).sort().join(" ");
+    }
+
+    function tourDedupKey(item) {
+      const tName = normKey(item.tournament);
+      if (tName) return `name:${tName}`;
+      return `id:${normKey(item.tournamentId)}`;
+    }
+
+    function dedupeAchievements(items) {
+      const map = new Map();
+      for (const item of items) {
+        const type = item.type || "final";
+        const key = `${tourDedupKey(item)}:${type}`;
+        if (!map.has(key)) {
+          map.set(key, item);
+        } else {
+          const prev = map.get(key);
+          map.set(key, {
+            ...prev,
+            id: prev.id || item.id,
+            source: prev.source === "sub" ? "sub" : item.source,
+            tournamentId: prev.tournamentId || item.tournamentId || "",
+            tournament: prev.tournament || item.tournament || "",
+            year: prev.year || item.year || "",
+            note: prev.note || item.note || "",
+            createdAt: Math.max(prev.createdAt || 0, item.createdAt || 0)
+          });
+        }
+      }
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
     function splitName(data) {
@@ -332,17 +370,18 @@
     let isViewerAdmin = false;
 
     function renderProfileAchievements() {
-      kpiCups.textContent = achItemsCache.filter(i => i.type === "cup").length;
-      kpiBestSpeaker.textContent = achItemsCache.filter(i => i.type === "speaker").length;
-      kpiBestJudge.textContent = achItemsCache.filter(i => i.type === "judge").length;
-      kpiTournaments.textContent = new Set(achItemsCache.map(i => (i.tournament || "").trim()).filter(Boolean)).size;
+      const uniqueItems = dedupeAchievements(achItemsCache);
+      kpiCups.textContent = uniqueItems.filter(i => i.type === "cup").length;
+      kpiBestSpeaker.textContent = uniqueItems.filter(i => i.type === "speaker").length;
+      kpiBestJudge.textContent = uniqueItems.filter(i => i.type === "judge").length;
+      kpiTournaments.textContent = new Set(uniqueItems.map(i => tourDedupKey(i)).filter(Boolean)).size;
 
-      if (!achItemsCache.length) {
+      if (!uniqueItems.length) {
         achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер кошула элек.</div>`;
         return;
       }
 
-      achList.innerHTML = achItemsCache.map(item => `
+      achList.innerHTML = uniqueItems.map(item => `
         <div class="ach-item">
           <div>
             <div class="ach-title">${esc(item.tournament)}${item.year ? ` (${esc(item.year)})` : ""}</div>
@@ -350,7 +389,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:0.45rem;">
             <span class="ach-badge">${esc(TYPE_LABELS[item.type] || "Жетишкендик")}</span>
-            ${isViewerAdmin && item.id ? `<button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-admin-del-ach="${esc(item.id)}" title="Өчүрүү">×</button>` : ""}
+            ${isViewerAdmin && item.id ? `<button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.78rem;" data-admin-del-ach="${esc(item.id)}" data-admin-del-source="${esc(item.source || "sub")}" title="Өчүрүү">×</button>` : ""}
           </div>
         </div>
       `).join("");
@@ -361,7 +400,12 @@
             if (!targetUid) return;
             if (!confirm("Бул жетишкендикти өчүрөсүзбү?")) return;
             const achId = btn.dataset.adminDelAch;
-            await deleteDoc(doc(db, "users", targetUid, "achievements", achId));
+            const source = btn.dataset.adminDelSource;
+            if (source === "requests") {
+              await deleteDoc(doc(db, "achievementRequests", achId));
+            } else {
+              await deleteDoc(doc(db, "users", targetUid, "achievements", achId));
+            }
             achItemsCache = achItemsCache.filter(i => i.id !== achId);
             renderProfileAchievements();
           });
@@ -394,10 +438,11 @@
       }
 
       try {
-        const [userSnap, memberSnap, achSnap, ratingsSnap] = await Promise.all([
+        const [userSnap, memberSnap, achSnap, reqSnap, ratingsSnap] = await Promise.all([
           getDoc(doc(db, "users", targetUid)),
           getDoc(doc(db, "clubMembers", targetUid)),
           getDocs(collection(db, "users", targetUid, "achievements")),
+          getDocs(query(collection(db, "achievementRequests"), where("status", "==", "approved"))),
           getDocs(query(collection(db, "ratings"), where("uid", "==", targetUid)))
         ]);
 
@@ -411,6 +456,9 @@
         targetUserData = { ...mData, ...uData };
 
         const fullName = formatFullName(targetUserData);
+        const targetNameKey = nameKey(fullName);
+        const targetEmail = normKey(targetUserData.email);
+
         const isApprovedMember = mData.status === "approved" && mData.clubName;
         const clubDisplay = isApprovedMember
           ? mData.clubName
@@ -428,7 +476,17 @@
           kpiPointsCard.style.display = "block";
         }
 
-        achItemsCache = achSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const subItems = achSnap.docs.map(d => ({ source: "sub", id: d.id, ...d.data() }));
+        const reqItems = reqSnap.docs
+          .map(d => ({ source: "requests", id: d.id, ...d.data() }))
+          .filter(r => {
+            if (r.uid && r.uid === targetUid) return true;
+            if (!r.uid && targetEmail && normKey(r.email) === targetEmail) return true;
+            if (!r.uid && targetNameKey && nameKey(r.fullName) === targetNameKey) return true;
+            return false;
+          });
+
+        achItemsCache = dedupeAchievements([...subItems, ...reqItems]);
         renderProfileAchievements();
 
         loadingBox.style.display = "none";
