@@ -1265,12 +1265,13 @@ footer {
       };
 
       const tourKey = (tId, tName, tYear = "") => {
+        const id = String(tId || "").trim().toLowerCase().replace(/^admin_/, "");
+        if (id) return `id:${id}`;
         const rawName = normalizeTournamentName(tName);
         const yearFromName = rawName.match(/(?:19|20)\d{2}/g)?.at(-1) || "";
         const name = rawName.replace(/(?:19|20)\d{2}/g, " ").replace(/\s+/g, " ").trim();
         const year = String(tYear || "").trim() || yearFromName;
         if (name) return `name:${name}:${year}`;
-        const id = String(tId || "").trim().toLowerCase().replace(/^admin_/, "");
         return id ? `id:${id}` : "";
       };
 
@@ -1531,7 +1532,7 @@ footer {
       });
     }
 
-    const CACHE_KEY = "kaganat_public_cache_v2";
+    const CACHE_KEY = "kaganat_public_cache_v3";
     const CACHE_TTL_MS = 1000 * 60 * 10;
 
     function readPublicCache() {
