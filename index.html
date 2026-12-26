@@ -1177,6 +1177,13 @@ footer {
       return t;
     };
 
+    const normalizeTournamentName = (value) => String(value || "")
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .replace(/[^a-zа-яөңү0-9]+/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
     const renderPersonLabel = (uid, name, extra = {}) => {
       if (uid && usersById?.[uid]) {
         return makeProfileLink(uid, name, extra);
@@ -1257,8 +1264,15 @@ footer {
         else if (type === "judge") row.bestJudge += 1;
       };
 
-      const tourKey = (tId, tName) =>
-        String(tId || tName || "").trim().toLowerCase().replace(/^admin_/, "");
+      const tourKey = (tId, tName, tYear = "") => {
+        const rawName = normalizeTournamentName(tName);
+        const yearFromName = rawName.match(/(?:19|20)\d{2}/g)?.at(-1) || "";
+        const name = rawName.replace(/(?:19|20)\d{2}/g, " ").replace(/\s+/g, " ").trim();
+        const year = String(tYear || "").trim() || yearFromName;
+        if (name) return `name:${name}:${year}`;
+        const id = String(tId || "").trim().toLowerCase().replace(/^admin_/, "");
+        return id ? `id:${id}` : "";
+      };
 
       const snapshots = await Promise.all(
         usersListCache.map(async (u) => {
@@ -1281,13 +1295,13 @@ footer {
             club: user.club,
             league: user.league
           });
-          const tk = tourKey(it.tournamentId, it.tournament) || it.id || "";
+          const tk = tourKey(it.tournamentId, it.tournament, it.year) || `record:${it.id || ""}`;
           applyAward(row, type, `${tk}:${type}`);
         }
       }
 
       const approvedReqs = (window.approvedRequestsCache || []).filter(
-        r => !r.status || String(r.status).toLowerCase() === "approved"
+        r => !r.status || String(r.status).trim().toLowerCase() === "approved"
       );
 
       for (const r of approvedReqs) {
@@ -1300,20 +1314,21 @@ footer {
           club: r.clubName || r.club || "Эркин спикерлер",
           league: r.league || "ky"
         });
-        const tk = tourKey(r.tournamentId, r.tournament) || r.id || "";
+        const tk = tourKey(r.tournamentId, r.tournament, r.year) || `record:${r.id || ""}`;
         applyAward(row, type, `${tk}:${type}`);
       }
 
       const coveredTours = new Set();
       for (const row of mapByKey.values()) {
         for (const k of row.seenKeys) {
-          const prefix = k.split(":")[0];
-          if (prefix) coveredTours.add(prefix);
+          const separator = k.lastIndexOf(":");
+          const tourKey = separator > 0 ? k.slice(0, separator) : "";
+          if (tourKey) coveredTours.add(tourKey);
         }
       }
 
       for (const t of tournamentsCache || []) {
-        const tk = tourKey(t.id, t.name);
+        const tk = tourKey(t.id, t.name, t.year);
         if (tk && coveredTours.has(tk)) continue;
         const w = t.winners || {};
         const fallbackEntries = [
@@ -1328,7 +1343,7 @@ footer {
           const uid = isUid ? entry.val : "";
           const name = isUid ? formatUserName(usersById[uid]) : String(entry.val).trim();
           const row = ensureRow({ uid, name });
-          applyAward(row, entry.type, `${tk}:${entry.type}:${normalizePersonKey(name)}`);
+          applyAward(row, entry.type, `${tk}:${entry.type}`);
         }
       }
 
@@ -1422,7 +1437,7 @@ footer {
       }
 
       const approvedReqs = (window.approvedRequestsCache || []).filter(
-        r => !r.status || String(r.status).toLowerCase() === "approved"
+        r => !r.status || String(r.status).trim().toLowerCase() === "approved"
       );
 
       const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -1516,7 +1531,7 @@ footer {
       });
     }
 
-    const CACHE_KEY = "kaganat_public_cache_v1";
+    const CACHE_KEY = "kaganat_public_cache_v2";
     const CACHE_TTL_MS = 1000 * 60 * 10;
 
     function readPublicCache() {
@@ -1609,7 +1624,7 @@ footer {
           getDocs(collection(db, "tournaments")),
           getDocs(collection(db, "clubs")),
           getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved"))),
-          getDocs(query(collection(db, "achievementRequests"), where("status", "==", "approved"))).catch(() => null)
+          getDocs(collection(db, "achievementRequests")).catch(() => null)
         ]);
         users = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         tournaments = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
