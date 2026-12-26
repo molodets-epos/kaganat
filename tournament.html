@@ -67,7 +67,15 @@
     <section class="box admin-box" id="adminPanel">
       <h2>🛠️ Админ-панель: турнир жыйынтыктары жана маалыматы</h2>
       <form id="adminForm">
-        <div class="admin-sub" style="border-top:none;padding-top:0;margin-top:0;">🏆 1-орун (Чемпиондор)</div>
+        <div class="admin-sub" style="border-top:none;padding-top:0;margin-top:0;">📌 Турнир маалыматы</div>
+        <div class="form-grid">
+          <div class="field" style="grid-column:1/-1;"><label for="fTitle">Турнирдин аталышы</label><input id="fTitle" type="text" required placeholder="Мисалы: Renaissance CUP" /></div>
+          <div class="field"><label for="fYear">Жылы</label><input id="fYear" type="text" placeholder="2026" /></div>
+          <div class="field"><label for="fDate">Датасы (милдеттүү эмес)</label><input id="fDate" type="text" placeholder="Мисалы: 15-май" /></div>
+          <div class="field" style="grid-column:1/-1;"><label for="fFormat">Формат</label><input id="fFormat" type="text" placeholder="БПФ" /></div>
+        </div>
+
+        <div class="admin-sub">🏆 1-орун (Чемпиондор)</div>
         <div class="form-grid-3">
           <div class="field"><label for="fTeam1">Команда / Клуб</label><input id="fTeam1" type="text" placeholder='Мисалы: "Манас" ДК' /></div>
           <div class="field"><label for="fP1M1">1-катышуучу (Аты-жөнү)</label><input id="fP1M1" type="text" placeholder="Бекзат Байраков" /></div>
@@ -191,6 +199,11 @@
       const p2 = placeData(t, 2, usersMap, auto[2]);
       const p3 = placeData(t, 3, usersMap, auto[3]);
 
+      document.getElementById("fTitle").value = t.name || "";
+      document.getElementById("fYear").value = t.year ? String(t.year) : "";
+      document.getElementById("fDate").value = t.date || "";
+      document.getElementById("fFormat").value = t.format || "БПФ";
+
       document.getElementById("fTeam1").value = p1.team || "";
       document.getElementById("fP1M1").value = p1.members[0] || "";
       document.getElementById("fP1M2").value = p1.members[1] || "";
@@ -228,10 +241,11 @@
       const bestSpeakerName = auto.bestSpeaker || userName(t.bestSpeaker || t.bestSpeakerId || t.best_speaker, usersMap);
       const bestJudgeName = auto.bestJudge || userName(t.bestJudge || t.bestJudgeId || t.best_judge, usersMap);
       const organizerName = userName(t.organizer || t.organizerName || t.club || t.host, usersMap);
+      const dateLabel = [t.date, t.year].filter(Boolean).join(", ");
 
       box.innerHTML = `
         <section class="hero-card">
-          <div class="tag">${esc(t.format || "БПФ")}${t.date || t.year ? ` • ${esc(t.date || t.year)}` : ""}</div>
+          <div class="tag">${esc(t.format || "БПФ")}${dateLabel ? ` • ${esc(dateLabel)}` : ""}</div>
           <h1>${esc(t.name || "Турнир")}</h1>
           <div class="actions">
             ${tabUrl ? `<a class="btn btn-gold" href="${esc(tabUrl)}" target="_blank" rel="noopener">Тэб / Tabbycat →</a>` : ""}
@@ -337,7 +351,7 @@
       renderView(t, auto, reqError);
     }
 
-    async function syncAchievementSlot(slotKey, type, rawName, teamName) {
+    async function syncAchievementSlot(slotKey, type, rawName, teamName, tourName, tourYear) {
       const docId = `admin_${id}_${slotKey}`;
       const ref = doc(db, "achievementRequests", docId);
       const cleanName = String(rawName || "").trim();
@@ -352,7 +366,8 @@
 
       await setDoc(ref, {
         tournamentId: id,
-        tournament: currentTournament.name || "",
+        tournament: tourName,
+        year: tourYear,
         type,
         status: "approved",
         uid: matchedUser ? matchedUser.uid : "",
@@ -363,12 +378,32 @@
       }, { merge: true });
     }
 
+    async function syncExistingTournamentRequests(tourName, tourYear) {
+      const snap = await getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id))).catch(() => null);
+      if (!snap || snap.empty) return;
+      const updates = [];
+      snap.forEach((d) => {
+        if (d.id.startsWith(`admin_${id}_`)) return;
+        updates.push(setDoc(doc(db, "achievementRequests", d.id), {
+          tournament: tourName,
+          year: tourYear,
+          updatedAt: Date.now()
+        }, { merge: true }));
+      });
+      if (updates.length) await Promise.all(updates);
+    }
+
     adminForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!id) return;
       saveAdminBtn.disabled = true;
       adminStatus.className = "status-msg";
       adminStatus.textContent = "Сакталууда...";
+
+      const title = document.getElementById("fTitle").value.trim() || currentTournament.name || "Турнир";
+      const year = document.getElementById("fYear").value.trim() || String(currentTournament.year || "");
+      const date = document.getElementById("fDate").value.trim();
+      const format = document.getElementById("fFormat").value.trim() || "БПФ";
 
       const t1 = document.getElementById("fTeam1").value.trim();
       const p1m1 = document.getElementById("fP1M1").value.trim();
@@ -389,26 +424,40 @@
       const motionUrl = document.getElementById("fFinalPointUrl").value.trim();
       const finalPointPayload = motionUrl ? { motion: motionText, url: motionUrl } : motionText;
 
+      const prevWinners = currentTournament.winners || {};
+
       try {
         await Promise.all([
           updateDoc(doc(db, "tournaments", id), {
+            name: title,
+            year,
+            date,
+            format,
             finalPoint: finalPointPayload,
             bestSpeaker,
             bestJudge,
-            organizer
+            organizer,
+            winners: {
+              ...prevWinners,
+              champion1: p1m1 || prevWinners.champion1 || "",
+              champion2: p1m2 || prevWinners.champion2 || "",
+              bestSpeaker,
+              bestJudge
+            }
           }),
-          syncAchievementSlot("p1_1", "cup", p1m1, t1),
-          syncAchievementSlot("p1_2", "cup", p1m2, t1),
-          syncAchievementSlot("p2_1", "secondPlace", p2m1, t2),
-          syncAchievementSlot("p2_2", "secondPlace", p2m2, t2),
-          syncAchievementSlot("p3_1", "thirdPlace", p3m1, t3),
-          syncAchievementSlot("p3_2", "thirdPlace", p3m2, t3),
-          syncAchievementSlot("speaker", "bestSpeaker", bestSpeaker, ""),
-          syncAchievementSlot("judge", "bestJudge", bestJudge, "")
+          syncExistingTournamentRequests(title, year),
+          syncAchievementSlot("p1_1", "cup", p1m1, t1, title, year),
+          syncAchievementSlot("p1_2", "cup", p1m2, t1, title, year),
+          syncAchievementSlot("p2_1", "secondPlace", p2m1, t2, title, year),
+          syncAchievementSlot("p2_2", "secondPlace", p2m2, t2, title, year),
+          syncAchievementSlot("p3_1", "thirdPlace", p3m1, t3, title, year),
+          syncAchievementSlot("p3_2", "thirdPlace", p3m2, t3, title, year),
+          syncAchievementSlot("speaker", "bestSpeaker", bestSpeaker, "", title, year),
+          syncAchievementSlot("judge", "bestJudge", bestJudge, "", title, year)
         ]);
 
         adminStatus.className = "status-msg status-ok";
-        adminStatus.textContent = "Сакталды! Бардык жыйынтыктар жаңыланды.";
+        adminStatus.textContent = "Сакталды! Аталыш жана жыйынтыктар жаңыланды.";
         await init();
       } catch (err) {
         adminStatus.className = "status-msg status-err";
