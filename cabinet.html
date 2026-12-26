@@ -732,9 +732,11 @@
     }
 
     function tourDedupKey(item) {
+      const tId = normKey(item.tournamentId).replace(/^admin_/, "");
+      if (tId) return `id:${tId}`;
       const nameKey = normKey(item.tournament);
       if (nameKey) return `name:${nameKey}`;
-      return `id:${normKey(item.tournamentId)}`;
+      return `record:${normKey(item.id)}`;
     }
 
     function dedupeAchievements(items) {
