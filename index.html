@@ -634,7 +634,6 @@ footer {
           </div>
         </div>
         <datalist id="usersDatalist"></datalist>
-              </div>
             <button type="submit" class="btn btn-crimson" id="btnAddTournament">Турнирди каттоо</button>
           </form>
 
@@ -692,10 +691,10 @@ footer {
         </div>
 
         <div class="step-box" id="stepPassword">
-          <div style="font-size: 0.85rem; color: var(--gold-bright);">Почта ырасталды. Фамилияңызды, атыңызды жана сыр сөз жазыңыз:</div>
+          <div style="font-size: 0.85rem; color: var(--gold-bright);">Почта ырасталды. Фамилияңызды, атыңызды (кириллица менен) жана сыр сөз жазыңыз:</div>
           <div class="name-row">
-            <input type="text" id="regLastName" autocomplete="family-name" placeholder="Фамилиясы" required />
-            <input type="text" id="regFirstName" autocomplete="given-name" placeholder="Аты" required />
+            <input type="text" id="regLastName" autocomplete="family-name" placeholder="Фамилиясы (мис. Бейшенбек уулу)" required />
+            <input type="text" id="regFirstName" autocomplete="given-name" placeholder="Аты (мис. Шаа-Хан)" required />
           </div>
           <div class="pass-wrap">
             <input type="password" id="regPassword" minlength="6" autocomplete="new-password" placeholder="Сыр сөз (мин. 6 символ)" />
@@ -744,7 +743,8 @@ footer {
 
     let currentUser = null;
     let isCurrentAdmin = false;
-    let currentLeagueFilter = "all";    let currentRatingMode = "speakers"; // "speakers" | "judges"
+    let currentLeagueFilter = "all";
+    let currentRatingMode = "speakers"; // "speakers" | "judges"
     let autoRatingCache = [];
     let verifiedEmail = "";
     let ratingCache = [];
@@ -753,6 +753,41 @@ footer {
     let usersById = {};
     let usersByEmail = {};
     let usersByName = {};
+
+    const CYRILLIC_PARTICLES = new Set(["уулу", "кызы"]);
+
+    function normalizeCyrillicNamePart(raw) {
+      const cleaned = String(raw || "")
+        .replace(/ё/gi, (m) => (m === "Ё" ? "Е" : "е"))
+        .replace(/[^а-яА-ЯңҢүҮөӨ\s-]/g, " ")
+        .replace(/\s*-\s*/g, "-")
+        .replace(/-{2,}/g, "-")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (!cleaned) return "";
+
+      return cleaned
+        .split(" ")
+        .map((word, idx) => {
+          const lower = word.toLowerCase();
+          if (idx > 0 && CYRILLIC_PARTICLES.has(lower)) return lower;
+          return word
+            .split("-")
+            .map((seg) => {
+              if (!seg) return "";
+              const s = seg.toLowerCase();
+              return s.charAt(0).toUpperCase() + s.slice(1);
+            })
+            .join("-");
+        })
+        .join(" ");
+    }
+
+    function isValidCyrillicNamePart(val) {
+      if (!val) return false;
+      return /^[а-яА-ЯңҢүҮөӨ]+(?:-[а-яА-ЯңҢүҮөӨ]+)*(?:\s+[а-яА-ЯңҢүҮөӨ]+(?:-[а-яА-ЯңҢүҮөӨ]+)*)*$/.test(val);
+    }
 
     function esc(str) {
       return String(str ?? "")
@@ -899,7 +934,7 @@ footer {
         if (!data.ok) throw new Error(data.error || "Код туура эмес");
         verifiedEmail = email;
         showRegStep("stepPassword");
-        notice.textContent = "Код туура! Эми фамилия, атыңызды жана сыр сөз коюңуз.";
+        notice.textContent = "Код туура! Эми фамилия, атыңызды (кириллица менен) жана сыр сөз коюңуз.";
       } catch (err) {
         notice.textContent = "Ката: " + err.message;
       } finally {
@@ -907,10 +942,28 @@ footer {
       }
     };
 
+    function normalizePersonName(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(/[^a-zа-я0-9ңүө\s-]/gi, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .sort()
+        .join(" ");
+    }
+    window.normalizePersonName = normalizePersonName;
+
     window.completeRegistration = async () => {
       const notice = document.getElementById("regNotice");
-      const lastName = document.getElementById("regLastName").value.trim();
-      const firstName = document.getElementById("regFirstName").value.trim();
+      const lastInput = document.getElementById("regLastName");
+      const firstInput = document.getElementById("regFirstName");
+      const lastName = normalizeCyrillicNamePart(lastInput.value);
+      const firstName = normalizeCyrillicNamePart(firstInput.value);
+      lastInput.value = lastName;
+      firstInput.value = firstName;
+
       const pass1 = document.getElementById("regPassword").value;
       const pass2 = document.getElementById("regPassword2").value;
 
@@ -918,31 +971,19 @@ footer {
         notice.textContent = "Алгач почтаны код менен ырастаңыз.";
         return;
       }
-      if (!lastName || !firstName) {
-        notice.textContent = "Фамилияңызды жана атыңызды толук жазыңыз.";
+      if (!isValidCyrillicNamePart(lastName) || !isValidCyrillicNamePart(firstName)) {
+        notice.textContent = "Фамилия жана аты кириллица менен жазылышы керек (мис. Бейшенбек уулу / Шаа-Хан).";
         return;
       }
       if (pass1.length < 6) {
         notice.textContent = "Сыр сөз кеминде 6 символ болушу керек.";
         return;
       }
-           if (pass1 !== pass2) {
+      if (pass1 !== pass2) {
         notice.textContent = "Сыр сөздөр дал келген жок.";
         return;
       }
 
-      function normalizePersonName(str) {
-        return String(str || "")
-          .toLowerCase()
-          .replace(/ё/g, "е")
-          .replace(/[^a-zа-я0-9ңүө\s]/gi, " ")
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean)
-          .sort()
-          .join(" ");
-      }
-window.normalizePersonName = normalizePersonName;
       async function claimUnlinkedAchievements(uid, personName) {
         const targetKey = normalizePersonName(personName);
         if (!uid || !targetKey) return;
@@ -974,11 +1015,11 @@ window.normalizePersonName = normalizePersonName;
           club: "Эркин спикерлер",
           league: "Кыргыз лигасы",
           role: "Спикер",
-                emailVerifiedByOtp: true,
-      createdAt: Date.now()
-    });
-    await claimUnlinkedAchievements(cred.user.uid, fullName);
-    await setDoc(doc(db, "clubMembers", cred.user.uid), {
+          emailVerifiedByOtp: true,
+          createdAt: Date.now()
+        });
+        await claimUnlinkedAchievements(cred.user.uid, fullName);
+        await setDoc(doc(db, "clubMembers", cred.user.uid), {
           lastName,
           firstName,
           fullName,
@@ -1049,12 +1090,12 @@ window.normalizePersonName = normalizePersonName;
       document.getElementById("rLeague").value = (u.league || "").includes("Орус") ? "ru" : "ky";
     });
 
-          window.filterRatingMode = (mode, btn) => {
-    currentRatingMode = mode;
-    btn.parentElement.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    renderRating();
-  };
+    window.filterRatingMode = (mode, btn) => {
+      currentRatingMode = mode;
+      btn.parentElement.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderRating();
+    };
 
     window.filterLeague = (league, btn) => {
       currentLeagueFilter = league;
@@ -1065,14 +1106,14 @@ window.normalizePersonName = normalizePersonName;
       renderRating();
     };
 
-        const normalizePersonKey = (str) => {
+    const normalizePersonKey = (str) => {
       if (typeof window !== "undefined" && typeof window.normalizePersonName === "function") {
         return window.normalizePersonName(str);
       }
       return String(str || "")
         .toLowerCase()
         .replace(/ё/g, "e")
-        .replace(/[^a-zа-яөңү\s]/gi, " ")
+        .replace(/[^a-zа-яөңү\s-]/gi, " ")
         .trim()
         .split(/\s+/)
         .filter(Boolean)
@@ -1097,7 +1138,7 @@ window.normalizePersonName = normalizePersonName;
       return esc(name);
     };
 
-        async function buildAutoRatingFromAchievements() {
+    async function buildAutoRatingFromAchievements() {
       const mapByKey = new Map();
       const nameToKey = new Map();
 
@@ -1339,8 +1380,8 @@ window.normalizePersonName = normalizePersonName;
       );
 
       const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-const visible = sorted.slice(0, 3);
-tGrid.innerHTML = visible.map(t => {
+      const visible = sorted.slice(0, 3);
+      tGrid.innerHTML = visible.map(t => {
         const datePart = [t.date, t.year].filter(Boolean).join(", ");
         const w = t.winners || {};
         const winnerLines = [];
@@ -1423,7 +1464,7 @@ tGrid.innerHTML = visible.map(t => {
       });
     }
 
-        const CACHE_KEY = "kaganat_public_cache_v1";
+    const CACHE_KEY = "kaganat_public_cache_v1";
     const CACHE_TTL_MS = 1000 * 60 * 10;
 
     function readPublicCache() {
@@ -1460,7 +1501,7 @@ tGrid.innerHTML = visible.map(t => {
       populateAdminUsersSelect();
     }
 
-        function renderClubsSection(clubs, members, speakersCount, tournamentsCount) {
+    function renderClubsSection(clubs, members, speakersCount, tournamentsCount) {
       const cGrid = document.getElementById("clubsGrid");
       if (!cGrid) return;
 
@@ -1487,7 +1528,8 @@ tGrid.innerHTML = visible.map(t => {
         `;
       }).join("");
     }
-async function loadPublicData() {
+
+    async function loadPublicData() {
       const cached = readPublicCache();
       if (cached) {
         applyUsersToState(cached.users || []);
@@ -1503,32 +1545,32 @@ async function loadPublicData() {
         );
       }
 
-          let users = cached?.users || [];
-    let tournaments = cached?.tournaments || [];
-    let clubs = cached?.clubs || [];
-    let members = cached?.members || [];
-    let approvedRequests = [];
+      let users = cached?.users || [];
+      let tournaments = cached?.tournaments || [];
+      let clubs = cached?.clubs || [];
+      let members = cached?.members || [];
+      let approvedRequests = [];
 
-    try {
-      const [uSnap, tSnap, cSnap, mSnap, rSnap] = await Promise.all([
-        getDocs(collection(db, "users")),
-        getDocs(collection(db, "tournaments")),
-        getDocs(collection(db, "clubs")),
-        getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved"))),
-        getDocs(query(collection(db, "achievementRequests"), where("status", "==", "approved"))).catch(() => null)
-      ]);
-      users = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      tournaments = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      approvedRequests = rSnap ? rSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
-    } catch (_) {}
+      try {
+        const [uSnap, tSnap, cSnap, mSnap, rSnap] = await Promise.all([
+          getDocs(collection(db, "users")),
+          getDocs(collection(db, "tournaments")),
+          getDocs(collection(db, "clubs")),
+          getDocs(query(collection(db, "clubMembers"), where("status", "==", "approved"))),
+          getDocs(query(collection(db, "achievementRequests"), where("status", "==", "approved"))).catch(() => null)
+        ]);
+        users = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        tournaments = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        approvedRequests = rSnap ? rSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+      } catch (_) {}
 
-    applyUsersToState(users);
-    tournamentsCache = tournaments;
-    window.approvedRequestsCache = approvedRequests;
-    renderTournaments();
-    renderClubsSection(clubs, members, users.length, tournaments.length);
+      applyUsersToState(users);
+      tournamentsCache = tournaments;
+      window.approvedRequestsCache = approvedRequests;
+      renderTournaments();
+      renderClubsSection(clubs, members, users.length, tournaments.length);
 
       try {
         await buildAutoRatingFromAchievements();
@@ -1620,7 +1662,7 @@ async function loadPublicData() {
       const btn = document.getElementById("btnAddTournament");
       btn.disabled = true;
 
-            try {
+      try {
         const name = tName.value.trim();
         const date = tDate.value.trim();
         const year = tYear.value.trim() || String(new Date().getFullYear());
@@ -1646,20 +1688,6 @@ async function loadPublicData() {
           },
           createdAt: Date.now()
         });
-
-                const normalizePersonName =
-          typeof window !== "undefined" && typeof window.normalizePersonName === "function"
-            ? window.normalizePersonName
-            : (str) =>
-                String(str || "")
-                  .toLowerCase()
-                  .replace(/ё/g, "e")
-                  .replace(/[^a-zа-яөңү\s]/gi, " ")
-                  .trim()
-                  .split(/\s+/)
-                  .filter(Boolean)
-                  .sort()
-                  .join(" ");
 
         const usersList = Object.entries(usersById || {}).map(([uid, u]) => ({
           uid,
@@ -1739,5 +1767,3 @@ async function loadPublicData() {
   </script>
 </body>
 </html>
-
-
