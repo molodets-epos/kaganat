@@ -141,9 +141,15 @@
     }
 
     function getAwardsForTournament(t) {
-      const matched = approvedReqs.filter((r) =>
-        (t.id && r.tournamentId === t.id) || (t.name && r.tournament === t.name)
-      );
+      const tYear = String(t.year || "").trim();
+      const matched = approvedReqs.filter((r) => {
+        if (t.id && r.tournamentId) return r.tournamentId === t.id;
+        if (!r.tournamentId && t.name && r.tournament === t.name) {
+          const rYear = String(r.year || "").trim();
+          return !tYear || !rYear || rYear === tYear;
+        }
+        return false;
+      });
 
       const cups = uniqueNames(
         matched.filter((r) => normType(r.type) === "cup").map((r) => r.fullName || r.name)
