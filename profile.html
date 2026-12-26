@@ -305,23 +305,43 @@
       return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
+    function normalizeAwardType(rawType) {
+      const type = normKey(rawType);
+      if (["cup", "1", "firstplace", "champion", "winner"].includes(type)) return "cup";
+      if (["bestspeaker", "speaker"].includes(type)) return "speaker";
+      if (["bestjudge", "judge"].includes(type)) return "judge";
+      if (["place2", "2", "secondplace"].includes(type)) return "place2";
+      if (["place3", "3", "thirdplace"].includes(type)) return "place3";
+      return type;
+    }
+
     function nameKey(str) {
       return normKey(str).split(" ").filter(Boolean).sort().join(" ");
     }
 
     function tourDedupKey(item) {
-      const tName = normKey(item.tournament);
-      if (tName) return `name:${tName}`;
-      return `id:${normKey(item.tournamentId)}`;
+      const rawName = normKey(item.tournament || item.tournamentName)
+        .replace(/ё/g, "е")
+        .replace(/[^a-zа-яөңү0-9]+/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const yearFromName = rawName.match(/(?:19|20)\d{2}/g)?.at(-1) || "";
+      const tName = rawName.replace(/(?:19|20)\d{2}/g, " ").replace(/\s+/g, " ").trim();
+      const year = normKey(item.year) || yearFromName;
+      if (tName) return `name:${tName}:${year}`;
+      const tId = normKey(item.tournamentId).replace(/^admin_/, "");
+      if (tId) return `id:${tId}`;
+      return `record:${normKey(item.id)}`;
     }
 
     function dedupeAchievements(items) {
       const map = new Map();
       for (const item of items) {
-        const type = item.type || "final";
-        const key = `${tourDedupKey(item)}:${type}`;
+        const type = normalizeAwardType(item.type) || item.type || "final";
+        const normalizedItem = { ...item, type };
+        const key = `${tourDedupKey(normalizedItem)}:${type}`;
         if (!map.has(key)) {
-          map.set(key, item);
+          map.set(key, normalizedItem);
         } else {
           const prev = map.get(key);
           map.set(key, {
@@ -442,7 +462,7 @@
           getDoc(doc(db, "users", targetUid)),
           getDoc(doc(db, "clubMembers", targetUid)),
           getDocs(collection(db, "users", targetUid, "achievements")),
-          getDocs(query(collection(db, "achievementRequests"), where("status", "==", "approved"))),
+          getDocs(collection(db, "achievementRequests")),
           getDocs(query(collection(db, "ratings"), where("uid", "==", targetUid)))
         ]);
 
@@ -480,6 +500,7 @@
         const reqItems = reqSnap.docs
           .map(d => ({ source: "requests", id: d.id, ...d.data() }))
           .filter(r => {
+            if (r.status && String(r.status).trim().toLowerCase() !== "approved") return false;
             if (r.uid && r.uid === targetUid) return true;
             if (!r.uid && targetEmail && normKey(r.email) === targetEmail) return true;
             if (!r.uid && targetNameKey && nameKey(r.fullName) === targetNameKey) return true;
