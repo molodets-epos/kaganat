@@ -77,21 +77,21 @@
 
         <div class="admin-sub">🏆 1-орун (Чемпиондор)</div>
         <div class="form-grid-3">
-          <div class="field"><label for="fTeam1">Команда / Клуб</label><input id="fTeam1" type="text" placeholder='Мисалы: "Манас" ДК' /></div>
+          <div class="field"><label for="fTeam1">Команда</label><input id="fTeam1" type="text" placeholder="Команданын аты" /></div>
           <div class="field"><label for="fP1M1">1-катышуучу (Аты-жөнү)</label><input id="fP1M1" type="text" placeholder="Бекзат Байраков" /></div>
           <div class="field"><label for="fP1M2">2-катышуучу (Аты-жөнү)</label><input id="fP1M2" type="text" placeholder="Аты-жөнү" /></div>
         </div>
 
         <div class="admin-sub">🥈 2-орун (Финалисттер)</div>
         <div class="form-grid-3">
-          <div class="field"><label for="fTeam2">Команда / Клуб</label><input id="fTeam2" type="text" placeholder="Команда аты" /></div>
+          <div class="field"><label for="fTeam2">Команда</label><input id="fTeam2" type="text" placeholder="Команданын аты" /></div>
           <div class="field"><label for="fP2M1">1-катышуучу (Аты-жөнү)</label><input id="fP2M1" type="text" placeholder="Аты-жөнү" /></div>
           <div class="field"><label for="fP2M2">2-катышуучу (Аты-жөнү)</label><input id="fP2M2" type="text" placeholder="Аты-жөнү" /></div>
         </div>
 
         <div class="admin-sub">🥉 3-орун</div>
         <div class="form-grid-3">
-          <div class="field"><label for="fTeam3">Команда / Клуб</label><input id="fTeam3" type="text" placeholder="Команда аты" /></div>
+          <div class="field"><label for="fTeam3">Команда</label><input id="fTeam3" type="text" placeholder="Команданын аты" /></div>
           <div class="field"><label for="fP3M1">1-катышуучу (Аты-жөнү)</label><input id="fP3M1" type="text" placeholder="Аты-жөнү" /></div>
           <div class="field"><label for="fP3M2">2-катышуучу (Аты-жөнү)</label><input id="fP3M2" type="text" placeholder="Аты-жөнү" /></div>
         </div>
@@ -148,7 +148,7 @@
       return String(str || "")
         .toLowerCase()
         .replace(/ё/g, "е")
-        .replace(/[^a-zа-я0-9ңүө\s]/gi, " ")
+        .replace(/[^a-zа-я0-9ңүө\s-]/gi, " ")
         .trim()
         .split(/\s+/)
         .filter(Boolean)
@@ -161,6 +161,7 @@
     let usersByKey = {};
 
     function placeData(t, n, users, autoPlace) {
+      const explicitTeamKey = { 1: "firstPlaceTeam", 2: "secondPlaceTeam", 3: "thirdPlaceTeam" }[n];
       const k = { 1:["firstPlace","winner","champion","place1"], 2:["secondPlace","runnerUp","place2"], 3:["thirdPlace","place3"] }[n];
       const mk = { 1:["winnerMembers","firstPlaceMembers","winners"], 2:["runnerUpMembers","secondPlaceMembers"], 3:["thirdPlaceMembers"] }[n];
       let team = "", members = [];
@@ -176,7 +177,11 @@
       if (!members.length) for (const key of mk) if (Array.isArray(t[key])) { members = t[key].map(x => userName(x, users)).filter(Boolean); if (members.length) break; }
 
       if (autoPlace?.members?.length) members = autoPlace.members;
-      if (autoPlace?.team) team = autoPlace.team;
+      if (typeof t[explicitTeamKey] === "string" && t[explicitTeamKey].trim()) {
+        team = t[explicitTeamKey].trim();
+      } else if (autoPlace?.team) {
+        team = autoPlace.team;
+      }
 
       return { team, members: members.slice(0, 2) };
     }
@@ -323,156 +328,11 @@
       }
 
       if (!docsMap.size && t.name) {
+        const tYear = String(t.year || "").trim();
         const byNameSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournament", "==", t.name), where("status", "==", "approved"))), 15000).catch(() => null);
-        byNameSnap?.forEach?.(d => docsMap.set(d.id, d.data() || {}));
-      }
-
-      docsMap.forEach((r) => {
-        const name = (r.uid && usersMap[r.uid]) ? usersMap[r.uid] : (r.fullName || "");
-        const teamOrClub = r.teamName || r.team || r.clubName || "";
-        const type = String(r.type || "").toLowerCase();
-
-        if (["cup", "1", "firstplace", "champion", "winner"].includes(type)) {
-          if (name && !auto[1].members.includes(name)) auto[1].members.push(name);
-          if (!auto[1].team && teamOrClub) auto[1].team = teamOrClub;
-        } else if (["secondplace", "2", "finalist", "runnerup"].includes(type)) {
-          if (name && !auto[2].members.includes(name)) auto[2].members.push(name);
-          if (!auto[2].team && teamOrClub) auto[2].team = teamOrClub;
-        } else if (["thirdplace", "3", "semifinalist"].includes(type)) {
-          if (name && !auto[3].members.includes(name)) auto[3].members.push(name);
-          if (!auto[3].team && teamOrClub) auto[3].team = teamOrClub;
-        } else if (["bestspeaker", "speaker"].includes(type)) {
-          auto.bestSpeaker = name;
-        } else if (["bestjudge", "judge"].includes(type)) {
-          auto.bestJudge = name;
-        }
-      });
-
-      renderView(t, auto, reqError);
-    }
-
-    async function syncAchievementSlot(slotKey, type, rawName, teamName, tourName, tourYear) {
-      const docId = `admin_${id}_${slotKey}`;
-      const ref = doc(db, "achievementRequests", docId);
-      const cleanName = String(rawName || "").trim();
-
-      if (!cleanName) {
-        await deleteDoc(ref).catch(() => {});
-        return;
-      }
-
-      const key = nameKey(cleanName);
-      const matchedUser = usersByKey[key] || null;
-
-      await setDoc(ref, {
-        tournamentId: id,
-        tournament: tourName,
-        year: tourYear,
-        type,
-        status: "approved",
-        uid: matchedUser ? matchedUser.uid : "",
-        fullName: matchedUser ? matchedUser.fullName : cleanName,
-        nameKey: key,
-        teamName: String(teamName || "").trim(),
-        updatedAt: Date.now()
-      }, { merge: true });
-    }
-
-    async function syncExistingTournamentRequests(tourName, tourYear) {
-      const snap = await getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id))).catch(() => null);
-      if (!snap || snap.empty) return;
-      const updates = [];
-      snap.forEach((d) => {
-        if (d.id.startsWith(`admin_${id}_`)) return;
-        updates.push(setDoc(doc(db, "achievementRequests", d.id), {
-          tournament: tourName,
-          year: tourYear,
-          updatedAt: Date.now()
-        }, { merge: true }));
-      });
-      if (updates.length) await Promise.all(updates);
-    }
-
-    adminForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!id) return;
-      saveAdminBtn.disabled = true;
-      adminStatus.className = "status-msg";
-      adminStatus.textContent = "Сакталууда...";
-
-      const title = document.getElementById("fTitle").value.trim() || currentTournament.name || "Турнир";
-      const year = document.getElementById("fYear").value.trim() || String(currentTournament.year || "");
-      const date = document.getElementById("fDate").value.trim();
-      const format = document.getElementById("fFormat").value.trim() || "БПФ";
-
-      const t1 = document.getElementById("fTeam1").value.trim();
-      const p1m1 = document.getElementById("fP1M1").value.trim();
-      const p1m2 = document.getElementById("fP1M2").value.trim();
-
-      const t2 = document.getElementById("fTeam2").value.trim();
-      const p2m1 = document.getElementById("fP2M1").value.trim();
-      const p2m2 = document.getElementById("fP2M2").value.trim();
-
-      const t3 = document.getElementById("fTeam3").value.trim();
-      const p3m1 = document.getElementById("fP3M1").value.trim();
-      const p3m2 = document.getElementById("fP3M2").value.trim();
-
-      const bestSpeaker = document.getElementById("fBestSpeaker").value.trim();
-      const bestJudge = document.getElementById("fBestJudge").value.trim();
-      const organizer = document.getElementById("fOrganizer").value.trim();
-      const motionText = document.getElementById("fFinalPoint").value.trim();
-      const motionUrl = document.getElementById("fFinalPointUrl").value.trim();
-      const finalPointPayload = motionUrl ? { motion: motionText, url: motionUrl } : motionText;
-
-      const prevWinners = currentTournament.winners || {};
-
-      try {
-        await Promise.all([
-          updateDoc(doc(db, "tournaments", id), {
-            name: title,
-            year,
-            date,
-            format,
-            finalPoint: finalPointPayload,
-            bestSpeaker,
-            bestJudge,
-            organizer,
-            winners: {
-              ...prevWinners,
-              champion1: p1m1 || prevWinners.champion1 || "",
-              champion2: p1m2 || prevWinners.champion2 || "",
-              bestSpeaker,
-              bestJudge
-            }
-          }),
-          syncExistingTournamentRequests(title, year),
-          syncAchievementSlot("p1_1", "cup", p1m1, t1, title, year),
-          syncAchievementSlot("p1_2", "cup", p1m2, t1, title, year),
-          syncAchievementSlot("p2_1", "secondPlace", p2m1, t2, title, year),
-          syncAchievementSlot("p2_2", "secondPlace", p2m2, t2, title, year),
-          syncAchievementSlot("p3_1", "thirdPlace", p3m1, t3, title, year),
-          syncAchievementSlot("p3_2", "thirdPlace", p3m2, t3, title, year),
-          syncAchievementSlot("speaker", "bestSpeaker", bestSpeaker, "", title, year),
-          syncAchievementSlot("judge", "bestJudge", bestJudge, "", title, year)
-        ]);
-
-        adminStatus.className = "status-msg status-ok";
-        adminStatus.textContent = "Сакталды! Аталыш жана жыйынтыктар жаңыланды.";
-        await init();
-      } catch (err) {
-        adminStatus.className = "status-msg status-err";
-        adminStatus.textContent = "Ката: " + (err?.code || err?.message || "save-failed");
-      } finally {
-        saveAdminBtn.disabled = false;
-      }
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      const isAdmin = Boolean(user?.email && user.email.toLowerCase() === ADMIN_EMAIL);
-      adminPanel.classList.toggle("visible", isAdmin);
-    });
-
-    init();
-  </script>
-</body>
-</html>
+        byNameSnap?.forEach?.(d => {
+          const r = d.data() || {};
+          if (r.tournamentId && r.tournamentId !== id) return;
+          const rYear = String(r.year || "").trim();
+          if (tYear && rYear && rYear !== tYear) return;
+          
