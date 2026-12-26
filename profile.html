@@ -320,6 +320,8 @@
     }
 
     function tourDedupKey(item) {
+      const tId = normKey(item.tournamentId).replace(/^admin_/, "");
+      if (tId) return `id:${tId}`;
       const rawName = normKey(item.tournament || item.tournamentName)
         .replace(/ё/g, "е")
         .replace(/[^a-zа-яөңү0-9]+/gi, " ")
@@ -329,8 +331,6 @@
       const tName = rawName.replace(/(?:19|20)\d{2}/g, " ").replace(/\s+/g, " ").trim();
       const year = normKey(item.year) || yearFromName;
       if (tName) return `name:${tName}:${year}`;
-      const tId = normKey(item.tournamentId).replace(/^admin_/, "");
-      if (tId) return `id:${tId}`;
       return `record:${normKey(item.id)}`;
     }
 
@@ -349,8 +349,8 @@
             id: prev.id || item.id,
             source: prev.source === "sub" ? "sub" : item.source,
             tournamentId: prev.tournamentId || item.tournamentId || "",
-            tournament: prev.tournament || item.tournament || "",
-            year: prev.year || item.year || "",
+            tournament: (item.source === "requests" && item.tournament) || prev.tournament || item.tournament || "",
+            year: (item.source === "requests" && item.year) || prev.year || item.year || "",
             note: prev.note || item.note || "",
             createdAt: Math.max(prev.createdAt || 0, item.createdAt || 0)
           });
