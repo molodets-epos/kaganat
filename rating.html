@@ -303,7 +303,7 @@
     let usersListCache = [];
     let usersById = {};
 
-    const CACHE_KEY = "kaganat_rating_cache_v3";
+    const CACHE_KEY = "kaganat_rating_cache_v4";
     const CACHE_TTL_MS = 1000 * 60 * 10;
 
     function esc(str) {
@@ -347,13 +347,13 @@
     }
 
     function tournamentDedupKey(item) {
+      const id = String(item.tournamentId || "").trim().toLowerCase().replace(/^admin_/, "");
+      if (id) return `id:${id}`;
       const rawName = normalizeTournamentName(item.tournament || item.tournamentName);
       const yearFromName = rawName.match(/(?:19|20)\d{2}/g)?.at(-1) || "";
       const name = rawName.replace(/(?:19|20)\d{2}/g, " ").replace(/\s+/g, " ").trim();
       const year = String(item.year || "").trim() || yearFromName;
       if (name) return `name:${name}:${year}`;
-      const id = String(item.tournamentId || "").trim().toLowerCase().replace(/^admin_/, "");
-      if (id) return `id:${id}`;
       return `record:${String(item.id || "").trim().toLowerCase()}`;
     }
 
