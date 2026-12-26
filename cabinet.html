@@ -572,11 +572,11 @@
         <div class="name-row">
           <div>
             <label for="pLastName">Фамилиясы</label>
-            <input type="text" id="pLastName" required />
+            <input type="text" id="pLastName" placeholder="Мис. Бейшенбек уулу" required />
           </div>
           <div>
             <label for="pFirstName">Аты</label>
-            <input type="text" id="pFirstName" required />
+            <input type="text" id="pFirstName" placeholder="Мис. Шаа-Хан" required />
           </div>
         </div>
         <div>
@@ -649,6 +649,41 @@
       final: "Финалист / Катышуучу"
     };
 
+    const CYRILLIC_PARTICLES = new Set(["уулу", "кызы"]);
+
+    function normalizeCyrillicNamePart(raw) {
+      const cleaned = String(raw || "")
+        .replace(/ё/gi, (m) => (m === "Ё" ? "Е" : "е"))
+        .replace(/[^а-яА-ЯңҢүҮөӨ\s-]/g, " ")
+        .replace(/\s*-\s*/g, "-")
+        .replace(/-{2,}/g, "-")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (!cleaned) return "";
+
+      return cleaned
+        .split(" ")
+        .map((word, idx) => {
+          const lower = word.toLowerCase();
+          if (idx > 0 && CYRILLIC_PARTICLES.has(lower)) return lower;
+          return word
+            .split("-")
+            .map((seg) => {
+              if (!seg) return "";
+              const s = seg.toLowerCase();
+              return s.charAt(0).toUpperCase() + s.slice(1);
+            })
+            .join("-");
+        })
+        .join(" ");
+    }
+
+    function isValidCyrillicNamePart(val) {
+      if (!val) return false;
+      return /^[а-яА-ЯңҢүҮөӨ]+(?:-[а-яА-ЯңҢүҮөӨ]+)*(?:\s+[а-яА-ЯңҢүҮөӨ]+(?:-[а-яА-ЯңҢүҮөӨ]+)*)*$/.test(val);
+    }
+
     const authGateEl = document.getElementById("authGate");
     const cabinetAppEl = document.getElementById("cabinetApp");
     const btnLogoutEl = document.getElementById("btnLogout");
@@ -688,7 +723,7 @@
       return String(str || "")
         .toLowerCase()
         .replace(/ё/g, "e")
-        .replace(/[^a-zа-яөңү\s]/gi, " ")
+        .replace(/[^a-zа-яөңү\s-]/gi, " ")
         .trim()
         .split(/\s+/)
         .filter(Boolean)
@@ -1329,8 +1364,17 @@
 
       try {
         const userEmail = (currentUser.email || "").trim().toLowerCase();
-        const lastName = pLastName.value.trim();
-        const firstName = pFirstName.value.trim();
+        const lastName = normalizeCyrillicNamePart(pLastName.value);
+        const firstName = normalizeCyrillicNamePart(pFirstName.value);
+        pLastName.value = lastName;
+        pFirstName.value = firstName;
+
+        if (!isValidCyrillicNamePart(lastName) || !isValidCyrillicNamePart(firstName)) {
+          modalNotice.textContent = "Фамилия жана аты кириллица менен жазылышы керек (мис. Бейшенбек уулу / Шаа-Хан).";
+          btnSave.disabled = false;
+          return;
+        }
+
         const fullName = `${lastName} ${firstName}`.trim();
 
         const selectedClubId = isClubLocked ? currentProfile.clubId : (pClub.value || "free");
