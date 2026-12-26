@@ -646,6 +646,10 @@ footer {
             </div>
             <button type="submit" class="btn btn-gold">Клубду кошуу</button>
           </form>
+          <div style="grid-column: 1 / -1;">
+            <button type="button" class="btn btn-outline" id="btnSyncFreeMembers">Эркин спикерлерди синхрондоштуруу</button>
+            <span class="field-lbl" style="margin-top:0.45rem;">Клубу жок же профили Эркин спикерлер деп белгиленген аккаунттарды автоматтык кошот.</span>
+          </div>
         </div>
         <div class="notice" id="adminNotice" style="margin-top: 0.75rem;"></div>
       </div>
@@ -720,7 +724,7 @@ footer {
       createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, addDoc, doc, setDoc, updateDoc, deleteDoc, query, where
+      getFirestore, collection, getDocs, getDoc, addDoc, doc, setDoc, updateDoc, deleteDoc, query, where, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
@@ -955,6 +959,43 @@ footer {
     }
     window.normalizePersonName = normalizePersonName;
 
+    async function ensureFreeClubMembership(user) {
+      if (!user?.uid) return false;
+
+      const memberRef = doc(db, "clubMembers", user.uid);
+      const memberSnap = await getDoc(memberRef);
+      if (memberSnap.exists()) {
+        const member = memberSnap.data() || {};
+        if (member.clubId === "free" && member.status !== "approved" && member.uid === user.uid) {
+          await updateDoc(memberRef, {
+            clubName: "Эркин спикерлер",
+            status: "approved",
+            updatedAt: Date.now()
+          });
+          return true;
+        }
+        return false;
+      }
+
+      const profileSnap = await getDoc(doc(db, "users", user.uid));
+      if (!profileSnap.exists()) return false;
+      const profile = profileSnap.data() || {};
+      if (profile.clubId && profile.clubId !== "free") return false;
+
+      await setDoc(memberRef, {
+        uid: user.uid,
+        lastName: profile.lastName || "",
+        firstName: profile.firstName || "",
+        fullName: formatUserName(profile),
+        email: profile.email || user.email || "",
+        clubId: "free",
+        clubName: "Эркин спикерлер",
+        status: "approved",
+        updatedAt: Date.now()
+      });
+      return true;
+    }
+
     window.completeRegistration = async () => {
       const notice = document.getElementById("regNotice");
       const lastInput = document.getElementById("regLastName");
@@ -1006,7 +1047,10 @@ footer {
       btn.disabled = true;
       try {
         const cred = await createUserWithEmailAndPassword(auth, verifiedEmail, pass1);
-        await setDoc(doc(db, "users", cred.user.uid), {
+        const profileRef = doc(db, "users", cred.user.uid);
+        const memberRef = doc(db, "clubMembers", cred.user.uid);
+        const batch = writeBatch(db);
+        batch.set(profileRef, {
           email: verifiedEmail,
           lastName,
           firstName,
@@ -1018,8 +1062,8 @@ footer {
           emailVerifiedByOtp: true,
           createdAt: Date.now()
         });
-        await claimUnlinkedAchievements(cred.user.uid, fullName);
-        await setDoc(doc(db, "clubMembers", cred.user.uid), {
+        batch.set(memberRef, {
+          uid: cred.user.uid,
           lastName,
           firstName,
           fullName,
@@ -1029,6 +1073,8 @@ footer {
           status: "approved",
           updatedAt: Date.now()
         });
+        await batch.commit();
+        await claimUnlinkedAchievements(cred.user.uid, fullName);
         verifiedEmail = "";
         location.href = "cabinet.html";
       } catch (err) {
@@ -1605,6 +1651,49 @@ footer {
       loadPublicData();
     });
 
+    document.getElementById("btnSyncFreeMembers")?.addEventListener("click", async (e) => {
+      if (!isCurrentAdmin) return;
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        const [usersSnap, membersSnap] = await Promise.all([
+          getDocs(collection(db, "users")),
+          getDocs(collection(db, "clubMembers"))
+        ]);
+        const existingIds = new Set(membersSnap.docs.map(d => d.id));
+        const missingProfiles = usersSnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(u => !existingIds.has(u.id) && (!u.clubId || u.clubId === "free"));
+
+        for (let start = 0; start < missingProfiles.length; start += 450) {
+          const batch = writeBatch(db);
+          missingProfiles.slice(start, start + 450).forEach(u => {
+            batch.set(doc(db, "clubMembers", u.id), {
+              uid: u.id,
+              lastName: u.lastName || "",
+              firstName: u.firstName || "",
+              fullName: formatUserName(u),
+              email: u.email || "",
+              clubId: "free",
+              clubName: "Эркин спикерлер",
+              status: "approved",
+              updatedAt: Date.now()
+            });
+          });
+          await batch.commit();
+        }
+
+        adminNotice.textContent = missingProfiles.length
+          ? `${missingProfiles.length} дебатчы Эркин спикерлер клубуна кошулду.`
+          : "Эркин спикерлерде жетишпеген аккаунттар табылган жок.";
+        await loadPublicData();
+      } catch (err) {
+        adminNotice.textContent = "Синхрондоштуруу катасы: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       const bar = document.getElementById("authBar");
@@ -1612,6 +1701,11 @@ footer {
       const heroCabBtn = document.getElementById("heroCabinetBtn");
 
       if (user) {
+        try {
+          if (await ensureFreeClubMembership(user)) await loadPublicData();
+        } catch (err) {
+          console.error("Free club membership sync failed", err);
+        }
         isCurrentAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
         bar.innerHTML = `
           <a href="cabinet.html" class="btn btn-sm btn-outline">Жеке кабинетим</a>
