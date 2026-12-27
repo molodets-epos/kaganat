@@ -279,7 +279,7 @@
       getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs
+      getFirestore, collection, collectionGroup, getDocs
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -304,8 +304,6 @@
     let usersById = {};
 
     const CACHE_KEY = "kaganat_rating_cache_v4";
-    const CACHE_TTL_MS = 1000 * 60 * 10;
-
     function esc(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -357,6 +355,32 @@
       return `record:${String(item.id || "").trim().toLowerCase()}`;
     }
 
+    async function loadAchievementSubcollections(users) {
+      const usersByIdLocal = new Map(users.map(user => [user.id, user]));
+      try {
+        const snapshot = await getDocs(collectionGroup(db, "achievements"));
+        const grouped = new Map();
+        snapshot.forEach((achievementDoc) => {
+          const uid = achievementDoc.ref.parent.parent?.id;
+          const user = usersByIdLocal.get(uid);
+          if (!user) return;
+          if (!grouped.has(uid)) grouped.set(uid, []);
+          grouped.get(uid).push({ id: achievementDoc.id, ...achievementDoc.data() });
+        });
+        return Array.from(grouped, ([uid, docs]) => ({ user: usersByIdLocal.get(uid), docs }));
+      } catch (err) {
+        console.warn("Achievement collection-group read failed; using per-user reads", err);
+        return Promise.all(users.map(async (user) => {
+          try {
+            const snapshot = await getDocs(collection(db, "users", user.id, "achievements"));
+            return { user, docs: snapshot.docs.map(d => ({ id: d.id, ...d.data() })) };
+          } catch (_) {
+            return { user, docs: [] };
+          }
+        }));
+      }
+    }
+
     function splitName(data) {
       if (data && (data.lastName || data.firstName)) {
         return {
@@ -393,7 +417,6 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.savedAt) return null;
-        if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
         return Array.isArray(parsed.rating) ? parsed.rating : null;
       } catch (_) {
         return null;
@@ -496,13 +519,13 @@
       };
 
       // 1. Одобренные заявки и записи из админки (включая людей без аккаунта)
-      let approvedReqs = [];
-      try {
-        const reqSnap = await getDocs(collection(db, "achievementRequests"));
-        approvedReqs = reqSnap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(r => !r.status || String(r.status).trim().toLowerCase() === "approved");
-      } catch (_) {}
+      const [reqSnap, snapshots] = await Promise.all([
+        getDocs(collection(db, "achievementRequests")).catch(() => null),
+        loadAchievementSubcollections(usersListCache)
+      ]);
+      const approvedReqs = reqSnap?.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(r => !r.status || String(r.status).trim().toLowerCase() === "approved") || [];
 
       for (const r of approvedReqs) {
         const type = normalizeAwardType(r.type);
@@ -518,17 +541,6 @@
       }
 
       // 2. Подколлекции users/{uid}/achievements (дедупликация по турниру и типу)
-      const snapshots = await Promise.all(
-        usersListCache.map(async (u) => {
-          try {
-            const snap = await getDocs(collection(db, "users", u.id, "achievements"));
-            return { user: u, docs: snap.docs.map(d => ({ id: d.id, ...d.data() })) };
-          } catch (_) {
-            return { user: u, docs: [] };
-          }
-        })
-      );
-
       for (const { user, docs } of snapshots) {
         for (const it of docs) {
           const type = normalizeAwardType(it.type);
