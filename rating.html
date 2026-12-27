@@ -215,7 +215,128 @@
       text-align: center;
       padding: 2rem 1rem;
     }
-  </style>
+
+/* Kaganat cobalt visual refresh: presentation only */
+:root {
+  --bg-dark: #edf2f8 !important;
+  --bg-section: #e8eff9 !important;
+  --bg: #edf2f8 !important;
+  --page: #edf2f8 !important;
+  --surface: #ffffff !important;
+  --panel: #ffffff !important;
+  --panel-2: #e8eff9 !important;
+  --panel2: #e8eff9 !important;
+  --card: #ffffff !important;
+  --text-main: #10203c !important;
+  --text: #10203c !important;
+  --ink: #10203c !important;
+  --muted: #63728b !important;
+  --text-muted: #63728b !important;
+  --gold: #2859d8 !important;
+  --gold-bright: #2859d8 !important;
+  --accent: #2859d8 !important;
+  --accent2: #4480ff !important;
+  --border: #d5deec !important;
+  --line: #d5deec !important;
+  --border-strong: rgba(40, 89, 216, 0.35) !important;
+}
+html { background: #edf2f8 !important; }
+body {
+  background: radial-gradient(ellipse at 90% 0%, rgba(40, 89, 216, 0.08), transparent 42%), linear-gradient(145deg, #f6f8fc, #e7eef9) !important;
+  background-attachment: fixed !important;
+  color: #10203c !important;
+}
+header, .site-header {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid #d5deec !important;
+  box-shadow: 0 8px 28px rgba(20, 47, 92, 0.05) !important;
+  backdrop-filter: blur(14px);
+}
+header a, header nav a, .site-header a, .nav a, .nav-links a, nav a, .brand, .logo-title {
+  color: #10203c !important;
+}
+header a:hover, .nav a:hover, .nav-links a:hover, nav a:hover, .nav a.active, .nav-links a.active, nav a.active, .brand, .logo-title {
+  color: #2859d8 !important;
+}
+h1, h2, h3, h4, h5 { color: #10203c !important; }
+.hero, .hero-card, .hero-cab {
+  background: linear-gradient(120deg, #ffffff 12%, #eaf0fc) !important;
+  border: 1px solid #d5deec !important;
+  box-shadow: 0 14px 36px rgba(40, 89, 216, 0.09) !important;
+}
+.hero h1, .hero-card h1, .hero h2 { color: #10203c !important; }
+.hero p, .hero-subtitle, .meta, .meta-lines, .members, .empty, .kpi-lbl, .stat-label, .field-hint, .ach-sub, .pv-lbl {
+  color: #63728b !important;
+}
+.hero h1 span, .section-tag, .section-head .section-tag, .tag, .kpi-val, .stat-num, .stat strong, .panel h2, .box h2 {
+  color: #2859d8 !important;
+}
+.card, .box, .panel, .kpi, .stat, .table-wrap, .admin-box, .admin-panel, .org-box, .winners-box, .step-box, .profile-view, .notif-popover, .modal {
+  background: #ffffff !important;
+  color: #10203c !important;
+  border: 1px solid #d5deec !important;
+  box-shadow: 0 10px 28px rgba(25, 54, 103, 0.06) !important;
+}
+.ach-item, .admin-row, .notif-item, .meta-row, .pv-row {
+  background: #f6f8fc !important;
+  color: #10203c !important;
+  border-color: #d5deec !important;
+}
+.section-alt { background: #e8eff9 !important; border-color: #d5deec !important; }
+.btn, .btn-outline, .tab-btn, .btn-sm.btn-outline, .btn-outline.btn-sm, .link-btn {
+  background: #ffffff !important;
+  border: 1px solid #c8d5ea !important;
+  color: #10203c !important;
+  box-shadow: 0 3px 10px rgba(25, 54, 103, 0.05) !important;
+}
+.btn-gold, .tab-btn.active, .tab-btn:hover {
+  background: #2859d8 !important;
+  border: 1px solid #2859d8 !important;
+  color: #ffffff !important;
+}
+.btn-crimson, .act-reject { background: #dc4c5b !important; border-color: #dc4c5b !important; color: #ffffff !important; }
+.act-approve { background: #15803d !important; border-color: #15803d !important; color: #ffffff !important; }
+.badge, .ach-badge, .pending-tag, .section-tag {
+  background: #eaf0fc !important;
+  border: 1px solid #cbd8f4 !important;
+  color: #2859d8 !important;
+}
+a, .back, .user-link { color: #2859d8 !important; }
+a:hover, .back:hover, .user-link:hover { color: #1947b9 !important; }
+input, select, textarea, .input, .winner-input {
+  background: #ffffff !important;
+  color: #10203c !important;
+  border: 1px solid #cbd6e7 !important;
+  box-shadow: inset 0 1px 2px rgba(23, 43, 77, 0.03) !important;
+}
+input::placeholder, textarea::placeholder { color: #8190a8 !important; }
+input:focus, select:focus, textarea:focus { border-color: #4480ff !important; outline: 3px solid rgba(40, 89, 216, 0.12) !important; }
+option { background: #ffffff !important; color: #10203c !important; }
+table { color: #10203c !important; }
+th { background: #e8eff9 !important; color: #2859d8 !important; border-color: #d5deec !important; }
+td, th { border-color: #d5deec !important; }
+tbody tr:nth-child(even) { background: #f8faff !important; }
+tbody tr:hover { background: #edf3ff !important; }
+.notif-popover, .modal { color: #10203c !important; }
+.notif-name, .modal h2, .modal h3 { color: #10203c !important; }
+#cabinetLoader { background: #edf2f8 !important; color: #2859d8 !important; }
+footer, .site-footer { background: #e8eff9 !important; color: #63728b !important; border-color: #d5deec !important; }
+@media (max-width: 760px) {
+  .hero, .hero-card, .hero-cab { background: linear-gradient(135deg, #ffffff, #eaf0fc) !important; }
+}
+
+/* Final overrides for legacy high-specificity theme rules */
+header nav, header nav ul { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+header nav a { display: inline-block; padding: 0.55rem 0.85rem; border: 1px solid #d5deec !important; border-radius: 10px; background: #ffffff !important; color: #10203c !important; }
+header nav a:hover { background: #edf3ff !important; border-color: #9eb8ec !important; color: #2859d8 !important; }
+section.hero h1, .hero h1, .hero h1 span, .hero-title { color: #10203c !important; text-shadow: none !important; }
+#authBar a, #authBar button, #authBar .btn, a[href*="cabinet"], .cabinet-btn { background: #2859d8 !important; border-color: #2859d8 !important; color: #ffffff !important; }
+
+/* Cobalt spacing and section-label refinement */
+.section-tag { background: transparent !important; border: 0 !important; padding: 0 !important; }
+section.hero { max-width: 1180px; margin: 1.5rem auto 0; padding: 2.75rem 2rem !important; border: 1px solid #d5deec !important; border-radius: 24px; }
+@media (max-width: 760px) { section.hero { margin: 0.85rem 0.75rem 0; padding: 1.7rem 1.2rem !important; } }
+</style>
 </head>
 <body>
 
