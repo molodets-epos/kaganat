@@ -301,23 +301,31 @@
       const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
       let reqError = "";
 
-      const byIdSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id), where("status", "==", "approved"))), 15000).catch(e => ({ __err: e }));
-
+      // Показываем данные самого турнира сразу; заявки на награды догружаются отдельно.
       usersMap = {};
       usersByKey = {};
+      renderView(t, auto, reqError);
+
+      const byIdSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id))), 15000).catch(e => ({ __err: e }));
 
       const docsMap = new Map();
       if (byIdSnap?.__err) {
         reqError = byIdSnap.__err?.code || byIdSnap.__err?.message || "read-error";
       } else if (byIdSnap?.forEach) {
-        byIdSnap.forEach(d => docsMap.set(d.id, d.data() || {}));
+        byIdSnap.forEach(d => {
+          const request = d.data() || {};
+          if (!request.status || String(request.status).trim().toLowerCase() === "approved") {
+            docsMap.set(d.id, request);
+          }
+        });
       }
 
       if (!docsMap.size && t.name) {
         const tYear = String(t.year || "").trim();
-        const byNameSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournament", "==", t.name), where("status", "==", "approved"))), 15000).catch(() => null);
+        const byNameSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournament", "==", t.name))), 15000).catch(() => null);
         byNameSnap?.forEach?.(d => {
           const r = d.data() || {};
+          if (r.status && String(r.status).trim().toLowerCase() !== "approved") return;
           if (r.tournamentId && r.tournamentId !== id) return;
           const rYear = String(r.year || "").trim();
           if (tYear && rYear && rYear !== tYear) return;
