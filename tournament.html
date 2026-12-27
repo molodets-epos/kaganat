@@ -301,24 +301,10 @@
       const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
       let reqError = "";
 
-      const [usersSnap, byIdSnap] = await Promise.all([
-        withTimeout(getDocs(collection(db, "users")), 15000).catch(() => null),
-        withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id), where("status", "==", "approved"))), 15000).catch(e => ({ __err: e }))
-      ]);
+      const byIdSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id), where("status", "==", "approved"))), 15000).catch(e => ({ __err: e }));
 
       usersMap = {};
       usersByKey = {};
-      if (usersSnap?.forEach) {
-        usersSnap.forEach(d => {
-          const u = d.data() || {};
-          const full = u.name || u.fullName || u.displayName || "";
-          if (full) {
-            usersMap[d.id] = full;
-            const k = nameKey(full);
-            if (k && !usersByKey[k]) usersByKey[k] = { uid: d.id, fullName: full };
-          }
-        });
-      }
 
       const docsMap = new Map();
       if (byIdSnap?.__err) {
@@ -338,6 +324,35 @@
           docsMap.set(d.id, r);
         });
       }
+
+      const userIds = new Set();
+      const collectUserIds = (value) => {
+        if (typeof value === "string") {
+          if (/^[A-Za-z0-9_-]{20,}$/.test(value)) userIds.add(value);
+        } else if (Array.isArray(value)) {
+          value.forEach(collectUserIds);
+        } else if (value && typeof value === "object") {
+          Object.values(value).forEach(collectUserIds);
+        }
+      };
+      [
+        "firstPlace", "winner", "champion", "place1", "secondPlace", "runnerUp", "place2",
+        "thirdPlace", "place3", "winnerMembers", "firstPlaceMembers", "winners", "runnerUpMembers",
+        "secondPlaceMembers", "thirdPlaceMembers", "bestSpeaker", "bestSpeakerId", "best_speaker",
+        "bestJudge", "bestJudgeId", "best_judge", "organizer", "organizerName", "club", "host"
+      ].forEach(key => collectUserIds(t[key]));
+      docsMap.forEach(r => { if (!r.fullName && r.uid) userIds.add(r.uid); });
+      const userSnaps = await Promise.all(Array.from(userIds, uid => getDoc(doc(db, "users", uid)).catch(() => null)));
+      userSnaps.forEach(d => {
+        if (!d?.exists()) return;
+        const u = d.data() || {};
+        const full = u.name || u.fullName || u.displayName || "";
+        if (full) {
+          usersMap[d.id] = full;
+          const k = nameKey(full);
+          if (k && !usersByKey[k]) usersByKey[k] = { uid: d.id, fullName: full };
+        }
+      });
 
       const sortedDocs = Array.from(docsMap.entries()).sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
 
