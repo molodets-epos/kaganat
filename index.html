@@ -724,7 +724,7 @@ footer {
       createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, collection, getDocs, getDoc, addDoc, doc, setDoc, updateDoc, deleteDoc, query, where, writeBatch
+      getFirestore, collection, collectionGroup, getDocs, getDoc, addDoc, doc, setDoc, updateDoc, deleteDoc, query, where, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
@@ -1275,16 +1275,7 @@ footer {
         return id ? `id:${id}` : "";
       };
 
-      const snapshots = await Promise.all(
-        usersListCache.map(async (u) => {
-          try {
-            const snap = await getDocs(collection(db, "users", u.id, "achievements"));
-            return { user: u, docs: snap.docs.map(d => ({ id: d.id, ...d.data() })) };
-          } catch (_) {
-            return { user: u, docs: [] };
-          }
-        })
-      );
+      const snapshots = await loadAchievementSubcollections(usersListCache);
 
       for (const { user, docs } of snapshots) {
         for (const it of docs) {
@@ -1532,16 +1523,13 @@ footer {
       });
     }
 
-    const CACHE_KEY = "kaganat_public_cache_v3";
-    const CACHE_TTL_MS = 1000 * 60 * 10;
-
+    const CACHE_KEY = "kaganat_public_cache_v4";
     function readPublicCache() {
       try {
-        const raw = localStorage.getItem(CACHE_KEY);
+        const raw = localStorage.getItem(CACHE_KEY) || localStorage.getItem("kaganat_public_cache_v3");
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.savedAt) return null;
-        if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
+        if (!parsed || !parsed.savedAt || !parsed.data) return null;
         return parsed.data || null;
       } catch (_) {
         return null;
@@ -1567,6 +1555,32 @@ footer {
         if (u.name) usersByName[normalizeNameKey(u.name)] = u;
       }
       populateAdminUsersSelect();
+    }
+
+    async function loadAchievementSubcollections(users) {
+      const usersByIdLocal = new Map(users.map(user => [user.id, user]));
+      try {
+        const snapshot = await getDocs(collectionGroup(db, "achievements"));
+        const grouped = new Map();
+        snapshot.forEach((achievementDoc) => {
+          const uid = achievementDoc.ref.parent.parent?.id;
+          const user = usersByIdLocal.get(uid);
+          if (!user) return;
+          if (!grouped.has(uid)) grouped.set(uid, []);
+          grouped.get(uid).push({ id: achievementDoc.id, ...achievementDoc.data() });
+        });
+        return Array.from(grouped, ([uid, docs]) => ({ user: usersByIdLocal.get(uid), docs }));
+      } catch (err) {
+        console.warn("Achievement collection-group read failed; using per-user reads", err);
+        return Promise.all(users.map(async (user) => {
+          try {
+            const snapshot = await getDocs(collection(db, "users", user.id, "achievements"));
+            return { user, docs: snapshot.docs.map(d => ({ id: d.id, ...d.data() })) };
+          } catch (_) {
+            return { user, docs: [] };
+          }
+        }));
+      }
     }
 
     function renderClubsSection(clubs, members, speakersCount, tournamentsCount) {
@@ -1603,6 +1617,7 @@ footer {
         applyUsersToState(cached.users || []);
         autoRatingCache = cached.rating || [];
         tournamentsCache = cached.tournaments || [];
+        window.approvedRequestsCache = cached.approvedRequests || [];
         renderRating();
         renderTournaments();
         renderClubsSection(
@@ -1617,7 +1632,9 @@ footer {
       let tournaments = cached?.tournaments || [];
       let clubs = cached?.clubs || [];
       let members = cached?.members || [];
-      let approvedRequests = [];
+      let approvedRequests = cached?.approvedRequests || [];
+      let refreshed = false;
+      let hasFreshRequests = false;
 
       try {
         const [uSnap, tSnap, cSnap, mSnap, rSnap] = await Promise.all([
@@ -1631,7 +1648,11 @@ footer {
         tournaments = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         clubs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        approvedRequests = rSnap ? rSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+        if (rSnap) {
+          approvedRequests = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          hasFreshRequests = true;
+        }
+        refreshed = true;
       } catch (_) {}
 
       applyUsersToState(users);
@@ -1640,18 +1661,23 @@ footer {
       renderTournaments();
       renderClubsSection(clubs, members, users.length, tournaments.length);
 
-      try {
-        await buildAutoRatingFromAchievements();
-      } catch (_) {}
+      if (hasFreshRequests || !cached?.rating?.length) {
+        try {
+          await buildAutoRatingFromAchievements();
+        } catch (_) {}
+      }
       renderRating();
 
-      writePublicCache({
-        users,
-        tournaments,
-        clubs,
-        members,
-        rating: autoRatingCache
-      });
+      if (refreshed) {
+        writePublicCache({
+          users,
+          tournaments,
+          clubs,
+          members,
+          approvedRequests,
+          rating: autoRatingCache
+        });
+      }
     }
 
     document.getElementById("addClubForm")?.addEventListener("submit", async (e) => {
