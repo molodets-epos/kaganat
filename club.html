@@ -117,21 +117,23 @@
         club = { id: snap.id, ...snap.data() };
       }
 
-      const [mSnap, uSnap] = await Promise.all([
-        getDocs(query(collection(db, "clubMembers"), where("clubId", "==", club.id), where("status", "==", "approved"))),
-        getDocs(collection(db, "users"))
-      ]);
-
-      const usersMap = {};
-      uSnap.docs.forEach(d => { usersMap[d.id] = d.data(); });
+      const mSnap = await getDocs(query(collection(db, "clubMembers"), where("clubId", "==", club.id), where("status", "==", "approved")));
 
       const members = mSnap.docs
         .map(d => ({ id: d.id, ...d.data() }))
         .map(m => {
           const uid = m.uid || m.id;
-          return { uid, name: fmtName(usersMap[uid] || m) };
+          return { uid, name: fmtName(m) };
         })
         .sort((a, b) => a.name.localeCompare(b.name, "ky"));
+
+      const membersNeedingName = members.filter(m => m.name === "Дебатчы");
+      await Promise.all(membersNeedingName.map(async member => {
+        try {
+          const userSnap = await getDoc(doc(db, "users", member.uid));
+          if (userSnap.exists()) member.name = fmtName(userSnap.data());
+        } catch (_) {}
+      }));
 
       const membersHtml = members.length
         ? `<ul>${members.map(m => `<li><a class="user-link" href="profile.html?uid=${encodeURIComponent(m.uid)}">${esc(m.name)}</a></li>`).join("")}</ul>`
