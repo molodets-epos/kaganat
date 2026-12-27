@@ -458,11 +458,10 @@
       }
 
       try {
-        const [userSnap, memberSnap, achSnap, reqSnap, ratingsSnap] = await Promise.all([
+        const [userSnap, memberSnap, achSnap, ratingsSnap] = await Promise.all([
           getDoc(doc(db, "users", targetUid)),
           getDoc(doc(db, "clubMembers", targetUid)),
           getDocs(collection(db, "users", targetUid, "achievements")),
-          getDocs(collection(db, "achievementRequests")),
           getDocs(query(collection(db, "ratings"), where("uid", "==", targetUid)))
         ]);
 
@@ -489,6 +488,21 @@
         profClub.textContent = `Клуб: ${clubDisplay}`;
         profLeague.textContent = `Лига: ${uData.league || "Кыргыз лигасы"}`;
         profRole.textContent = `Роль: ${uData.role || "Спикер"}`;
+        achList.innerHTML = `<div class="meta">Жетишкендиктер жүктөлүүдө...</div>`;
+        loadingBox.style.display = "none";
+        contentBox.style.display = "block";
+
+        const requestQueries = [
+          query(collection(db, "achievementRequests"), where("uid", "==", targetUid))
+        ];
+        if (targetEmail) {
+          requestQueries.push(query(collection(db, "achievementRequests"), where("email", "==", targetEmail)));
+        }
+        if (targetNameKey) {
+          requestQueries.push(query(collection(db, "achievementRequests"), where("nameKey", "==", targetNameKey)));
+          requestQueries.push(query(collection(db, "achievementRequests"), where("fullName", "==", fullName)));
+        }
+        const requestSnaps = await Promise.all(requestQueries.map(q => getDocs(q).catch(() => null)));
 
         if (!ratingsSnap.empty) {
           const totalPts = ratingsSnap.docs.reduce((sum, d) => sum + Number(d.data().points || 0), 0);
@@ -497,7 +511,9 @@
         }
 
         const subItems = achSnap.docs.map(d => ({ source: "sub", id: d.id, ...d.data() }));
-        const reqItems = reqSnap.docs
+        const requestDocs = new Map();
+        requestSnaps.forEach(snap => snap?.docs.forEach(d => requestDocs.set(d.id, d)));
+        const reqItems = Array.from(requestDocs.values())
           .map(d => ({ source: "requests", id: d.id, ...d.data() }))
           .filter(r => {
             if (r.status && String(r.status).trim().toLowerCase() !== "approved") return false;
