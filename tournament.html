@@ -219,12 +219,75 @@ footer, .site-footer { background: #e5eaee !important; color: #68778a !important
   .hero::after, .hero-card::after, .hero-cab::after { right: 3%; opacity: 0.65; }
   section.hero { margin: 0.85rem 0.75rem 0; padding: 1.7rem 1.2rem !important; }
 }
+/* Atlas contrast and Orkhon wordmark refinements */
+section.hero h1, section.hero h1 span, .hero h1, .hero h1 span, .hero-title {
+  color: #26374a !important;
+  text-shadow: none !important;
+}
+.pv-val, .pv-row .pv-val, .profile-view .pv-val,
+.notif-name, .user-plain, #regEmailLabel {
+  color: #26374a !important;
+}
+table td, .table-wrap td, tbody td {
+  color: #26374a !important;
+  background: transparent !important;
+}
+td[style*="--gold"] { color: #48658f !important; }
+.runic-brand {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-family: "Noto Sans Old Turkic", "Segoe UI Historic", "Noto Sans Symbols 2", "Arial Unicode MS", serif !important;
+  font-size: 1.32rem !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.045em !important;
+  color: #48658f !important;
+}
+.runic-hero {
+  display: inline-block;
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: left;
+  font-family: "Noto Sans Old Turkic", "Segoe UI Historic", "Noto Sans Symbols 2", "Arial Unicode MS", serif !important;
+  font-size: clamp(2.8rem, 5.4vw, 4.3rem) !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.065em !important;
+  color: #26374a !important;
+  text-shadow: none !important;
+}
+.btn-gold, .btn-gold:hover, .tab-btn.active, .tab-btn:hover,
+a[href*="cabinet"], .cabinet-btn, #authBar a, #authBar button,
+#authBar .btn, .auth-bar .btn-gold, .auth-bar .btn-outline,
+#authBar .btn-crimson {
+  background: #48658f !important;
+  border-color: #48658f !important;
+  color: #fff !important;
+}
+a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
+.btn-gold:hover, .tab-btn.active:hover {
+  background: #3d5679 !important;
+  border-color: #3d5679 !important;
+}
+.logo-wrap img, header .brand img, .hero-card img {
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  mix-blend-mode: multiply;
+}
+@media (max-width: 760px) {
+  .runic-hero { font-size: clamp(2.5rem, 10vw, 3.3rem) !important; }
+  .runic-brand { font-size: 1.2rem !important; }
+}
 </style>
 </head>
 <body>
   <header>
     <nav class="nav">
-      <a class="brand" href="index.html">КАГАНАТ</a>
+      <a class="brand runic-brand" href="index.html" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</a>
       <div class="nav-links">
         <a href="index.html">Башкы бет</a>
         <a href="rating.html">Рейтинг</a>
