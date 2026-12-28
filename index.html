@@ -9,41 +9,41 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-          :root {
-  --bg-dark: #070b14;
-  --bg-section: #070b14;
-  --surface: rgba(15, 23, 42, 0.88);
-  --gold: #f4c44e;
-  --gold-bright: #ffe08a;
-  --crimson: #dc2626;
-  --crimson-glow: rgba(220, 38, 38, 0.24);
-  --royal-glow: rgba(37, 99, 235, 0.24);
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --border: rgba(244, 196, 78, 0.22);
-  --border-strong: rgba(244, 196, 78, 0.5);
-}
+    :root {
+      --bg-dark: #070b14;
+      --bg-section: #070b14;
+      --surface: rgba(15, 23, 42, 0.88);
+      --gold: #f4c44e;
+      --gold-bright: #ffe08a;
+      --crimson: #dc2626;
+      --crimson-glow: rgba(220, 38, 38, 0.24);
+      --royal-glow: rgba(37, 99, 235, 0.24);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(244, 196, 78, 0.22);
+      --border-strong: rgba(244, 196, 78, 0.5);
+    }
 
-      * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-      body {
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
-        background-color: var(--bg-dark);
-        color: var(--text-main);
-        line-height: 1.65;
-        overflow-x: hidden;
-        -webkit-font-smoothing: antialiased;
-      }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
 
-      h1, h2, h3, .brand-font {
-        font-family: 'Manrope', 'Inter', system-ui, sans-serif;
-        letter-spacing: -0.02em;
-      }
-
+    h1, h2, h3, .brand-font {
+      font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
 
     header {
       position: sticky;
       top: 0;
+      z-index: 50;
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
@@ -246,19 +246,6 @@
     td { padding: 0.95rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
     tr:last-child td { border-bottom: none; }
 
-    .archive-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.9rem;
-    }
-
     .org-box {
       background: #111A2E;
       border: 1px solid var(--border-strong);
@@ -364,355 +351,282 @@
     @media (max-width: 520px) {
       .name-row { grid-template-columns: 1fr; }
     }
-    html, body {
-  background-color: #070b14 !important;
-  background-image:
-    radial-gradient(ellipse 900px 620px at 14% 18%, rgba(37, 99, 235, 0.22), transparent 65%),
-    radial-gradient(ellipse 860px 600px at 90% 22%, rgba(220, 38, 38, 0.20), transparent 65%),
-    linear-gradient(180deg, #070b14 0%, #090f1d 55%, #070b14 100%) !important;
-  background-attachment: fixed !important;
-  color: #f8fafc !important;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif !important;
-}
 
-h1, h2, h3, .brand-font, .logo-title {
-  font-family: 'Manrope', 'Inter', system-ui, sans-serif !important;
-  letter-spacing: -0.02em;
-}
-
-section,
-section:nth-of-type(odd),
-section:nth-of-type(even),
-.hero,
-header.hero {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-header, .navbar, nav {
-  background: rgba(7, 11, 20, 0.92) !important;
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(244, 196, 78, 0.18) !important;
-}
-
-header a, .navbar a, nav a, .nav-links a {
-  color: #f8fafc !important;
-  opacity: 1 !important;
-}
-
-header a:hover, .nav-links a:hover {
-  color: #f4c44e !important;
-}
-
-#authBar a,
-#authBar button,
-#authBar .btn,
-a[href*="cabinet"],
-.cabinet-btn {
-  background: #f4c44e !important;
-  color: #070b14 !important;
-  border: 1px solid #f4c44e !important;
-  font-weight: 700 !important;
-  opacity: 1 !important;
-}
-
-.hero h1, .hero h1 span, .hero-title, section.hero h1 {
-  color: #f8fafc !important;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
-}
-
-.card,
-.admin-panel,
-.table-wrap,
-.archive-item,
-.org-box {
-  background: rgba(15, 23, 42, 0.88) !important;
-  border: 1px solid rgba(244, 196, 78, 0.24) !important;
-  color: #f8fafc !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35) !important;
-}
-
-table, th, td {
-  background: rgba(15, 23, 42, 0.88) !important;
-  color: #f8fafc !important;
-  border-color: rgba(244, 196, 78, 0.16) !important;
-}
-
-input, select, textarea {
-  background: rgba(7, 11, 20, 0.9) !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(244, 196, 78, 0.32) !important;
-}
-
-footer {
-  background: #050810 !important;
-  color: #94a3b8 !important;
-  border-top: 1px solid rgba(244, 196, 78, 0.18) !important;
-}
     .hero-subtitle,
-.hero p {
-  font-size: clamp(1.08rem, 1.45vw, 1.32rem) !important;
-  line-height: 1.6 !important;
-  max-width: 58ch;
-}
+    .hero p {
+      font-size: clamp(1.08rem, 1.45vw, 1.32rem) !important;
+      line-height: 1.6 !important;
+      max-width: 58ch;
+    }
 
+    /* Сдержанный атлас: визуальные стили */
+    :root {
+      --bg-dark: #e3e8ed !important;
+      --bg-section: #e9edf1 !important;
+      --bg: #e3e8ed !important;
+      --page: #e3e8ed !important;
+      --surface: #edf1f4 !important;
+      --panel: #f5f7f8 !important;
+      --panel-2: #dce3e9 !important;
+      --panel2: #dce3e9 !important;
+      --card: #f7f9fa !important;
+      --text-main: #26374a !important;
+      --text: #26374a !important;
+      --ink: #26374a !important;
+      --muted: #68778a !important;
+      --text-muted: #68778a !important;
+      --gold: #ac8951 !important;
+      --gold-bright: #b69861 !important;
+      --accent: #48658f !important;
+      --accent2: #7890b0 !important;
+      --border: #cbd4de !important;
+      --line: #cbd4de !important;
+      --border-strong: rgba(72, 101, 143, 0.28) !important;
+    }
+    html { background: #e3e8ed !important; }
+    body {
+      background:
+        radial-gradient(circle at 91% 3%, rgba(72, 101, 143, 0.055) 0 1px, transparent 1.5px) 0 0 / 22px 22px,
+        radial-gradient(ellipse at 88% 2%, rgba(72, 101, 143, 0.07), transparent 39%),
+        linear-gradient(145deg, #e8edf1, #dfe5eb) !important;
+      background-attachment: fixed !important;
+      color: #26374a !important;
+    }
+    header, .site-header {
+      background: rgba(237, 241, 244, 0.96) !important;
+      border-bottom: 1px solid #cbd4de !important;
+      box-shadow: 0 7px 24px rgba(36, 51, 69, 0.045) !important;
+      backdrop-filter: blur(14px);
+    }
+    header nav, header nav ul { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+    header nav a, .nav a, .nav-links a, nav a {
+      display: inline-block;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid #cbd4de !important;
+      border-radius: 10px;
+      background: #f4f6f7 !important;
+      color: #344960 !important;
+    }
+    header a, .site-header a, .brand, .logo-title { color: #48658f !important; }
+    header nav a.active, .nav a.active, .nav-links a.active, nav a.active {
+      background: #dce4eb !important;
+      border-color: #b9c6d4 !important;
+      color: #405d86 !important;
+    }
+    header nav a:hover, .nav a:hover, .nav-links a:hover, nav a:hover {
+      background: #e5eaee !important;
+      border-color: #aebdce !important;
+      color: #405d86 !important;
+    }
+    h1, h2, h3, h4, h5 { color: #26374a !important; }
+    .hero, .hero-card, .hero-cab {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(108deg, rgba(249, 250, 250, 0.98) 10%, rgba(234, 239, 243, 0.98) 100%) !important;
+      border: 1px solid #cbd4de !important;
+      box-shadow: 0 12px 32px rgba(44, 62, 82, 0.065) !important;
+    }
+    .hero::before, .hero-card::before, .hero-cab::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      width: 290px;
+      height: 290px;
+      right: 5%;
+      top: -26%;
+      border: 1px solid rgba(72, 101, 143, 0.17);
+      border-radius: 50%;
+      box-shadow: 0 0 0 25px rgba(172, 137, 81, 0.045), 0 0 0 57px rgba(72, 101, 143, 0.035);
+      pointer-events: none;
+    }
+    .hero::after, .hero-card::after, .hero-cab::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      width: 112px;
+      height: 112px;
+      right: 13%;
+      top: 27%;
+      border: 1px solid rgba(172, 137, 81, 0.25);
+      border-radius: 17px;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .hero > *, .hero-card > *, .hero-cab > * { position: relative; z-index: 1; }
+    .hero h1, .hero-card h1, .hero h2 { color: #26374a !important; text-shadow: none !important; }
+    .hero p, .hero-subtitle, .meta, .meta-lines, .members, .empty, .kpi-lbl, .stat-label, .field-hint, .ach-sub, .pv-lbl { color: #68778a !important; }
+    .hero h1 span, .hero-title, .kpi-val, .stat-num, .stat strong { color: #48658f !important; }
+    .section-tag { color: #9b7c49 !important; background: transparent !important; border: 0 !important; }
+    .card, .box, .panel, .kpi, .stat, .table-wrap, .admin-box, .admin-panel, .org-box, .winners-box, .step-box, .profile-view, .notif-popover, .modal {
+      background: linear-gradient(150deg, #f8f9f9, #edf1f4) !important;
+      color: #26374a !important;
+      border: 1px solid #cbd4de !important;
+      box-shadow: 0 8px 24px rgba(36, 51, 69, 0.055) !important;
+    }
+    .stat, .kpi { position: relative; }
+    .stat::after, .kpi::after {
+      content: "";
+      position: absolute;
+      top: 11px;
+      right: 12px;
+      width: 14px;
+      height: 14px;
+      border: 1px solid rgba(172, 137, 81, 0.32);
+      border-radius: 3px;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .ach-item, .admin-row, .notif-item, .meta-row, .pv-row {
+      background: #e9edf1 !important;
+      color: #26374a !important;
+      border-color: #cbd4de !important;
+    }
+    .section-alt {
+      background-color: #e7ecf0 !important;
+      background-image: repeating-linear-gradient(135deg, transparent 0 37px, rgba(72, 101, 143, 0.028) 38px 39px) !important;
+      border-color: #cbd4de !important;
+    }
+    .btn, .btn-outline, .tab-btn, .btn-sm.btn-outline, .btn-outline.btn-sm, .link-btn {
+      background: #f4f6f7 !important;
+      border: 1px solid #c5cfda !important;
+      color: #344960 !important;
+      box-shadow: 0 2px 8px rgba(36, 51, 69, 0.045) !important;
+    }
+    .btn:hover, .btn-outline:hover, .tab-btn:hover, .link-btn:hover {
+      background: #e6ebef !important;
+      border-color: #aebdce !important;
+    }
+    .btn-gold, .tab-btn.active, .tab-btn:hover {
+      background: #48658f !important;
+      border: 1px solid #48658f !important;
+      color: #fff !important;
+    }
+    .btn-crimson, .act-reject { background: #a96f63 !important; border-color: #a96f63 !important; color: #fff !important; }
+    .act-approve { background: #6f9085 !important; border-color: #6f9085 !important; color: #fff !important; }
+    .badge, .ach-badge { background: #e3eaf0 !important; border: 1px solid #cbd6df !important; color: #4b668d !important; }
+    .pending-tag { background: #eee9df !important; border: 1px solid #d9cfba !important; color: #8d7448 !important; }
+    a, .back, .user-link { color: #48658f !important; }
+    a:hover, .back:hover, .user-link:hover { color: #344d71 !important; }
+    input, select, textarea, .input, .winner-input {
+      background: #f8f9f9 !important;
+      color: #26374a !important;
+      border: 1px solid #cbd4de !important;
+      box-shadow: inset 0 1px 2px rgba(36, 51, 69, 0.025) !important;
+    }
+    input::placeholder, textarea::placeholder { color: #8995a4 !important; }
+    input:focus, select:focus, textarea:focus { border-color: #7890b0 !important; outline: 3px solid rgba(72, 101, 143, 0.12) !important; }
+    option { background: #f8f9f9 !important; color: #26374a !important; }
+    table { color: #26374a !important; }
+    th { background: #e2e8ed !important; color: #4b668d !important; border-color: #cbd4de !important; }
+    td, th { border-color: #d2d9e0 !important; }
+    tbody tr:nth-child(even) { background: #f0f3f5 !important; }
+    tbody tr:hover { background: #e5ebf0 !important; }
+    .notif-popover, .modal, .panel h2, .box h2, .notif-name, .modal h2, .modal h3 { color: #26374a !important; }
+    #cabinetLoader { background: #e3e8ed !important; color: #48658f !important; }
+    footer, .site-footer { background: #e5eaee !important; color: #68778a !important; border-color: #cbd4de !important; }
+    @media (max-width: 760px) {
+      .hero, .hero-card, .hero-cab { background: linear-gradient(135deg, #f8f9f9, #e9eef2) !important; }
+      .hero::before, .hero-card::before, .hero-cab::before { right: -33%; opacity: 0.7; }
+      .hero::after, .hero-card::after, .hero-cab::after { right: 3%; opacity: 0.65; }
+      section.hero { margin: 0.85rem 0.75rem 0; padding: 1.7rem 1.2rem !important; }
+    }
 
-/* Сдержанный атлас: визуальные стили */
-:root {
-  --bg-dark: #e3e8ed !important;
-  --bg-section: #e9edf1 !important;
-  --bg: #e3e8ed !important;
-  --page: #e3e8ed !important;
-  --surface: #edf1f4 !important;
-  --panel: #f5f7f8 !important;
-  --panel-2: #dce3e9 !important;
-  --panel2: #dce3e9 !important;
-  --card: #f7f9fa !important;
-  --text-main: #26374a !important;
-  --text: #26374a !important;
-  --ink: #26374a !important;
-  --muted: #68778a !important;
-  --text-muted: #68778a !important;
-  --gold: #ac8951 !important;
-  --gold-bright: #b69861 !important;
-  --accent: #48658f !important;
-  --accent2: #7890b0 !important;
-  --border: #cbd4de !important;
-  --line: #cbd4de !important;
-  --border-strong: rgba(72, 101, 143, 0.28) !important;
-}
-html { background: #e3e8ed !important; }
-body {
-  background:
-    radial-gradient(circle at 91% 3%, rgba(72, 101, 143, 0.055) 0 1px, transparent 1.5px) 0 0 / 22px 22px,
-    radial-gradient(ellipse at 88% 2%, rgba(72, 101, 143, 0.07), transparent 39%),
-    linear-gradient(145deg, #e8edf1, #dfe5eb) !important;
-  background-attachment: fixed !important;
-  color: #26374a !important;
-}
-header, .site-header {
-  background: rgba(237, 241, 244, 0.96) !important;
-  border-bottom: 1px solid #cbd4de !important;
-  box-shadow: 0 7px 24px rgba(36, 51, 69, 0.045) !important;
-  backdrop-filter: blur(14px);
-}
-header nav, header nav ul { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-header nav a, .nav a, .nav-links a, nav a {
-  display: inline-block;
-  padding: 0.55rem 0.85rem;
-  border: 1px solid #cbd4de !important;
-  border-radius: 10px;
-  background: #f4f6f7 !important;
-  color: #344960 !important;
-}
-header a, .site-header a, .brand, .logo-title { color: #48658f !important; }
-header nav a.active, .nav a.active, .nav-links a.active, nav a.active {
-  background: #dce4eb !important;
-  border-color: #b9c6d4 !important;
-  color: #405d86 !important;
-}
-header nav a:hover, .nav a:hover, .nav-links a:hover, nav a:hover {
-  background: #e5eaee !important;
-  border-color: #aebdce !important;
-  color: #405d86 !important;
-}
-h1, h2, h3, h4, h5 { color: #26374a !important; }
-.hero, .hero-card, .hero-cab {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: linear-gradient(108deg, rgba(249, 250, 250, 0.98) 10%, rgba(234, 239, 243, 0.98) 100%) !important;
-  border: 1px solid #cbd4de !important;
-  box-shadow: 0 12px 32px rgba(44, 62, 82, 0.065) !important;
-}
-.hero::before, .hero-card::before, .hero-cab::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  width: 290px;
-  height: 290px;
-  right: 5%;
-  top: -26%;
-  border: 1px solid rgba(72, 101, 143, 0.17);
-  border-radius: 50%;
-  box-shadow: 0 0 0 25px rgba(172, 137, 81, 0.045), 0 0 0 57px rgba(72, 101, 143, 0.035);
-  pointer-events: none;
-}
-.hero::after, .hero-card::after, .hero-cab::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  width: 112px;
-  height: 112px;
-  right: 13%;
-  top: 27%;
-  border: 1px solid rgba(172, 137, 81, 0.25);
-  border-radius: 17px;
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-.hero > *, .hero-card > *, .hero-cab > * { position: relative; z-index: 1; }
-.hero h1, .hero-card h1, .hero h2 { color: #26374a !important; text-shadow: none !important; }
-.hero p, .hero-subtitle, .meta, .meta-lines, .members, .empty, .kpi-lbl, .stat-label, .field-hint, .ach-sub, .pv-lbl { color: #68778a !important; }
-.hero h1 span, .hero-title, .kpi-val, .stat-num, .stat strong { color: #48658f !important; }
-.section-tag { color: #9b7c49 !important; background: transparent !important; border: 0 !important; }
-.card, .box, .panel, .kpi, .stat, .table-wrap, .admin-box, .admin-panel, .org-box, .winners-box, .step-box, .profile-view, .notif-popover, .modal {
-  background: linear-gradient(150deg, #f8f9f9, #edf1f4) !important;
-  color: #26374a !important;
-  border: 1px solid #cbd4de !important;
-  box-shadow: 0 8px 24px rgba(36, 51, 69, 0.055) !important;
-}
-.stat, .kpi { position: relative; }
-.stat::after, .kpi::after {
-  content: "";
-  position: absolute;
-  top: 11px;
-  right: 12px;
-  width: 14px;
-  height: 14px;
-  border: 1px solid rgba(172, 137, 81, 0.32);
-  border-radius: 3px;
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-.ach-item, .admin-row, .notif-item, .meta-row, .pv-row {
-  background: #e9edf1 !important;
-  color: #26374a !important;
-  border-color: #cbd4de !important;
-}
-.section-alt {
-  background-color: #e7ecf0 !important;
-  background-image: repeating-linear-gradient(135deg, transparent 0 37px, rgba(72, 101, 143, 0.028) 38px 39px) !important;
-  border-color: #cbd4de !important;
-}
-.btn, .btn-outline, .tab-btn, .btn-sm.btn-outline, .btn-outline.btn-sm, .link-btn {
-  background: #f4f6f7 !important;
-  border: 1px solid #c5cfda !important;
-  color: #344960 !important;
-  box-shadow: 0 2px 8px rgba(36, 51, 69, 0.045) !important;
-}
-.btn:hover, .btn-outline:hover, .tab-btn:hover, .link-btn:hover {
-  background: #e6ebef !important;
-  border-color: #aebdce !important;
-}
-.btn-gold, .tab-btn.active, .tab-btn:hover {
-  background: #48658f !important;
-  border: 1px solid #48658f !important;
-  color: #fff !important;
-}
-.btn-crimson, .act-reject { background: #a96f63 !important; border-color: #a96f63 !important; color: #fff !important; }
-.act-approve { background: #6f9085 !important; border-color: #6f9085 !important; color: #fff !important; }
-.badge, .ach-badge { background: #e3eaf0 !important; border: 1px solid #cbd6df !important; color: #4b668d !important; }
-.pending-tag { background: #eee9df !important; border: 1px solid #d9cfba !important; color: #8d7448 !important; }
-a, .back, .user-link { color: #48658f !important; }
-a:hover, .back:hover, .user-link:hover { color: #344d71 !important; }
-input, select, textarea, .input, .winner-input {
-  background: #f8f9f9 !important;
-  color: #26374a !important;
-  border: 1px solid #cbd4de !important;
-  box-shadow: inset 0 1px 2px rgba(36, 51, 69, 0.025) !important;
-}
-input::placeholder, textarea::placeholder { color: #8995a4 !important; }
-input:focus, select:focus, textarea:focus { border-color: #7890b0 !important; outline: 3px solid rgba(72, 101, 143, 0.12) !important; }
-option { background: #f8f9f9 !important; color: #26374a !important; }
-table { color: #26374a !important; }
-th { background: #e2e8ed !important; color: #4b668d !important; border-color: #cbd4de !important; }
-td, th { border-color: #d2d9e0 !important; }
-tbody tr:nth-child(even) { background: #f0f3f5 !important; }
-tbody tr:hover { background: #e5ebf0 !important; }
-.notif-popover, .modal, .panel h2, .box h2, .notif-name, .modal h2, .modal h3 { color: #26374a !important; }
-#cabinetLoader { background: #e3e8ed !important; color: #48658f !important; }
-footer, .site-footer { background: #e5eaee !important; color: #68778a !important; border-color: #cbd4de !important; }
-@media (max-width: 760px) {
-  .hero, .hero-card, .hero-cab { background: linear-gradient(135deg, #f8f9f9, #e9eef2) !important; }
-  .hero::before, .hero-card::before, .hero-cab::before { right: -33%; opacity: 0.7; }
-  .hero::after, .hero-card::after, .hero-cab::after { right: 3%; opacity: 0.65; }
-  section.hero { margin: 0.85rem 0.75rem 0; padding: 1.7rem 1.2rem !important; }
-}
-/* Atlas contrast and Orkhon wordmark refinements */
-section.hero h1, section.hero h1 span, .hero h1, .hero h1 span, .hero-title {
-  color: #26374a !important;
-  text-shadow: none !important;
-}
-.pv-val, .pv-row .pv-val, .profile-view .pv-val,
-.notif-name, .user-plain, #regEmailLabel {
-  color: #26374a !important;
-}
-table td, .table-wrap td, tbody td {
-  color: #26374a !important;
-  background: transparent !important;
-}
-td[style*="--gold"] { color: #48658f !important; }
-.runic-brand {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  direction: rtl;
-  unicode-bidi: isolate;
-  font-family: "Noto Sans Old Turkic", "Segoe UI Historic", "Noto Sans Symbols 2", "Arial Unicode MS", serif !important;
-  font-size: 1.32rem !important;
-  font-weight: 700 !important;
-  line-height: 1.15 !important;
-  letter-spacing: 0.045em !important;
-  color: #48658f !important;
-}
-.runic-hero {
-  display: inline-block;
-  direction: rtl;
-  unicode-bidi: isolate;
-  text-align: left;
-  font-family: "Noto Sans Old Turkic", "Segoe UI Historic", "Noto Sans Symbols 2", "Arial Unicode MS", serif !important;
-  font-size: clamp(2.8rem, 5.4vw, 4.3rem) !important;
-  line-height: 1.25 !important;
-  letter-spacing: 0.065em !important;
-  color: #26374a !important;
-  text-shadow: none !important;
-}
-.btn-gold, .btn-gold:hover, .tab-btn.active, .tab-btn:hover,
-a[href*="cabinet"], .cabinet-btn, #authBar a, #authBar button,
-#authBar .btn, .auth-bar .btn-gold, .auth-bar .btn-outline,
-#authBar .btn-crimson {
-  background: #48658f !important;
-  border-color: #48658f !important;
-  color: #fff !important;
-}
-a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
-.btn-gold:hover, .tab-btn.active:hover {
-  background: #3d5679 !important;
-  border-color: #3d5679 !important;
-}
-.logo-wrap img, header .brand img, .hero-card img {
-  background: transparent !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
-  box-shadow: none !important;
-  mix-blend-mode: multiply;
-}
-@media (max-width: 760px) {
-  .runic-hero { font-size: clamp(2.5rem, 10vw, 3.3rem) !important; }
-  .runic-brand { font-size: 1.2rem !important; }
-}
-</style>
+    /* Кириллица в орхоно-енисейском стиле (SVG-дисплей для КАГАНАТ) */
+    .kaganat-wordmark-svg {
+      display: block;
+      fill: currentColor;
+      shape-rendering: geometricPrecision;
+    }
+    .kaganat-brand-wordmark {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      color: #26374a;
+    }
+    .kaganat-brand-wordmark .kaganat-wordmark-svg {
+      height: 22px;
+      width: auto;
+    }
+    .kaganat-hero-wordmark {
+      display: block;
+      color: #26374a;
+      margin-bottom: 1.15rem;
+    }
+    .kaganat-hero-wordmark .kaganat-wordmark-svg {
+      height: clamp(46px, 6.2vw, 72px);
+      width: auto;
+      max-width: 100%;
+    }
+    .btn-gold, .btn-gold:hover, .tab-btn.active, .tab-btn:hover,
+    a[href*="cabinet"], .cabinet-btn, #authBar a, #authBar button,
+    #authBar .btn, .auth-bar .btn-gold, .auth-bar .btn-outline,
+    #authBar .btn-crimson {
+      background: #48658f !important;
+      border-color: #48658f !important;
+      color: #fff !important;
+    }
+    a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
+    .btn-gold:hover, .tab-btn.active:hover {
+      background: #3d5679 !important;
+      border-color: #3d5679 !important;
+    }
+    .logo-wrap img, header .brand img, .hero-card img {
+      background: transparent !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      mix-blend-mode: multiply;
+    }
+  </style>
 </head>
 <body>
 
+  <svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true">
+    <symbol id="kaganat-cyrillic-orkhon" viewBox="0 0 640 96">
+      <!-- К (угловатые рунические штрихи) -->
+      <path d="M24 14 H44 V42 L84 14 H108 L63 46 L110 82 H85 L44 51 V82 H24 Z" />
+      <!-- А (резкий енисейский треугольник с перекладиной) -->
+      <path d="M162 14 H184 L228 82 H205 L195 66 H151 L141 82 H119 Z M161 50 H185 L173 30 Z" />
+      <!-- Г (рунический крюк / скоба) -->
+      <path d="M246 14 H304 V31 H266 V82 H246 Z" />
+      <!-- А -->
+      <path d="M362 14 H384 L428 82 H405 L395 66 H351 L341 82 H319 Z M361 50 H385 L373 30 Z" />
+      <!-- Н (строгие вертикали с рунической засечкой) -->
+      <path d="M446 14 H466 V39 H504 V14 H524 V82 H504 V56 H466 V82 H446 Z" />
+      <!-- А -->
+      <path d="M583 14 H605 L640 68 V82 H624 L615 66 H572 L562 82 H542 Z M582 50 H606 L594 30 Z" transform="translate(-8,0) scale(0.96,1)" />
+      <!-- Т (рунический T-образный знак) -->
+      <path d="M594 14 H636 V31 H625 V82 H605 V31 H594 Z" transform="translate(0,0)" />
+    </symbol>
+  </svg>
+
   <header>
     <div class="nav-container">
-      <a href="#" class="logo-wrap">
+      <a href="#" class="logo-wrap" aria-label="КАГАНАТ">
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
-        <span class="logo-title brand-font runic-brand" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</span>
+        <span class="kaganat-brand-wordmark">
+          <svg class="kaganat-wordmark-svg" viewBox="0 0 656 96" role="img" aria-label="КАГАНАТ">
+            <path d="M20 14 H40 V42 L80 14 H104 L59 46 L106 82 H81 L40 51 V82 H20 Z" />
+            <path d="M158 14 H180 L224 82 H201 L191 66 H147 L137 82 H115 Z M157 50 H181 L169 30 Z" />
+            <path d="M242 14 H300 V31 H262 V82 H242 Z" />
+            <path d="M358 14 H380 L424 82 H401 L391 66 H347 L337 82 H315 Z M357 50 H381 L369 30 Z" />
+            <path d="M442 14 H462 V39 H500 V14 H520 V82 H500 V56 H462 V82 H442 Z" />
+            <path d="M570 14 H592 L636 82 H613 L603 66 H559 L549 82 H527 Z M569 50 H593 L581 30 Z" />
+            <path d="M636 14 H676 V31 H666 V82 H646 V31 H636 Z" transform="translate(-24,0)" />
+          </svg>
+        </span>
       </a>
       <nav>
-  <ul>
-    <li><a href="index.html#about">Биз жөнүндө</a></li>
-    <li><a href="index.html#clubs">Клубдар</a></li>
-    <li><a href="rating.html">Рейтинг</a></li>
-    <li><a href="tournaments.html">Турнирлер</a></li>
-    <li><a href="index.html#archive">Архив</a></li>
-    <li><a href="index.html#organize">Турнир уюштуруу</a></li>
-  </ul>
-</nav>
+        <ul>
+          <li><a href="index.html#about">Биз жөнүндө</a></li>
+          <li><a href="index.html#clubs">Клубдар</a></li>
+          <li><a href="rating.html">Рейтинг</a></li>
+          <li><a href="tournaments.html">Турнирлер</a></li>
+          <li><a href="index.html#archive">Архив</a></li>
+          <li><a href="index.html#organize">Турнир уюштуруу</a></li>
+        </ul>
+      </nav>
       <div class="auth-bar" id="authBar">
         <button class="btn btn-sm btn-gold" onclick="openModal('authModal')">Кирүү / Катталуу</button>
       </div>
@@ -722,11 +636,21 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
   <section class="hero">
     <div class="hero-inner">
       <div>
-        <h1 class="runic-hero" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</h1>
+        <div class="kaganat-hero-wordmark">
+          <svg class="kaganat-wordmark-svg" viewBox="0 0 656 96" role="img" aria-label="КАГАНАТ">
+            <path d="M20 14 H40 V42 L80 14 H104 L59 46 L106 82 H81 L40 51 V82 H20 Z" />
+            <path d="M158 14 H180 L224 82 H201 L191 66 H147 L137 82 H115 Z M157 50 H181 L169 30 Z" />
+            <path d="M242 14 H300 V31 H262 V82 H242 Z" />
+            <path d="M358 14 H380 L424 82 H401 L391 66 H347 L337 82 H315 Z M357 50 H381 L369 30 Z" />
+            <path d="M442 14 H462 V39 H500 V14 H520 V82 H500 V56 H462 V82 H442 Z" />
+            <path d="M570 14 H592 L636 82 H613 L603 66 H559 L549 82 H527 Z M569 50 H593 L581 30 Z" />
+            <path d="M636 14 H676 V31 H666 V82 H646 V31 H636 Z" transform="translate(-24,0)" />
+          </svg>
+        </div>
         <p class="hero-subtitle">Кыргызстандагы университет жана мектептердеги кыргыз тилдүү дебаттык клубдарды бириктирген санариптик платформа.</p>
-            <div class="auth-bar hero-cta-center">
-      <a href="#tournaments" class="btn btn-gold">Жакынкы турнирлер</a>
-    </div>
+        <div class="auth-bar hero-cta-center">
+          <a href="#tournaments" class="btn btn-gold">Жакынкы турнирлер</a>
+        </div>
       </div>
       <div class="hero-card">
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
@@ -761,45 +685,45 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
   </section>
 
   <section id="rating">
-          <div class="container">
-        <div class="section-head">
-          <div><span class="section-tag">Жалпы сезондор</span><h2>Рейтинг</h2></div>
-          <div class="filter-tabs">
-            <button class="tab-btn active" onclick="filterRatingMode('speakers', this)">Спикерлер</button>
-            <button class="tab-btn" onclick="filterRatingMode('judges', this)">Калыстар</button>
-          </div>
+    <div class="container">
+      <div class="section-head">
+        <div><span class="section-tag">Жалпы сезондор</span><h2>Рейтинг</h2></div>
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="filterRatingMode('speakers', this)">Спикерлер</button>
+          <button class="tab-btn" onclick="filterRatingMode('judges', this)">Калыстар</button>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead id="ratingHead">
-              <tr>
-                <th>#</th>
-                <th>Дебатчы</th>
-                <th>Клуб</th>
-                <th>Лига</th>
-                <th>🏆 Кубок</th>
-                <th>🎤 Мыкты спикер</th>
-                <th>2-орун</th>
-                <th>3-орун</th>
-              </tr>
-            </thead>
-            <tbody id="ratingBody"></tbody>
-          </table>
-        </div>
-                  <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="ratingHead">
+            <tr>
+              <th>#</th>
+              <th>Дебатчы</th>
+              <th>Клуб</th>
+              <th>Лига</th>
+              <th>🏆 Кубок</th>
+              <th>🎤 Мыкты спикер</th>
+              <th>2-орун</th>
+              <th>3-орун</th>
+            </tr>
+          </thead>
+          <tbody id="ratingBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
         <a href="rating.html" class="btn btn-gold">Толук рейтингди көрүү →</a>
       </div>
-
-      </div>
+    </div>
   </section>
 
   <section id="tournaments">
     <div class="container">
       <div class="section-head"><div><span class="section-tag">Календарь</span><h2>Турнирлер</h2></div></div>
-              <div class="grid-2" id="tournamentsGrid"></div>
-                <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
-          <a href="tournaments.html" class="btn btn-gold">Кеңири маалымат →</a>
-        </div>
+      <div class="grid-2" id="tournamentsGrid"></div>
+      <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
+        <a href="tournaments.html" class="btn btn-gold">Кеңири маалымат →</a>
+      </div>
+    </div>
   </section>
 
   <section id="archive" class="section-alt">
@@ -808,7 +732,6 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       <div id="archiveList"></div>
     </div>
   </section>
-
 
   <section id="organize" class="section-alt">
     <div class="container">
@@ -849,27 +772,27 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
               <input type="url" id="tTabUrl" placeholder="Tabbycat шилтемеси (милдеттүү эмес)" />
             </div>
             <div style="font-size:0.82rem;color:var(--gold-bright);margin-top:0.2rem;">Жеңүүчүлөр (азыр белгисиз болсо бош калтырыңыз):</div>
-        <div class="name-row">
-          <div>
-            <span class="field-lbl">1-орун (Жеңүүчү 1)</span>
-            <input type="text" id="tChamp1" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
-          </div>
-          <div>
-            <span class="field-lbl">1-орун (Жеңүүчү 2)</span>
-            <input type="text" id="tChamp2" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
-          </div>
-        </div>
-        <div class="name-row">
-          <div>
-            <span class="field-lbl">Мыкты спикер</span>
-            <input type="text" id="tBestSpeaker" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
-          </div>
-          <div>
-            <span class="field-lbl">Мыкты калыс</span>
-            <input type="text" id="tBestJudge" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
-          </div>
-        </div>
-        <datalist id="usersDatalist"></datalist>
+            <div class="name-row">
+              <div>
+                <span class="field-lbl">1-орун (Жеңүүчү 1)</span>
+                <input type="text" id="tChamp1" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
+              </div>
+              <div>
+                <span class="field-lbl">1-орун (Жеңүүчү 2)</span>
+                <input type="text" id="tChamp2" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
+              </div>
+            </div>
+            <div class="name-row">
+              <div>
+                <span class="field-lbl">Мыкты спикер</span>
+                <input type="text" id="tBestSpeaker" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
+              </div>
+              <div>
+                <span class="field-lbl">Мыкты калыс</span>
+                <input type="text" id="tBestJudge" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
+              </div>
+            </div>
+            <datalist id="usersDatalist"></datalist>
             <button type="submit" class="btn btn-crimson" id="btnAddTournament">Турнирди каттоо</button>
           </form>
 
@@ -984,10 +907,9 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
     let currentUser = null;
     let isCurrentAdmin = false;
     let currentLeagueFilter = "all";
-    let currentRatingMode = "speakers"; // "speakers" | "judges"
+    let currentRatingMode = "speakers";
     let autoRatingCache = [];
     let verifiedEmail = "";
-    let ratingCache = [];
     let tournamentsCache = [];
     let usersListCache = [];
     let usersById = {};
@@ -1062,18 +984,6 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
 
     function normalizeNameKey(str) {
       return String(str || "").trim().replace(/\s+/g, " ").toLowerCase();
-    }
-
-    function findUserByName(rawName) {
-      const key = normalizeNameKey(rawName);
-      if (!key) return null;
-      if (usersByName[key]) return usersByName[key];
-      const parts = key.split(" ");
-      if (parts.length === 2) {
-        const swapped = `${parts[1]} ${parts[0]}`;
-        if (usersByName[swapped]) return usersByName[swapped];
-      }
-      return null;
     }
 
     function makeProfileLink(uid, displayName, fallbackParams = {}) {
@@ -1550,8 +1460,8 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       for (const row of mapByKey.values()) {
         for (const k of row.seenKeys) {
           const separator = k.lastIndexOf(":");
-          const tourKey = separator > 0 ? k.slice(0, separator) : "";
-          if (tourKey) coveredTours.add(tourKey);
+          const tourKeyStr = separator > 0 ? k.slice(0, separator) : "";
+          if (tourKeyStr) coveredTours.add(tourKeyStr);
         }
       }
 
@@ -1675,7 +1585,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         const w = t.winners || {};
         const winnerLines = [];
 
-                const tYear = String(t.year || "").trim();
+        const tYear = String(t.year || "").trim();
         const tourReqs = approvedReqs.filter(r => {
           if (t.id && r.tournamentId) return r.tournamentId === t.id;
           if (!r.tournamentId && t.name && r.tournament === t.name) {
