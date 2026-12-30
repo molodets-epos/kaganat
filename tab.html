@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="ky" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тэб — КАГАНАТ</title>
+  <link rel="icon" type="image/png" href="https://kaganat.kg/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #e3e8ed;
+      --surface: #edf1f4;
+      --card: #f7f9fa;
+      --text: #26374a;
+      --muted: #68778a;
+      --accent: #48658f;
+      --accent-dark: #385175;
+      --gold: #ac8951;
+      --ok: #3f7c6b;
+      --err: #a95248;
+      --border: #cbd4de;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 91% 3%, rgba(72, 101, 143, 0.055) 0 1px, transparent 1.5px) 0 0 / 22px 22px,
+        radial-gradient(ellipse at 88% 2%, rgba(72, 101, 143, 0.07), transparent 39%),
+        linear-gradient(145deg, #e8edf1, #dfe5eb);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    h1, h2, h3, h4 { font-family: 'Manrope', 'Inter', sans-serif; color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-dark); }
+
+    header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(237, 241, 244, 0.96);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 7px 24px rgba(36, 51, 69, 0.045);
+      backdrop-filter: blur(14px);
+    }
+    .nav-wrap {
+      max-width: 1220px; margin: 0 auto; padding: 0.8rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0.65rem; }
+    .brand img { width: 36px; height: 36px; object-fit: contain; mix-blend-mode: multiply; }
+    .kaganat-wordmark-svg { display: block; height: 20px; width: auto; fill: #26374a; }
+    .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .nav-links a {
+      padding: 0.48rem 0.82rem; border: 1px solid var(--border); border-radius: 10px;
+      background: #f4f6f7; color: #344960; font-size: 0.86rem; font-weight: 600;
+    }
+    .nav-links a:hover, .nav-links a.active { background: #dce4eb; border-color: #aebdce; color: var(--accent); }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+
+    .hero {
+      background: linear-gradient(108deg, rgba(249, 250, 250, 0.98) 10%, rgba(234, 239, 243, 0.98) 100%);
+      border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem 1.7rem;
+      box-shadow: 0 12px 32px rgba(44, 62, 82, 0.065);
+      margin-bottom: 1.25rem;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .tag { color: var(--gold); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+    .hero h1 { font-size: clamp(1.45rem, 3vw, 2.1rem); margin: 0.2rem 0 0.35rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+
+    .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.9rem; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.6rem 1.05rem; border-radius: 10px; border: 1px solid #c5cfda;
+      background: #f4f6f7; color: #344960; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .btn:hover { background: #e6ebef; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); color: #fff; }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-ok:hover { opacity: 0.92; color: #fff; }
+    .btn-err { background: var(--err); border-color: var(--err); color: #fff; }
+    .btn-err:hover { opacity: 0.92; color: #fff; }
+    .btn-sm { padding: 0.38rem 0.72rem; font-size: 0.8rem; border-radius: 8px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 0.22rem 0.62rem; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; background: #e3eaf0; border: 1px solid #cbd6df; color: var(--accent);
+    }
+    .badge-ok { background: #e1f0eb; border-color: #b5d8cc; color: #2b6656; }
+    .badge-warn { background: #f2ece0; border-color: #ddd0b6; color: #8c6d36; }
+    .badge-err { background: #f4e4e2; border-color: #dfc0bc; color: #96453c; }
+
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    .tab-btn {
+      padding: 0.6rem 1.05rem; border-radius: 10px; border: 1px solid var(--border);
+      background: #f4f6f7; color: #344960; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel {
+      background: linear-gradient(150deg, #f8f9f9, #edf1f4);
+      border: 1px solid var(--border); border-radius: 18px; padding: 1.35rem;
+      box-shadow: 0 8px 24px rgba(36, 51, 69, 0.055);
+      margin-bottom: 1.1rem;
+    }
+    .panel h2 { font-size: 1.18rem; margin-bottom: 0.8rem; }
+    .panel h3 { font-size: 0.98rem; margin: 1rem 0 0.55rem; color: var(--accent); }
+
+    .alert {
+      padding: 0.8rem 1rem; border-radius: 12px; font-size: 0.88rem; font-weight: 600;
+      margin-bottom: 0.9rem; border: 1px solid var(--border); background: #e9edf1;
+    }
+    .alert-warn { background: #f4eee1; border-color: #d9c8a3; color: #7a5d28; }
+    .alert-ok { background: #e1f0eb; border-color: #b5d8cc; color: #245c4c; }
+    .alert-err { background: #f4e4e2; border-color: #dfc0bc; color: #8c3d34; }
+
+    .round-pills { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .pill {
+      padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid var(--border);
+      background: #f4f6f7; color: var(--text); font-weight: 700; font-size: 0.83rem; cursor: pointer;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .motion-box {
+      background: #f8f9fa; border: 1px solid var(--border); border-left: 4px solid var(--gold);
+      border-radius: 12px; padding: 0.95rem 1.15rem; margin-bottom: 1rem;
+    }
+    .motion-lbl { font-size: 0.74rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em; }
+    .motion-text { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-top: 0.25rem; }
+    .infoslide-text { font-size: 0.88rem; color: var(--muted); margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px dashed var(--border); }
+
+    .rooms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1rem; }
+    .room-card {
+      background: #f8f9fa; border: 1px solid var(--border); border-radius: 15px; padding: 1.05rem;
+      display: flex; flex-direction: column; gap: 0.7rem;
+    }
+    .room-card.my-room { border: 2px solid var(--accent); box-shadow: 0 0 0 4px rgba(72, 101, 143, 0.12); }
+    .room-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+    .room-venue { font-weight: 800; font-size: 0.96rem; color: var(--accent); }
+    .room-judges { font-size: 0.82rem; color: var(--muted); }
+
+    .pos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    @media (max-width: 520px) { .pos-grid { grid-template-columns: 1fr; } }
+    .pos-box {
+      background: #eef2f5; border: 1px solid #d2dbe3; border-radius: 10px; padding: 0.65rem 0.75rem;
+    }
+    .pos-box.my-team { background: #dde8f3; border-color: var(--accent); }
+    .pos-code { font-size: 0.72rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.04em; }
+    .pos-team { font-weight: 700; font-size: 0.9rem; color: var(--text); margin-top: 0.15rem; }
+    .pos-speakers { font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; }
+    .field { display: grid; gap: 0.3rem; margin-bottom: 0.7rem; }
+    .field label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 0.62rem 0.8rem; border-radius: 9px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      font: inherit; font-size: 0.88rem;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: #7890b0; outline: 3px solid rgba(72, 101, 143, 0.12); }
+
+    .ballot-box {
+      background: #f8f9fa; border: 1px solid var(--border); border-radius: 15px; padding: 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .ballot-row {
+      display: grid; grid-template-columns: 1.2fr 1fr 1fr 0.7fr 0.9fr; gap: 0.6rem; align-items: end;
+      padding: 0.75rem; border-radius: 11px; background: #eef2f5; border: 1px solid #d5dde5; margin-bottom: 0.55rem;
+    }
+    @media (max-width: 820px) { .ballot-row { grid-template-columns: 1fr 1fr; } }
+    .team-sum-pill {
+      padding: 0.55rem 0.65rem; border-radius: 9px; background: #e2e8ed; font-weight: 800;
+      text-align: center; font-size: 0.9rem; color: var(--accent);
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: #f8f9f9; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th { background: #e2e8ed; color: var(--accent); padding: 0.75rem 0.9rem; text-align: left; font-size: 0.78rem; text-transform: uppercase; }
+    td { padding: 0.75rem 0.9rem; border-top: 1px solid #d7dfe7; font-size: 0.88rem; }
+    tbody tr:nth-child(even) { background: #f0f3f5; }
+    tr.break-cut td { border-bottom: 3px dashed var(--gold); }
+
+    .notice { font-size: 0.86rem; font-weight: 600; min-height: 1.2rem; margin-top: 0.4rem; color: var(--accent); }
+    .notice.ok { color: var(--ok); }
+    .notice.err { color: var(--err); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="brand" aria-label="КАГАНАТ">
+        <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
+        <svg class="kaganat-wordmark-svg" viewBox="0 0 680 96" role="img" aria-label="КАГАНАТ">
+          <path d="M18 14 H38 V43 L79 14 H103 L58 47 L105 82 H80 L38 51 V82 H18 Z" />
+          <path d="M152 14 H174 L217 82 H194 L184 66 H142 L132 82 H111 Z M151 50 H175 L163 30 Z" />
+          <path d="M232 14 H290 V31 H252 V82 H232 Z" />
+          <path d="M342 14 H364 L407 82 H384 L374 66 H332 L322 82 H301 Z M341 50 H365 L353 30 Z" />
+          <path d="M422 14 H442 V40 H480 V14 H500 V82 H480 V56 H442 V82 H422 Z" />
+          <path d="M550 14 H572 L615 82 H592 L582 66 H540 L530 82 H509 Z M549 50 H573 L561 30 Z" />
+          <path d="M612 14 H668 V31 H650 V82 H630 V31 H612 Z" />
+        </svg>
+      </a>
+      <nav class="nav-links" id="topNav">
+        <a href="index.html">Башкы бет</a>
+        <a href="tournaments.html">Турнирлер</a>
+        <a href="rating.html">Рейтинг</a>
+        <a href="cabinet.html">Жеке кабинетим</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="loadingBox" class="panel" style="text-align:center;">
+      <p class="meta">Тэб жүктөлүүдө...</p>
+    </div>
+
+    <div id="tabApp" style="display:none;">
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="tag" id="tabTag">БПФ ТЭБ</div>
+            <h1 id="tabTitle">Турнир</h1>
+            <div class="meta" id="tabSub"></div>
+          </div>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <span class="badge" id="tabStatusBadge"></span>
+            <span class="badge badge-warn" id="tabRoleBadge" style="display:none;"></span>
+          </div>
+        </div>
+        <div class="actions">
+          <a href="#" id="linkTournament" class="btn">← Турнир барагы</a>
+          <a href="#" id="linkManage" class="btn btn-primary" style="display:none;">⚙️ Турнирди башкаруу</a>
+          <button type="button" id="btnRefreshTab" class="btn">↻ Жаңыртуу</button>
+        </div>
+      </section>
+
+      <div class="tabs" id="mainTabsBar">
+        <button type="button" class="tab-btn active" data-tab="drawTab">Сетка жана темалар</button>
+        <button type="button" class="tab-btn" data-tab="ballotsTab" id="tabBtnBallots" style="display:none;">Балл киргизүү</button>
+        <button type="button" class="tab-btn" data-tab="adminRoundsTab" id="tabBtnAdminRounds" style="display:none;">Раунддар жана чүчү кулак</button>
+        <button type="button" class="tab-btn" data-tab="standingsTab" id="tabBtnStandings" style="display:none;">Жыйынтык таблицасы</button>
+        <button type="button" class="tab-btn" data-tab="finishTab" id="tabBtnFinish" style="display:none;">Турнирди аяктоо</button>
+      </div>
+
+      <!-- TAB 1: PUBLIC DRAW & MOTIONS -->
+      <section class="tab-panel active" id="drawTab">
+        <div class="panel">
+          <h2>Жарыяланган раунддар (Сетка жана позициялар)</h2>
+          <div id="publicRoundPills" class="round-pills"></div>
+          <div id="publicRoundView"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BALLOTS (JUDGES & MANAGEMENT) -->
+      <section class="tab-panel" id="ballotsTab">
+        <div class="panel">
+          <h2>Балл киргизүү (Протоколдор)</h2>
+          <p class="meta" style="margin-bottom:0.85rem;">
+            Ар бир бөлмөдөн бир гана жыйынтык кабыл алынат. Эгер бөлмөдө бир нече калыс болсо, баллдарды бөлмөнүн <strong>Төрагасы</strong> киргизет. Тандоо раунддарында спикердик упай <strong>68–78</strong> аралыгында болуп, 1-орундун суммасы 2-орундан, 2-орун 3-орундан, 3-орун 4-орундан катуу жогору болушу шарт.
+          </p>
+          <div id="ballotRoundPills" class="round-pills"></div>
+          <div id="ballotRoomsContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MANAGEMENT ROUNDS & DRAW -->
+      <section class="tab-panel" id="adminRoundsTab">
+        <div class="panel">
+          <h2>Турнирдин формат орнотуулары</h2>
+          <div class="grid-3">
+            <div class="field">
+              <label for="cfgPrelims">Тандоо раунддарынын саны</label>
+              <select id="cfgPrelims">
+                <option value="3">3 тандоо раунду (стандарт)</option>
+                <option value="4">4 тандоо раунду</option>
+                <option value="5">5 тандоо раунду</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgBreak">Плей-офф баскычы</label>
+              <select id="cfgBreak">
+                <option value="sf">Жарым финал + Финал (Топ-8)</option>
+                <option value="qf">Чейрек финал + Жарым финал + Финал (Топ-16)</option>
+                <option value="f">Түз Финал (Топ-4)</option>
+              </select>
+            </div>
+            <div class="field" style="align-self:end;">
+              <button type="button" class="btn btn-primary" id="btnSaveCfg">Орнотууну сактоо</button>
+            </div>
+          </div>
+          <div class="notice" id="cfgNotice"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Командалар жана чүчү кулак</h2>
+          <div id="drawSummaryBox"></div>
+          <div class="actions" id="generateActionsBox"></div>
+          <div class="notice" id="drawGenNotice"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Раунддарды түзөтүү жана жарыялоо</h2>
+          <div id="adminRoundPills" class="round-pills"></div>
+          <div id="adminRoundEditor"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: STANDINGS (HIDDEN UNTIL FINISHED FOR NON-MANAGERS) -->
+      <section class="tab-panel" id="standingsTab">
+        <div class="panel">
+          <div id="standingsHiddenBanner" class="alert alert-warn" style="display:none;">
+            🔒 Бул таблица азырынча <strong>жашыруун</strong> — катышуучуларга жана көрүүчүлөргө «Турнир аяктады» басылгандан кийин гана ачылат.
+          </div>
+          <div class="round-pills">
+            <button type="button" class="pill active" data-subtab="teamStandingsBox">Командалык таблица</button>
+            <button type="button" class="pill" data-subtab="speakerStandingsBox">Спикердик таблица (Тандоолор)</button>
+            <button type="button" class="pill" data-subtab="judgeVotesBox" id="pillJudgeVotes" style="display:none;">Мыкты калыс (Добуштар)</button>
+          </div>
+
+          <div id="teamStandingsBox">
+            <div class="table-wrap">
+              <table>
+                <thead id="teamStandingsHead"></thead>
+                <tbody id="teamStandingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="speakerStandingsBox" style="display:none;">
+            <div class="table-wrap">
+              <table>
+                <thead id="speakerStandingsHead"></thead>
+                <tbody id="speakerStandingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="judgeVotesBox" style="display:none;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Калыс</th>
+                    <th>Клуб</th>
+                    <th>Орточо упай (1–10)</th>
+                    <th>Добуштар саны</th>
+                  </tr>
+                </thead>
+                <tbody id="tabJudgeVotesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: FINISH TOURNAMENT -->
+      <section class="tab-panel" id="finishTab">
+        <div class="panel">
+          <h2>Турнирди аяктоо жана рейтингге жөнөтүү</h2>
+          <p class="meta" style="margin-bottom:1rem;">
+            Финалдык раунддун, тандоолордогу мыкты спикердин жана «Мыкты калыс» добуш берүүсүнүн жыйынтыктары автоматтык түрдө төмөнкү талааларга коюлду. Текшерип, «Турнир аяктады» баскычын басыңыз — натыйжалар жалпы рейтингге жана дебатчылардын профилдерине жазылып, жалпы таблица бардыгына ачылат.
+          </p>
+          <div id="finishFormWrap"></div>
+          <div class="notice" id="finishNotice"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      initFirebase, esc, formatUserName, BPF_POSITIONS, BPF_POS_MAP, RANK_TO_POINTS,
+      getTournamentStatus, TOURNAMENT_STATUS_LABELS, canManageTournament,
+      renderManagedTournamentsNav, finalizeTournamentAndSyncRating
+    } from "./kaganat-core.js";
+
+    const { auth, db } = initFirebase();
+    const tourId = new URLSearchParams(location.search).get("id") || "";
+
+    let currentUser = null;
+    let tournament = null;
+    let usersById = {};
+    let teams = [];
+    let teamsById = {};
+    let judges = [];
+    let judgesById = {};
+    let rounds = [];
+    let votes = [];
+
+    let canManage = false;
+    let isAcceptedJudge = false;
+    let myTeamId = "";
+
+    let selectedPublicRoundKey = "";
+    let selectedBallotRoundKey = "";
+    let selectedAdminRoundKey = "";
+
+    document.querySelectorAll("#mainTabsBar .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mainTabsBar .tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("#standingsTab .pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll("#standingsTab .pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        ["teamStandingsBox", "speakerStandingsBox", "judgeVotesBox"].forEach(id => {
+          document.getElementById(id).style.display = id === pill.dataset.subtab ? "block" : "none";
+        });
+      });
+    });
+
+    async function loadData() {
+      const [tSnap, uSnap, teamsSnap, judgesSnap, roundsSnap, votesSnap] = await Promise.all([
+        getDoc(doc(db, "tournaments", tourId)),
+        getDocs(collection(db, "users")),
+        getDocs(query(collection(db, "tournamentTeams"), where("tournamentId", "==", tourId))),
+        getDocs(query(collection(db, "tournamentJudges"), where("tournamentId", "==", tourId))),
+        getDocs(query(collection(db, "tournamentRounds"), where("tournamentId", "==", tourId))),
+        getDocs(query(collection(db, "tournamentJudgeVotes"), where("tournamentId", "==", tourId))).catch(() => null)
+      ]);
+
+      if (!tSnap.exists()) {
+        document.getElementById("loadingBox").innerHTML = `<p class="meta">Турнир табылган жок.</p>`;
+        return false;
+      }
+
+      tournament = { id: tSnap.id, ...tSnap.data() };
+      usersById = Object.fromEntries(uSnap.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+
+      const allTeams = teamsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      teams = allTeams
+        .filter(t => t.status === "approved")
+        .sort((a, b) => (a.isSwing ? 1 : 0) - (b.isSwing ? 1 : 0) || (a.createdAt || 0) - (b.createdAt || 0));
+      teamsById = Object.fromEntries(teams.map(t => [t.id, t]));
+
+      const allJudges = judgesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      judges = allJudges
+        .filter(j => j.status === "accepted")
+        .sort((a, b) => (a.role === "chief" ? -1 : 1) - (b.role === "chief" ? -1 : 1) || (a.fullName || "").localeCompare(b.fullName || "", "ky"));
+      judgesById = Object.fromEntries(judges.map(j => [j.uid, j]));
+
+      rounds = roundsSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.roundNumber || 0) - (b.roundNumber || 0));
+
+      votes = votesSnap ? votesSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+
+      canManage = canManageTournament(tournament, currentUser, allJudges);
+      isAcceptedJudge = Boolean(currentUser && judgesById[currentUser.uid]);
+      const myTeam = currentUser
+        ? teams.find(t => t.captainUid === currentUser.uid || t.partnerUid === currentUser.uid)
+        : null;
+      myTeamId = myTeam ? myTeam.id : "";
+
+      return true;
+    }
+
+    function getSettings() {
+      const s = tournament.tabSettings || {};
+      return {
+        prelimRounds: Number(s.prelimRounds || 3),
+        breakStage: s.breakStage || "sf"
+      };
+    }
+
+    function computeStandings() {
+      const prelimRounds = rounds.filter(r => r.stage === "prelim");
+      const teamStats = new Map();
+      const speakerStats = new Map();
+
+      for (const t of teams) {
+        teamStats.set(t.id, {
+          teamId: t.id,
+          teamName: t.teamName,
+          clubName: t.clubName || "Эркин спикерлер",
+          isSwing: Boolean(t.isSwing),
+          captainUid: t.captainUid || "",
+          captainName: t.captainName || "Спикер 1",
+          partnerUid: t.partnerUid || "",
+          partnerName: t.partnerName || "Спикер 2",
+          roundPoints: {},
+          totalPoints: 0,
+          totalSpeakers: 0,
+          firstPlaces: 0,
+          posHistory: { og: 0, oo: 0, cg: 0, co: 0 },
+          opponents: new Set()
+        });
+
+        if (!t.isSwing) {
+          const sp1Key = t.captainUid || `${t.id}_sp1`;
+          const sp2Key = t.partnerUid || `${t.id}_sp2`;
+          speakerStats.set(sp1Key, {
+            key: sp1Key,
+            uid: t.captainUid || "",
+            name: t.captainName || "Спикер 1",
+            teamId: t.id,
+            teamName: t.teamName,
+            clubName: t.captainClub || t.clubName || "Эркин спикерлер",
+            roundScores: {},
+            total: 0,
+            count: 0
+          });
+          speakerStats.set(sp2Key, {
+            key: sp2Key,
+            uid: t.partnerUid || "",
+            name: t.partnerName || "Спикер 2",
+            teamId: t.id,
+            teamName: t.teamName,
+            clubName: t.partnerClub || t.clubName || "Эркин спикерлер",
+            roundScores: {},
+            total: 0,
+            count: 0
+          });
+        }
+      }
+
+      for (const r of prelimRounds) {
+        for (const room of (r.rooms || [])) {
+          const posTeams = room.positions || {};
+          const roomIds = Object.values(posTeams).filter(Boolean);
+          for (const [posKey, tid] of Object.entries(posTeams)) {
+            const st = teamStats.get(tid);
+            if (!st) continue;
+            st.posHistory[posKey] = (st.posHistory[posKey] || 0) + 1;
+            for (const otherId of roomIds) {
+              if (otherId !== tid) st.opponents.add(otherId);
+            }
+          }
+
+          if (!room.ballot) continue;
+          const ranks = room.ballot.ranks || {};
+          const spScores = room.ballot.speakers || {};
+          for (const pos of BPF_POSITIONS) {
+            const tid = posTeams[pos.key];
+            const st = teamStats.get(tid);
+            if (!st) continue;
+            const rank = Number(ranks[pos.key] || 0);
+            const pts = RANK_TO_POINTS[rank] ?? 0;
+            const pair = Array.isArray(spScores[pos.key]) ? spScores[pos.key] : [0, 0];
+            const s1 = Number(pair[0] || 0);
+            const s2 = Number(pair[1] || 0);
+
+            st.roundPoints[r.roundKey] = pts;
+            st.totalPoints += pts;
+            st.totalSpeakers += (s1 + s2);
+            if (rank === 1) st.firstPlaces += 1;
+
+            if (!st.isSwing) {
+              const tObj = teamsById[tid];
+              const sp1Key = tObj?.captainUid || `${tid}_sp1`;
+              const sp2Key = tObj?.partnerUid || `${tid}_sp2`;
+              if (speakerStats.has(sp1Key) && s1 > 0) {
+                const sp = speakerStats.get(sp1Key);
+                sp.roundScores[r.roundKey] = s1;
+                sp.total += s1;
+                sp.count += 1;
+              }
+              if (speakerStats.has(sp2Key) && s2 > 0) {
+                const sp = speakerStats.get(sp2Key);
+                sp.roundScores[r.roundKey] = s2;
+                sp.total += s2;
+                sp.count += 1;
+              }
+            }
+          }
+        }
+      }
+
+      const teamRankings = Array.from(teamStats.values()).sort((a, b) =>
+        (a.isSwing ? 1 : 0) - (b.isSwing ? 1 : 0) ||
+        (b.totalPoints - a.totalPoints) ||
+        (b.totalSpeakers - a.totalSpeakers) ||
+        (b.firstPlaces - a.firstPlaces) ||
+        a.teamName.localeCompare(b.teamName, "ky")
+      );
+
+      const speakerRankings = Array.from(speakerStats.values())
+        .map(s => ({ ...s, avg: s.count ? s.total / s.count : 0 }))
+        .sort((a, b) => (b.total - a.total) || (b.avg - a.avg) || a.name.localeCompare(b.name, "ky"));
+
+      const jMap = new Map();
+      for (const j of judges) {
+        jMap.set(j.uid, { uid: j.uid, name: j.fullName, club: j.clubName || "Эркин спикерлер", sum: 0, count: 0 });
+      }
+      for (const v of votes) {
+        if (!v.judgeUid) continue;
+        if (!jMap.has(v.judgeUid)) {
+          const u = usersById[v.judgeUid];
+          jMap.set(v.judgeUid, {
+            uid: v.judgeUid,
+            name: v.judgeName || (u ? formatUserName(u) : "Калыс"),
+            club: u?.club || "Эркин спикерлер",
+            sum: 0, count: 0
+          });
+        }
+        const row = jMap.get(v.judgeUid);
+        row.sum += Number(v.score || 0);
+        row.count += 1;
+      }
+      const judgeRankings = Array.from(jMap.values())
+        .map(r => ({ ...r, avg: r.count ? r.sum / r.count : 0 }))
+        .sort((a, b) => (b.avg - a.avg) || (b.count - a.count) || (b.sum - a.sum));
+
+      return { prelimRounds, teamStats, teamRankings, speakerRankings, judgeRankings };
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function clubClashCost(tA, tB) {
+      if (!tA || !tB || tA.isSwing || tB.isSwing) return 0;
+      const cA = (tA.clubId || "free");
+      const cB = (tB.clubId || "free");
+      if (cA === cB) return cA === "free" ? 1 : 10;
+      return 0;
+    }
+
+    function roomCost(group, teamStats) {
+      let cost = 0;
+      for (let i = 0; i < group.length; i++) {
+        for (let j = i + 1; j < group.length; j++) {
+          cost += clubClashCost(group[i], group[j]);
+          const stI = teamStats.get(group[i].id);
+          if (stI && stI.opponents.has(group[j].id)) cost += 50;
+        }
+      }
+      return cost;
+    }
+
+    const PERMS_4 = [
+      [0,1,2,3],[0,1,3,2],[0,2,1,3],[0,2,3,1],[0,3,1,2],[0,3,2,1],
+      [1,0,2,3],[1,0,3,2],[1,2,0,3],[1,2,3,0],[1,3,0,2],[1,3,2,0],
+      [2,0,1,3],[2,0,3,1],[2,1,0,3],[2,1,3,0],[2,3,0,1],[2,3,1,0],
+      [3,0,1,2],[3,0,2,1],[3,1,0,2],[3,1,2,0],[3,2,0,1],[3,2,1,0]
+    ];
+
+    function assignOptimalPositions(group4, teamStats) {
+      const posKeys = ["og", "oo", "cg", "co"];
+      let bestPerm = PERMS_4[Math.floor(Math.random() * PERMS_4.length)];
+      let bestCost = Infinity;
+
+      for (const perm of shuffle(PERMS_4)) {
+        let cost = 0;
+        for (let i = 0; i < 4; i++) {
+          const team = group4[perm[i]];
+          const pos = posKeys[i];
+          const hist = teamStats.get(team.id)?.posHistory || { og: 0, oo: 0, cg: 0, co: 0 };
+          const samePos = hist[pos] || 0;
+          const openingCount = (hist.og || 0) + (hist.oo || 0);
+          const closingCount = (hist.cg || 0) + (hist.co || 0);
+          const govCount = (hist.og || 0) + (hist.cg || 0);
+          const oppCount = (hist.oo || 0) + (hist.co || 0);
+
+          cost += samePos * samePos * 100;
+          if (pos === "og" || pos === "oo") cost += openingCount * 12;
+          else cost += closingCount * 12;
+          if (pos === "og" || pos === "cg") cost += govCount * 6;
+          else cost += oppCount * 6;
+        }
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestPerm = perm;
+        }
+      }
+
+      return {
+        og: group4[bestPerm[0]].id,
+        oo: group4[bestPerm[1]].id,
+        cg: group4[bestPerm[2]].id,
+        co: group4[bestPerm[3]].id
+      };
+    }
+
+    function assignJudgesToRooms(roomsDraft) {
+      const remaining = shuffle(judges);
+      for (const room of roomsDraft) {
+        if (!remaining.length) {
+          room.chairUid = "";
+          room.wingUids = [];
+          continue;
+        }
+        const roomClubIds = new Set(
+          Object.values(room.positions)
+            .map(tid => teamsById[tid]?.clubId || "free")
+            .filter(cid => cid !== "free")
+        );
+        let pickIdx = remaining.findIndex(j => !roomClubIds.has(j.clubId || "free"));
+        if (pickIdx === -1) pickIdx = 0;
+        const chosen = remaining.splice(pickIdx, 1)[0];
+        room.chairUid = chosen.uid;
+        room.wingUids = [];
+      }
+
+      let rIdx = 0;
+      while (remaining.length && roomsDraft.length) {
+        const j = remaining.shift();
+        roomsDraft[rIdx % roomsDraft.length].wingUids.push(j.uid);
+        rIdx++;
+      }
+      return roomsDraft;
+    }
+
+    function generatePrelimDraw(nextRoundNum, teamStats, teamRankings) {
+      const numRooms = teams.length / 4;
+      let groups = [];
+
+      if (nextRoundNum === 1) {
+        let bestGroups = null;
+        let bestCost = Infinity;
+        for (let attempt = 0; attempt < 60; attempt++) {
+          const sh = shuffle(teams);
+          const candidate = [];
+          let c = 0;
+          for (let i = 0; i < numRooms; i++) {
+            const g = sh.slice(i * 4, i * 4 + 4);
+            candidate.push(g);
+            c += roomCost(g, teamStats);
+          }
+          if (c < bestCost) {
+            bestCost = c;
+            bestGroups = candidate;
+          }
+        }
+        groups = bestGroups;
+      } else {
+        const ordered = teamRankings.map(st => teamsById[st.teamId]).filter(Boolean);
+        for (let i = 0; i < numRooms; i++) {
+          groups.push(ordered.slice(i * 4, i * 4 + 4));
+        }
+
+        for (let iter = 0; iter < 80; iter++) {
+          let improved = false;
+          for (let r1 = 0; r1 < groups.length; r1++) {
+            for (let r2 = r1 + 1; r2 < groups.length; r2++) {
+              for (let a = 0; a < 4; a++) {
+                for (let b = 0; b < 4; b++) {
+                  const t1 = groups[r1][a];
+                  const t2 = groups[r2][b];
+                  const pts1 = teamStats.get(t1.id)?.totalPoints ?? 0;
+                  const pts2 = teamStats.get(t2.id)?.totalPoints ?? 0;
+                  if (pts1 !== pts2) continue;
+
+                  const before = roomCost(groups[r1], teamStats) + roomCost(groups[r2], teamStats);
+                  groups[r1][a] = t2;
+                  groups[r2][b] = t1;
+                  const after = roomCost(groups[r1], teamStats) + roomCost(groups[r2], teamStats);
+                  if (after < before) {
+                    improved = true;
+                  } else {
+                    groups[r1][a] = t1;
+                    groups[r2][b] = t2;
+                  }
+                }
+              }
+            }
+          }
+          if (!improved) break;
+        }
+      }
+
+      const roomsDraft = groups.map((g, idx) => ({
+        roomId: `room_${idx + 1}`,
+        venue: `Аудитория ${idx + 1}`,
+        positions: assignOptimalPositions(g, teamStats),
+        chairUid: "",
+        wingUids: [],
+        ballot: null
+      }));
+
+      return assignJudgesToRooms(roomsDraft);
+    }
+
+    function generatePlayoffDraw(stage, teamRankings) {
+      const nonSwingRanked = teamRankings.filter(t => !t.isSwing);
+      let roomTeamGroups = [];
+
+      if (stage === "qf") {
+        const top16 = nonSwingRanked.slice(0, 16).map(x => x.teamId);
+        if (top16.length < 16) return null;
+        roomTeamGroups = [
+          [top16[0], top16[7], top16[8], top16[15]],
+          [top16[1], top16[6], top16[9], top16[14]],
+          [top16[2], top16[5], top16[10], top16[13]],
+          [top16[3], top16[4], top16[11], top16[12]]
+        ];
+      } else if (stage === "sf") {
+        const qfRound = rounds.find(r => r.stage === "qf");
+        if (qfRound) {
+          const winnersByRoom = (qfRound.rooms || []).map(rm => {
+            const ranks = rm.ballot?.ranks || {};
+            const sortedPos = Object.entries(ranks).sort((a, b) => a[1] - b[1]);
+            return sortedPos.slice(0, 2).map(([pos]) => rm.positions[pos]);
+          });
+          if (winnersByRoom.length < 4 || winnersByRoom.some(w => w.length < 2)) return null;
+          roomTeamGroups = [
+            [winnersByRoom[0][0], winnersByRoom[1][1], winnersByRoom[2][0], winnersByRoom[3][1]],
+            [winnersByRoom[1][0], winnersByRoom[0][1], winnersByRoom[3][0], winnersByRoom[2][1]]
+          ];
+        } else {
+          const top8 = nonSwingRanked.slice(0, 8).map(x => x.teamId);
+          if (top8.length < 8) return null;
+          roomTeamGroups = [
+            [top8[0], top8[3], top8[4], top8[7]],
+            [top8[1], top8[2], top8[5], top8[6]]
+          ];
+        }
+      } else if (stage === "final") {
+        const sfRound = rounds.find(r => r.stage === "sf");
+        if (sfRound) {
+          const winnersByRoom = (sfRound.rooms || []).map(rm => {
+            const ranks = rm.ballot?.ranks || {};
+            const sortedPos = Object.entries(ranks).sort((a, b) => a[1] - b[1]);
+            return sortedPos.slice(0, 2).map(([pos]) => rm.positions[pos]);
+          });
+          const flat = winnersByRoom.flat().filter(Boolean);
+          if (flat.length < 4) return null;
+          roomTeamGroups = [flat.slice(0, 4)];
+        } else {
+          const top4 = nonSwingRanked.slice(0, 4).map(x => x.teamId);
+          if (top4.length < 4) return null;
+          roomTeamGroups = [top4];
+        }
+      }
+
+      const venuePrefix = stage === "final" ? "Финалдык зал" : stage === "sf" ? "Жарым финал" : "Чейрек финал";
+      const roomsDraft = roomTeamGroups.map((ids, idx) => {
+        const sh = shuffle(ids);
+        return {
+          roomId: `room_${idx + 1}`,
+          venue: roomTeamGroups.length === 1 ? venuePrefix : `${venuePrefix} — Бөлмө ${idx + 1}`,
+          positions: { og: sh[0], oo: sh[1], cg: sh[2], co: sh[3] },
+          chairUid: "",
+          wingUids: [],
+          ballot: null
+        };
+      });
+
+      return assignJudgesToRooms(roomsDraft);
+    }
+
+    function judgeNamesHtml(room) {
+      const chair = room.chairUid ? (judgesById[room.chairUid]?.fullName || formatUserName(usersById[room.chairUid])) : "";
+      const wings = (room.wingUids || [])
+        .map(uid => judgesById[uid]?.fullName || formatUserName(usersById[uid]))
+        .filter(Boolean);
+      const parts = [];
+      if (chair) parts.push(`<strong>Төрага:</strong> ${esc(chair)}`);
+      if (wings.length) parts.push(`<strong>Канат:</strong> ${wings.map(esc).join(", ")}`);
+      return parts.length ? parts.join(" • ") : "Калыс дайындала элек";
+    }
+
+    function renderPublicDraw() {
+      const publishedRounds = rounds.filter(r => r.published);
+      const pillsEl = document.getElementById("publicRoundPills");
+      const viewEl = document.getElementById("publicRoundView");
+
+      if (!publishedRounds.length) {
+        pillsEl.innerHTML = "";
+        viewEl.innerHTML = `<p class="meta">Азырынча жарыяланган раунддар жок. Чүчү кулак жарыяланганда бөлмөлөр жана темалар ушул жерде пайда болот.</p>`;
+        return;
+      }
+
+      if (!selectedPublicRoundKey || !publishedRounds.some(r => r.roundKey === selectedPublicRoundKey)) {
+        selectedPublicRoundKey = publishedRounds[publishedRounds.length - 1].roundKey;
+      }
+
+      pillsEl.innerHTML = publishedRounds.map(r => `
+        <button type="button" class="pill ${r.roundKey === selectedPublicRoundKey ? "active" : ""}" data-pub-round="${esc(r.roundKey)}">${esc(r.label)}</button>
+      `).join("");
+
+      pillsEl.querySelectorAll("[data-pub-round]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedPublicRoundKey = btn.dataset.pubRound;
+          renderPublicDraw();
+        });
+      });
+
+      const r = publishedRounds.find(x => x.roundKey === selectedPublicRoundKey);
+      const isFinished = getTournamentStatus(tournament) === "finished";
+
+      const motionHtml = `
+        <div class="motion-box">
+          <div class="motion-lbl">${esc(r.label)} • Резолюция</div>
+          <div class="motion-text">${esc(r.motion || "Тема жарыялана элек")}</div>
+          ${r.infoSlide ? `<div class="infoslide-text"><strong>Инфослайд:</strong> ${esc(r.infoSlide)}</div>` : ""}
+        </div>
+      `;
+
+      const roomsHtml = (r.rooms || []).map(room => {
+        const isMyRoom = (myTeamId && Object.values(room.positions || {}).includes(myTeamId)) ||
+          (currentUser && (room.chairUid === currentUser.uid || (room.wingUids || []).includes(currentUser.uid)));
+
+        const posCards = BPF_POSITIONS.map(pos => {
+          const tid = room.positions?.[pos.key];
+          const t = teamsById[tid];
+          const isMine = myTeamId && tid === myTeamId;
+          const rankBadge = (isFinished && room.ballot?.ranks?.[pos.key])
+            ? `<span class="badge" style="float:right;">${room.ballot.ranks[pos.key]}-орун</span>`
+            : "";
+          return `
+            <div class="pos-box ${isMine ? "my-team" : ""}">
+              ${rankBadge}
+              <div class="pos-code">${esc(pos.code)} • ${esc(pos.label)}</div>
+              <div class="pos-team">${esc(t ? t.teamName : "—")}</div>
+              <div class="pos-speakers">${t ? `${esc(t.captainName)} & ${esc(t.partnerName)}` : ""}</div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="room-card ${isMyRoom ? "my-room" : ""}">
+            <div class="room-head">
+              <div class="room-venue">🚪 ${esc(room.venue || "Аудитория")}</div>
+              ${isMyRoom ? `<span class="badge badge-ok">Сиздин бөлмө</span>` : ""}
+            </div>
+            <div class="room-judges">⚖️ ${judgeNamesHtml(room)}</div>
+            <div class="pos-grid">${posCards}</div>
+          </div>
+        `;
+      }).join("");
+
+      viewEl.innerHTML = `${motionHtml}<div class="rooms-grid">${roomsHtml}</div>`;
+    }
+
+    function renderBallotsTab() {
+      const pillsEl = document.getElementById("ballotRoundPills");
+      const container = document.getElementById("ballotRoomsContainer");
+      const visibleRounds = canManage ? rounds : rounds.filter(r => r.published);
+
+      if (!visibleRounds.length) {
+        pillsEl.innerHTML = "";
+        container.innerHTML = `<p class="meta">Балл киргизүү үчүн жарыяланган раунддар жок.</p>`;
+        return;
+      }
+
+      if (!selectedBallotRoundKey || !visibleRounds.some(r => r.roundKey === selectedBallotRoundKey)) {
+        selectedBallotRoundKey = visibleRounds[visibleRounds.length - 1].roundKey;
+      }
+
+      pillsEl.innerHTML = visibleRounds.map(r => {
+        const doneCount = (r.rooms || []).filter(rm => Boolean(rm.ballot)).length;
+        const totalCount = (r.rooms || []).length;
+        return `<button type="button" class="pill ${r.roundKey === selectedBallotRoundKey ? "active" : ""}" data-bal-round="${esc(r.roundKey)}">${esc(r.label)} (${doneCount}/${totalCount})</button>`;
+      }).join("");
+
+      pillsEl.querySelectorAll("[data-bal-round]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedBallotRoundKey = btn.dataset.balRound;
+          renderBallotsTab();
+        });
+      });
+
+      const r = visibleRounds.find(x => x.roundKey === selectedBallotRoundKey);
+      const roomsToShow = canManage
+        ? (r.rooms || [])
+        : (r.rooms || []).filter(rm => rm.chairUid === currentUser.uid || (rm.wingUids || []).includes(currentUser.uid));
+
+      if (!roomsToShow.length) {
+        container.innerHTML = `<p class="meta">Бул раундда сизге бекитилген бөлмө жок.</p>`;
+        return;
+      }
+
+      const isPrelim = r.stage === "prelim";
+      const isFinished = getTournamentStatus(tournament) === "finished";
+
+      container.innerHTML = roomsToShow.map(room => {
+        const isChair = currentUser && room.chairUid === currentUser.uid;
+        const hasBallot = Boolean(room.ballot);
+        const canSubmitHere = !isFinished && (canManage || (isChair && !hasBallot));
+
+        if (!canManage && !isChair) {
+          return `
+            <div class="ballot-box">
+              <div class="room-head" style="margin-bottom:0.5rem;">
+                <div class="room-venue">🚪 ${esc(room.venue)}</div>
+                <span class="badge">${hasBallot ? "Баллот тапшырылды ✓" : "Төрага киргизүүдө"}</span>
+              </div>
+              <div class="room-judges" style="margin-bottom:0.65rem;">⚖️ ${judgeNamesHtml(room)}</div>
+              <p class="meta">Сиз бул бөлмөдө канат калысысыз. Жыйынтыкты бөлмөнүн Төрагасы гана киргизет.</p>
+            </div>
+          `;
+        }
+
+        if (!canManage && isChair && hasBallot) {
+          return `
+            <div class="ballot-box">
+              <div class="room-head" style="margin-bottom:0.5rem;">
+                <div class="room-venue">🚪 ${esc(room.venue)}</div>
+                <span class="badge badge-ok">Баллот тапшырылды ✓</span>
+              </div>
+              <p class="meta">Бул бөлмөнүн баллоту ийгиликтүү жөнөтүлдү. Эгер ката кетирген болсоңуз, Башкы калыска же уюштуруучуга кайрылыңыз.</p>
+            </div>
+          `;
+        }
+
+        const existingRanks = room.ballot?.ranks || {};
+        const existingSp = room.ballot?.speakers || {};
+
+        const rowsHtml = BPF_POSITIONS.map(pos => {
+          const tid = room.positions?.[pos.key];
+          const t = teamsById[tid] || { teamName: "—", captainName: "Спикер 1", partnerName: "Спикер 2" };
+          const curRank = existingRanks[pos.key] || "";
+          const s1 = existingSp[pos.key]?.[0] ?? "";
+          const s2 = existingSp[pos.key]?.[1] ?? "";
+          const sumVal = (Number(s1) || 0) + (Number(s2) || 0);
+
+          if (isPrelim) {
+            return `
+              <div class="ballot-row" data-pos="${pos.key}">
+                <div>
+                  <div class="pos-code">${esc(pos.code)} • ${esc(pos.label)}</div>
+                  <div class="pos-team">${esc(t.teamName)}</div>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label>${esc(t.captainName)} (68–78)</label>
+                  <input type="number" min="68" max="78" step="1" class="sp-input" data-room="${esc(room.roomId)}" data-pos="${pos.key}" data-sp="0" value="${esc(s1)}" ${canSubmitHere ? "" : "disabled"} placeholder="68-78" />
+                </div>
+                <div class="field" style="margin:0;">
+                  <label>${esc(t.partnerName)} (68–78)</label>
+                  <input type="number" min="68" max="78" step="1" class="sp-input" data-room="${esc(room.roomId)}" data-pos="${pos.key}" data-sp="1" value="${esc(s2)}" ${canSubmitHere ? "" : "disabled"} placeholder="68-78" />
+                </div>
+                <div>
+                  <div style="font-size:0.74rem;color:var(--muted);margin-bottom:0.25rem;text-align:center;">Сумма</div>
+                  <div class="team-sum-pill" id="sum_${esc(room.roomId)}_${pos.key}">${sumVal || "—"}</div>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label>Орун (Упай)</label>
+                  <select class="rank-select" data-room="${esc(room.roomId)}" data-pos="${pos.key}" ${canSubmitHere ? "" : "disabled"}>
+                    <option value="">— Тандоо —</option>
+                    <option value="1" ${curRank == 1 ? "selected" : ""}>1-орун (3 упай)</option>
+                    <option value="2" ${curRank == 2 ? "selected" : ""}>2-орун (2 упай)</option>
+                    <option value="3" ${curRank == 3 ? "selected" : ""}>3-орун (1 упай)</option>
+                    <option value="4" ${curRank == 4 ? "selected" : ""}>4-орун (0 упай)</option>
+                  </select>
+                </div>
+              </div>
+            `;
+          } else {
+            const rankLabels = r.stage === "final"
+              ? ["1-орун (Чемпион)", "2-орун", "3-орун", "4-орун"]
+              : ["1-орун (Өттү ✓)", "2-орун (Өттү ✓)", "3-орун (Чыкты)", "4-орун (Чыкты)"];
+            return `
+              <div class="ballot-row" style="grid-template-columns:1.6fr 1fr;" data-pos="${pos.key}">
+                <div>
+                  <div class="pos-code">${esc(pos.code)} • ${esc(pos.label)}</div>
+                  <div class="pos-team">${esc(t.teamName)}</div>
+                  <div class="pos-speakers">${esc(t.captainName)} & ${esc(t.partnerName)}</div>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label>Жыйынтык оруну</label>
+                  <select class="rank-select" data-room="${esc(room.roomId)}" data-pos="${pos.key}" ${canSubmitHere ? "" : "disabled"}>
+                    <option value="">— Тандоо —</option>
+                    ${[1,2,3,4].map(n => `<option value="${n}" ${curRank == n ? "selected" : ""}>${rankLabels[n - 1]}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+            `;
+          }
+        }).join("");
+
+        return `
+          <div class="ballot-box" id="ballotBox_${esc(room.roomId)}">
+            <div class="room-head" style="margin-bottom:0.75rem;">
+              <div>
+                <div class="room-venue">🚪 ${esc(room.venue)}</div>
+                <div class="room-judges">⚖️ ${judgeNamesHtml(room)}</div>
+              </div>
+              <span class="badge ${hasBallot ? "badge-ok" : "badge-warn"}">${hasBallot ? "Тапшырылды ✓" : "Күтүүдө"}</span>
+            </div>
+            ${rowsHtml}
+            <div class="actions" style="margin-top:0.65rem;">
+              ${canSubmitHere && isPrelim ? `<button type="button" class="btn btn-sm" data-autorank="${esc(room.roomId)}">Авто-орун коюу (сумма боюнча)</button>` : ""}
+              ${canSubmitHere ? `<button type="button" class="btn btn-primary" data-save-ballot="${esc(room.roomId)}">${hasBallot ? "Баллотту жаңыртуу" : "Баллотту тапшыруу"}</button>` : ""}
+            </div>
+            <div class="notice" id="balNotice_${esc(room.roomId)}"></div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".sp-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const rid = inp.dataset.room;
+          const pos = inp.dataset.pos;
+          const i0 = container.querySelector(`.sp-input[data-room="${rid}"][data-pos="${pos}"][data-sp="0"]`);
+          const i1 = container.querySelector(`.sp-input[data-room="${rid}"][data-pos="${pos}"][data-sp="1"]`);
+          const sum = (Number(i0?.value) || 0) + (Number(i1?.value) || 0);
+          const pill = document.getElementById(`sum_${rid}_${pos}`);
+          if (pill) pill.textContent = sum || "—";
+        });
+      });
+
+      container.querySelectorAll("[data-autorank]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const rid = btn.dataset.autorank;
+          const notice = document.getElementById(`balNotice_${rid}`);
+          const sums = BPF_POSITIONS.map(p => {
+            const v0 = Number(container.querySelector(`.sp-input[data-room="${rid}"][data-pos="${p.key}"][data-sp="0"]`)?.value);
+            const v1 = Number(container.querySelector(`.sp-input[data-room="${rid}"][data-pos="${p.key}"][data-sp="1"]`)?.value);
+            return { pos: p.key, sum: v0 + v1, valid: Number.isInteger(v0) && Number.isInteger(v1) && v0 >= 68 && v0 <= 78 && v1 >= 68 && v1 <= 78 };
+          });
+          if (sums.some(x => !x.valid)) {
+            notice.className = "notice err";
+            notice.textContent = "Алгач бардык 8 спикерге 68ден 78ге чейин бүтүн сан жазыңыз.";
+            return;
+          }
+          const uniq = new Set(sums.map(x => x.sum));
+          if (uniq.size !== 4) {
+            notice.className = "notice err";
+            notice.textContent = "Эки команданын спикердик суммасы бирдей болуп калды! БПФ эрежеси боюнча суммалар айырмаланышы керек.";
+            return;
+          }
+          sums.sort((a, b) => b.sum - a.sum);
+          sums.forEach((item, idx) => {
+            const sel = container.querySelector(`.rank-select[data-room="${rid}"][data-pos="${item.pos}"]`);
+            if (sel) sel.value = String(idx + 1);
+          });
+          notice.className = "notice ok";
+          notice.textContent = "Орундар спикердик сумма боюнча коюлду. Эми «Баллотту тапшыруу» басыңыз.";
+        });
+      });
+
+      container.querySelectorAll("[data-save-ballot]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const rid = btn.dataset.saveBallot;
+          const notice = document.getElementById(`balNotice_${rid}`);
+          notice.className = "notice";
+
+          const ranks = {};
+          const teamPoints = {};
+          const speakers = {};
+          const teamSums = {};
+
+          for (const p of BPF_POSITIONS) {
+            const sel = container.querySelector(`.rank-select[data-room="${rid}"][data-pos="${p.key}"]`);
+            const rk = Number(sel?.value);
+            if (![1, 2, 3, 4].includes(rk)) {
+              notice.className = "notice err";
+              notice.textContent = `${p.label} үчүн орунду тандаңыз.`;
+              return;
+            }
+            ranks[p.key] = rk;
+            teamPoints[p.key] = RANK_TO_POINTS[rk];
+
+            if (isPrelim) {
+              const v0 = Number(container.querySelector(`.sp-input[data-room="${rid}"][data-pos="${p.key}"][data-sp="0"]`)?.value);
+              const v1 = Number(container.querySelector(`.sp-input[data-room="${rid}"][data-pos="${p.key}"][data-sp="1"]`)?.value);
+              if (!Number.isInteger(v0) || v0 < 68 || v0 > 78 || !Number.isInteger(v1) || v1 < 68 || v1 > 78) {
+                notice.className = "notice err";
+                notice.textContent = `${p.label}: спикердик упайлар 68ден 78ге чейинки бүтүн сан болушу шарт!`;
+                return;
+              }
+              speakers[p.key] = [v0, v1];
+              teamSums[p.key] = v0 + v1;
+            }
+          }
+
+          if (new Set(Object.values(ranks)).size !== 4) {
+            notice.className = "notice err";
+            notice.textContent = "1-орун, 2-орун, 3-орун жана 4-орун ар бири бир гана командага берилиши керек!";
+            return;
+          }
+
+          if (isPrelim) {
+            const byRank = {};
+            for (const [pos, rk] of Object.entries(ranks)) byRank[rk] = pos;
+            const s1 = teamSums[byRank[1]];
+            const s2 = teamSums[byRank[2]];
+            const s3 = teamSums[byRank[3]];
+            const s4 = teamSums[byRank[4]];
+            if (!(s1 > s2 && s2 > s3 && s3 > s4)) {
+              notice.className = "notice err";
+              notice.textContent = `Спикердик упайлар орундар менен дал келбейт! 1-орун (${s1}) > 2-орун (${s2}) > 3-орун (${s3}) > 4-орун (${s4}) болушу шарт.`;
+              return;
+            }
+          }
+
+          btn.disabled = true;
+          notice.textContent = "Сакталууда...";
+          try {
+            const freshSnap = await getDoc(doc(db, "tournamentRounds", r.id));
+            const freshData = freshSnap.data();
+            const updatedRooms = (freshData.rooms || []).map(rm => {
+              if (rm.roomId !== rid) return rm;
+              return {
+                ...rm,
+                ballot: {
+                  ranks,
+                  teamPoints,
+                  speakers: isPrelim ? speakers : null,
+                  submittedByUid: currentUser.uid,
+                  submittedByName: formatUserName(usersById[currentUser.uid] || { email: currentUser.email }),
+                  submittedAt: Date.now()
+                }
+              };
+            });
+            await updateDoc(doc(db, "tournamentRounds", r.id), { rooms: updatedRooms, updatedAt: Date.now() });
+            notice.className = "notice ok";
+            notice.textContent = "Баллот ийгиликтүү сакталды!";
+            await refreshAll();
+          } catch (err) {
+            notice.className = "notice err";
+            notice.textContent = "Ката: " + err.message;
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function renderAdminRoundsTab(standings) {
+      const cfg = getSettings();
+      const isFinished = getTournamentStatus(tournament) === "finished";
+      document.getElementById("cfgPrelims").value = String(cfg.prelimRounds);
+      document.getElementById("cfgBreak").value = cfg.breakStage;
+      document.getElementById("btnSaveCfg").disabled = isFinished;
+
+      const realTeamsCount = teams.filter(t => !t.isSwing).length;
+      const swingTeams = teams.filter(t => t.isSwing);
+      const remainder = teams.length % 4;
+      const needSwings = remainder === 0 ? 0 : (4 - remainder);
+
+      const summaryEl = document.getElementById("drawSummaryBox");
+      let alertHtml = "";
+      if (teams.length < 4) {
+        alertHtml = `<div class="alert alert-err">Чүчү кулак үчүн кеминде 4 ырасталган команда керек (азыр ${teams.length}).</div>`;
+      } else if (needSwings > 0) {
+        alertHtml = `<div class="alert alert-warn">Командалардын саны 4кө бөлүнбөйт (азыр ${teams.length}). БПФ бөлмөлөрү толук болушу үчүн дагы <strong>${needSwings} Свинг-команда</strong> кошуңуз.</div>`;
+      } else {
+        alertHtml = `<div class="alert alert-ok">Даяр! Ырасталган командалар: <strong>${realTeamsCount}</strong>${swingTeams.length ? ` (+${swingTeams.length} Свинг)` : ""} → <strong>${teams.length / 4} бөлмө</strong>. Кабыл алган калыстар: <strong>${judges.length}</strong>.</div>`;
+      }
+      summaryEl.innerHTML = alertHtml;
+
+      const prelimsCreated = rounds.filter(r => r.stage === "prelim");
+      const lastRound = rounds[rounds.length - 1] || null;
+      const lastRoundComplete = !lastRound || (lastRound.rooms || []).every(rm => Boolean(rm.ballot));
+
+      const actionsEl = document.getElementById("generateActionsBox");
+      const btns = [];
+
+      if (!isFinished) {
+        if (needSwings > 0) {
+          btns.push(`<button type="button" class="btn btn-primary" id="btnAddSwings">+ ${needSwings} Свинг-команда кошуу</button>`);
+        }
+        if (swingTeams.length > 0 && rounds.length === 0) {
+          btns.push(`<button type="button" class="btn btn-err btn-sm" id="btnClearSwings">Свингдерди өчүрүү</button>`);
+        }
+
+        if (teams.length >= 4 && needSwings === 0) {
+          if (prelimsCreated.length < cfg.prelimRounds) {
+            const nextNum = prelimsCreated.length + 1;
+            const disabled = !lastRoundComplete;
+            btns.push(`<button type="button" class="btn btn-primary" id="btnGenPrelim" ${disabled ? "disabled" : ""}>🎲 ${nextNum}-раундду түзүү (Чүчү кулак)</button>`);
+            if (disabled) btns.push(`<span class="meta">Мурунку раунддун бардык баллоттору тапшырылышы керек.</span>`);
+          } else {
+            const hasQF = rounds.some(r => r.stage === "qf");
+            const hasSF = rounds.some(r => r.stage === "sf");
+            const hasF = rounds.some(r => r.stage === "final");
+
+            if (cfg.breakStage === "qf" && !hasQF) {
+              btns.push(`<button type="button" class="btn btn-primary" id="btnGenPlayoff" data-stage="qf" ${!lastRoundComplete ? "disabled" : ""}>🏆 Чейрек финал түзүү (Топ-16)</button>`);
+            } else if ((cfg.breakStage === "sf" || (cfg.breakStage === "qf" && hasQF)) && !hasSF) {
+              btns.push(`<button type="button" class="btn btn-primary" id="btnGenPlayoff" data-stage="sf" ${!lastRoundComplete ? "disabled" : ""}>🏆 Жарым финал түзүү (Топ-8)</button>`);
+            } else if (!hasF) {
+              btns.push(`<button type="button" class="btn btn-primary" id="btnGenPlayoff" data-stage="final" ${!lastRoundComplete ? "disabled" : ""}>🏆 Финал түзүү (Топ-4)</button>`);
+            } else {
+              btns.push(`<span class="badge badge-ok">Бардык раунддар түзүлдү. Финалдан кийин «Турнирди аяктоо» бөлүмүнө өтүңүз.</span>`);
+            }
+          }
+        }
+      }
+
+      actionsEl.innerHTML = btns.join("");
+
+      document.getElementById("btnAddSwings")?.addEventListener("click", async () => {
+        const notice = document.getElementById("drawGenNotice");
+        notice.textContent = "Свинг-команда кошулууда...";
+        const existingCount = swingTeams.length;
+        for (let i = 1; i <= needSwings; i++) {
+          await addDoc(collection(db, "tournamentTeams"), {
+            tournamentId: tourId,
+            tournamentName: tournament.name || "Турнир",
+            teamName: `Свинг-команда ${existingCount + i}`,
+            nameChangedCount: 1,
+            phone: "—",
+            clubId: "free",
+            clubName: "Свинг",
+            captainUid: "",
+            captainName: `Свинг Спикер ${existingCount + i}А`,
+            partnerUid: "",
+            partnerName: `Свинг Спикер ${existingCount + i}Б`,
+            isSwing: true,
+            status: "approved",
+            createdAt: Date.now() + i,
+            updatedAt: Date.now() + i
+          });
+        }
+        notice.className = "notice ok";
+        notice.textContent = "Свинг-командалар кошулду!";
+        await refreshAll();
+      });
+
+      document.getElementById("btnClearSwings")?.addEventListener("click", async () => {
+        await Promise.all(swingTeams.map(s => deleteDoc(doc(db, "tournamentTeams", s.id))));
+        await refreshAll();
+      });
+
+      document.getElementById("btnGenPrelim")?.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        const notice = document.getElementById("drawGenNotice");
+        btn.disabled = true;
+        const nextNum = prelimsCreated.length + 1;
+        const roundKey = `r${nextNum}`;
+        const roomsDraft = generatePrelimDraw(nextNum, standings.teamStats, standings.teamRankings);
+        await setDoc(doc(db, "tournamentRounds", `${tourId}_${roundKey}`), {
+          tournamentId: tourId,
+          roundKey,
+          roundNumber: nextNum,
+          stage: "prelim",
+          label: `${nextNum}-раунд`,
+          motion: "",
+          infoSlide: "",
+          published: false,
+          rooms: roomsDraft,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        if (getTournamentStatus(tournament) === "registration") {
+          await updateDoc(doc(db, "tournaments", tourId), { status: "running", updatedAt: Date.now() });
+        }
+        selectedAdminRoundKey = roundKey;
+        notice.className = "notice ok";
+        notice.textContent = `${nextNum}-раунд түзүлдү (черновик)! Тема жазып, бөлмөлөрдү текшерип «Раундду жарыялоо» басыңыз.`;
+        await refreshAll();
+      });
+
+      document.getElementById("btnGenPlayoff")?.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        const stage = btn.dataset.stage;
+        const notice = document.getElementById("drawGenNotice");
+        const roomsDraft = generatePlayoffDraw(stage, standings.teamRankings);
+        if (!roomsDraft) {
+          notice.className = "notice err";
+          notice.textContent = "Плей-офф үчүн командалар жетишсиз же мурунку раунд бүтө элек.";
+          return;
+        }
+        btn.disabled = true;
+        const stageMeta = {
+          qf: { num: 101, label: "Чейрек финал" },
+          sf: { num: 102, label: "Жарым финал" },
+          final: { num: 103, label: "Финал" }
+        }[stage];
+        await setDoc(doc(db, "tournamentRounds", `${tourId}_${stage}`), {
+          tournamentId: tourId,
+          roundKey: stage,
+          roundNumber: stageMeta.num,
+          stage,
+          label: stageMeta.label,
+          motion: "",
+          infoSlide: "",
+          published: false,
+          rooms: roomsDraft,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        selectedAdminRoundKey = stage;
+        notice.className = "notice ok";
+        notice.textContent = `${stageMeta.label} түзүлдү (черновик)! Тема жазып жарыялаңыз.`;
+        await refreshAll();
+      });
+
+      const pillsEl = document.getElementById("adminRoundPills");
+      const editorEl = document.getElementById("adminRoundEditor");
+
+      if (!rounds.length) {
+        pillsEl.innerHTML = "";
+        editorEl.innerHTML = `<p class="meta">Азырынча раунддар түзүлө элек. Жогорудан 1-раундду түзүңүз.</p>`;
+        return;
+      }
+
+      if (!selectedAdminRoundKey || !rounds.some(r => r.roundKey === selectedAdminRoundKey)) {
+        selectedAdminRoundKey = rounds[rounds.length - 1].roundKey;
+      }
+
+      pillsEl.innerHTML = rounds.map(r => `
+        <button type="button" class="pill ${r.roundKey === selectedAdminRoundKey ? "active" : ""}" data-adm-round="${esc(r.roundKey)}">
+          ${esc(r.label)} ${r.published ? "✓" : "(черновик)"}
+        </button>
+      `).join("");
+
+      pillsEl.querySelectorAll("[data-adm-round]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedAdminRoundKey = btn.dataset.admRound;
+          renderAdminRoundsTab(standings);
+        });
+      });
+
+      const r = rounds.find(x => x.roundKey === selectedAdminRoundKey);
+      const anyBallots = (r.rooms || []).some(rm => Boolean(rm.ballot));
+      const canEditDraw = !isFinished && !anyBallots;
+
+      const judgeOptions = (selectedUid) => [
+        `<option value="">— Дайындала элек —</option>`,
+        ...judges.map(j => `<option value="${esc(j.uid)}" ${j.uid === selectedUid ? "selected" : ""}>${esc(j.fullName)}${j.role === "chief" ? " (Башкы)" : ""}</option>`)
+      ].join("");
+
+      const teamOptions = (selectedTid) => teams.map(t =>
+        `<option value="${esc(t.id)}" ${t.id === selectedTid ? "selected" : ""}>${esc(t.teamName)} (${esc(t.clubName || "Эркин")})</option>`
+      ).join("");
+
+      const roomsEditHtml = (r.rooms || []).map((room, rIdx) => {
+        const wing1 = room.wingUids?.[0] || "";
+        const wing2 = room.wingUids?.[1] || "";
+        return `
+          <div class="room-card">
+            <div class="grid-2" style="gap:0.55rem;">
+              <div class="field" style="margin:0;">
+                <label>Аудитория / Бөлмө</label>
+                <input type="text" class="ed-venue" data-ridx="${rIdx}" value="${esc(room.venue || "")}" ${isFinished ? "disabled" : ""} />
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Төрага (балл киргизет)</label>
+                <select class="ed-chair" data-ridx="${rIdx}" ${isFinished ? "disabled" : ""}>${judgeOptions(room.chairUid)}</select>
+              </div>
+            </div>
+            <div class="grid-2" style="gap:0.55rem;">
+              <div class="field" style="margin:0;">
+                <label>Канат калысы 1 (милдеттүү эмес)</label>
+                <select class="ed-wing1" data-ridx="${rIdx}" ${isFinished ? "disabled" : ""}>${judgeOptions(wing1)}</select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Канат калысы 2 (милдеттүү эмес)</label>
+                <select class="ed-wing2" data-ridx="${rIdx}" ${isFinished ? "disabled" : ""}>${judgeOptions(wing2)}</select>
+              </div>
+            </div>
+            <div class="pos-grid">
+              ${BPF_POSITIONS.map(p => `
+                <div class="field" style="margin:0;">
+                  <label style="color:var(--gold);font-weight:800;">${esc(p.code)} • ${esc(p.label)}</label>
+                  <select class="ed-team" data-ridx="${rIdx}" data-pos="${p.key}" ${canEditDraw ? "" : "disabled"}>
+                    ${teamOptions(room.positions?.[p.key])}
+                  </select>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      editorEl.innerHTML = `
+        <div class="grid-2">
+          <div class="field">
+            <label for="edMotion">Резолюция (Тема)</label>
+            <input type="text" id="edMotion" value="${esc(r.motion || "")}" placeholder="Мисалы: БП ... деп эсептейт" ${isFinished ? "disabled" : ""} />
+          </div>
+          <div class="field">
+            <label for="edInfoSlide">Инфослайд (милдеттүү эмес)</label>
+            <input type="text" id="edInfoSlide" value="${esc(r.infoSlide || "")}" placeholder="Кошумча маалымат..." ${isFinished ? "disabled" : ""} />
+          </div>
+        </div>
+        ${anyBallots ? `<div class="alert alert-warn">Бул раундда баллоттор киргизилип баштагандыктан командаларды алмаштыруу кулпуланды. Теманы жана калыстарды гана оңдой аласыз.</div>` : ""}
+        <div class="rooms-grid">${roomsEditHtml}</div>
+        <div class="actions" style="margin-top:1rem;">
+          ${!isFinished ? `<button type="button" class="btn btn-primary" id="btnSaveRound">Өзгөртүүлөрдү сактоо</button>` : ""}
+          ${!isFinished && !r.published ? `<button type="button" class="btn btn-ok" id="btnPublishRound">📢 Раундду жарыялоо</button>` : ""}
+          ${!isFinished && r.published ? `<button type="button" class="btn" id="btnUnpublishRound">Жарыялоону жашыруу</button>` : ""}
+          ${!isFinished && !anyBallots && r.roundKey === rounds[rounds.length - 1].roundKey ? `<button type="button" class="btn btn-err btn-sm" id="btnDeleteRound">Раундду өчүрүү</button>` : ""}
+        </div>
+        <div class="notice" id="edRoundNotice"></div>
+      `;
+
+      editorEl.querySelectorAll(".ed-team").forEach(sel => {
+        sel.dataset.prev = sel.value;
+        sel.addEventListener("change", () => {
+          const newVal = sel.value;
+          const oldVal = sel.dataset.prev;
+          const allSelects = Array.from(editorEl.querySelectorAll(".ed-team"));
+          const other = allSelects.find(s => s !== sel && s.value === newVal);
+          if (other) {
+            other.value = oldVal;
+            other.dataset.prev = oldVal;
+          }
+          sel.dataset.prev = newVal;
+        });
+      });
+
+      const collectEditedRooms = () => {
+        return (r.rooms || []).map((room, rIdx) => {
+          const venue = editorEl.querySelector(`.ed-venue[data-ridx="${rIdx}"]`)?.value.trim() || room.venue;
+          const chairUid = editorEl.querySelector(`.ed-chair[data-ridx="${rIdx}"]`)?.value || "";
+          const w1 = editorEl.querySelector(`.ed-wing1[data-ridx="${rIdx}"]`)?.value || "";
+          const w2 = editorEl.querySelector(`.ed-wing2[data-ridx="${rIdx}"]`)?.value || "";
+          const wingUids = [...new Set([w1, w2].filter(u => u && u !== chairUid))];
+          const positions = { ...(room.positions || {}) };
+          if (canEditDraw) {
+            for (const p of BPF_POSITIONS) {
+              positions[p.key] = editorEl.querySelector(`.ed-team[data-ridx="${rIdx}"][data-pos="${p.key}"]`)?.value || positions[p.key];
+            }
+          }
+          return { ...room, venue, chairUid, wingUids, positions };
+        });
+      };
+
+      const saveRound = async (publishFlag = null) => {
+        const notice = document.getElementById("edRoundNotice");
+        notice.textContent = "Сакталууда...";
+        const updatedRooms = collectEditedRooms();
+        const motion = document.getElementById("edMotion").value.trim();
+        const infoSlide = document.getElementById("edInfoSlide").value.trim();
+        const payload = {
+          motion,
+          infoSlide,
+          rooms: updatedRooms,
+          updatedAt: Date.now()
+        };
+        if (publishFlag !== null) payload.published = publishFlag;
+        await updateDoc(doc(db, "tournamentRounds", r.id), payload);
+        notice.className = "notice ok";
+        notice.textContent = publishFlag === true ? "Раунд жарыяланды! Катышуучулар сетканы жана теманы көрө алышат." : "Сакталды!";
+        await refreshAll();
+      };
+
+      document.getElementById("btnSaveRound")?.addEventListener("click", () => saveRound(null));
+      document.getElementById("btnPublishRound")?.addEventListener("click", () => saveRound(true));
+      document.getElementById("btnUnpublishRound")?.addEventListener("click", () => saveRound(false));
+      document.getElementById("btnDeleteRound")?.addEventListener("click", async () => {
+        if (!confirm(`${r.label} раундун өчүрөсүзбү?`)) return;
+        await deleteDoc(doc(db, "tournamentRounds", r.id));
+        selectedAdminRoundKey = "";
+        await refreshAll();
+      });
+    }
+
+    function renderStandingsTab(standings) {
+      const isFinished = getTournamentStatus(tournament) === "finished";
+      document.getElementById("standingsHiddenBanner").style.display = (!isFinished && canManage) ? "block" : "none";
+      document.getElementById("pillJudgeVotes").style.display = canManage ? "inline-flex" : "none";
+
+      const cfg = getSettings();
+      const breakCut = cfg.breakStage === "qf" ? 16 : cfg.breakStage === "sf" ? 8 : 4;
+      const prelimCols = standings.prelimRounds.map(r => `<th>${esc(r.label)}</th>`).join("");
+
+      document.getElementById("teamStandingsHead").innerHTML = `
+        <tr>
+          <th>#</th>
+          <th>Команда</th>
+          <th>Спикерлер</th>
+          <th>Клуб</th>
+          ${prelimCols}
+          <th>Упай</th>
+          <th>Спикердик</th>
+        </tr>
+      `;
+
+      document.getElementById("teamStandingsBody").innerHTML = standings.teamRankings.length
+        ? standings.teamRankings.map((row, idx) => {
+            const isCut = !row.isSwing && (idx + 1) === breakCut;
+            const rCells = standings.prelimRounds.map(pr => `<td>${row.roundPoints[pr.roundKey] ?? "—"}</td>`).join("");
+            return `
+              <tr class="${isCut ? "break-cut" : ""}">
+                <td><strong>${idx + 1}</strong></td>
+                <td><strong>${esc(row.teamName)}</strong>${row.isSwing ? ' <span class="badge badge-warn">Swing</span>' : ""}</td>
+                <td>${esc(row.captainName)} & ${esc(row.partnerName)}</td>
+                <td>${esc(row.clubName)}</td>
+                ${rCells}
+                <td style="font-weight:800;color:var(--accent);">${row.totalPoints}</td>
+                <td>${row.totalSpeakers}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="${6 + standings.prelimRounds.length}" class="meta">Маалымат жок.</td></tr>`;
+
+      document.getElementById("speakerStandingsHead").innerHTML = `
+        <tr>
+          <th>#</th>
+          <th>Спикер</th>
+          <th>Команда</th>
+          <th>Клуб</th>
+          ${prelimCols}
+          <th>Сумма</th>
+          <th>Орточо</th>
+        </tr>
+      `;
+
+      document.getElementById("speakerStandingsBody").innerHTML = standings.speakerRankings.length
+        ? standings.speakerRankings.map((sp, idx) => {
+            const rCells = standings.prelimRounds.map(pr => `<td>${sp.roundScores[pr.roundKey] ?? "—"}</td>`).join("");
+            const nameHtml = sp.uid
+              ? `<a href="profile.html?uid=${encodeURIComponent(sp.uid)}" target="_blank"><strong>${esc(sp.name)}</strong></a>`
+              : `<strong>${esc(sp.name)}</strong>`;
+            return `
+              <tr>
+                <td><strong>${idx + 1}</strong></td>
+                <td>${nameHtml}</td>
+                <td>${esc(sp.teamName)}</td>
+                <td>${esc(sp.clubName)}</td>
+                ${rCells}
+                <td style="font-weight:800;color:var(--accent);">${sp.total}</td>
+                <td>${sp.count ? sp.avg.toFixed(2) : "—"}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="${6 + standings.prelimRounds.length}" class="meta">Спикердик баллдар азырынча жок.</td></tr>`;
+
+      if (canManage) {
+        document.getElementById("tabJudgeVotesBody").innerHTML = standings.judgeRankings.length
+          ? standings.judgeRankings.map((j, idx) => `
+              <tr>
+                <td><strong>${idx + 1}</strong></td>
+                <td><strong>${esc(j.name)}</strong></td>
+                <td>${esc(j.club)}</td>
+                <td style="font-weight:800;color:var(--accent);">${j.count ? j.avg.toFixed(2) : "—"}</td>
+                <td>${j.count}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" class="meta">Добуштар жок.</td></tr>`;
+      }
+    }
+
+    function renderFinishTab(standings) {
+      const wrap = document.getElementById("finishFormWrap");
+      const isFinished = getTournamentStatus(tournament) === "finished";
+
+      const finalRound = rounds.find(r => r.stage === "final");
+      const finalRoom = finalRound?.rooms?.[0];
+      const finalRanks = finalRoom?.ballot?.ranks || {};
+
+      const findTeamByFinalRank = (rk) => {
+        const entry = Object.entries(finalRanks).find(([, v]) => Number(v) === rk);
+        if (entry) return teamsById[finalRoom.positions[entry[0]]] || null;
+        const fallback = standings.teamRankings.filter(t => !t.isSwing)[rk - 1];
+        return fallback ? teamsById[fallback.teamId] : null;
+      };
+
+      const t1 = findTeamByFinalRank(1);
+      const t2 = findTeamByFinalRank(2);
+      const t3 = findTeamByFinalRank(3);
+      const topSpeaker = standings.speakerRankings[0] || null;
+      const topJudge = standings.judgeRankings.find(j => j.count > 0) || standings.judgeRankings[0] || null;
+
+      const realTeams = teams.filter(t => !t.isSwing);
+      const teamOpts = (selId) => [
+        `<option value="">— Тандоо —</option>`,
+        ...realTeams.map(t => `<option value="${esc(t.id)}" ${t.id === selId ? "selected" : ""}>${esc(t.teamName)} (${esc(t.captainName)} & ${esc(t.partnerName)})</option>`)
+      ].join("");
+
+      const spOpts = (selKey) => [
+        `<option value="">— Тандоо —</option>`,
+        ...standings.speakerRankings.map(s => `<option value="${esc(s.key)}" ${s.key === selKey ? "selected" : ""}>${esc(s.name)} (${s.total} упай)</option>`)
+      ].join("");
+
+      const jOpts = (selUid) => [
+        `<option value="">— Тандоо —</option>`,
+        ...standings.judgeRankings.map(j => `<option value="${esc(j.uid)}" ${j.uid === selUid ? "selected" : ""}>${esc(j.name)}${j.count ? ` (орточо ${j.avg.toFixed(2)}, ${j.count} добуш)` : ""}</option>`)
+      ].join("");
+
+      wrap.innerHTML = `
+        ${isFinished ? `<div class="alert alert-ok">✅ Бул турнир аяктаган. Жыйынтыктар рейтингге кошулуп, таблица бардыгына ачылды. Кааласаңыз төмөндөн кайра жаңырта аласыз.</div>` : ""}
+        <div class="grid-3">
+          <div class="field">
+            <label for="finP1">🏆 1-орун (Жеңүүчү команда)</label>
+            <select id="finP1">${teamOpts(t1?.id)}</select>
+          </div>
+          <div class="field">
+            <label for="finP2">🥈 2-орун</label>
+            <select id="finP2">${teamOpts(t2?.id)}</select>
+          </div>
+          <div class="field">
+            <label for="finP3">🥉 3-орун</label>
+            <select id="finP3">${teamOpts(t3?.id)}</select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="finBestSpeaker">🎤 Мыкты спикер (Тандоо упайлары боюнча)</label>
+            <select id="finBestSpeaker">${spOpts(topSpeaker?.key)}</select>
+          </div>
+          <div class="field">
+            <label for="finBestJudge">⚖️ Мыкты калыс (Добуш берүү боюнча)</label>
+            <select id="finBestJudge">${jOpts(topJudge?.uid)}</select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="finMotion">🏁 Финалдык нукта (Резолюция)</label>
+          <input type="text" id="finMotion" value="${esc(finalRound?.motion || (typeof tournament.finalPoint === "string" ? tournament.finalPoint : ""))}" placeholder="Финалдык тема..." />
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-ok" id="btnFinalizeTournament">🏆 Турнир аяктады — Жыйынтыктарды жарыялоо</button>
+        </div>
+      `;
+
+      document.getElementById("btnFinalizeTournament").addEventListener("click", async (e) => {
+        if (!confirm("Турнирди аяктап, жыйынтыктарды жалпы рейтингге жана бардык көрүүчүлөргө жарыялайсызбы?")) return;
+        const btn = e.currentTarget;
+        const notice = document.getElementById("finishNotice");
+        btn.disabled = true;
+        notice.className = "notice";
+        notice.textContent = "Жыйынтыктар сакталып, рейтинг жаңыланууда...";
+
+        try {
+          const team1 = teamsById[document.getElementById("finP1").value] || null;
+          const team2 = teamsById[document.getElementById("finP2").value] || null;
+          const team3 = teamsById[document.getElementById("finP3").value] || null;
+          const spObj = standings.speakerRankings.find(s => s.key === document.getElementById("finBestSpeaker").value) || null;
+          const jUid = document.getElementById("finBestJudge").value;
+          const jObj = standings.judgeRankings.find(j => j.uid === jUid) || null;
+
+          const makePerson = (uid, fallbackName, fallbackClub) => {
+            const u = uid ? usersById[uid] : null;
+            return {
+              uid: uid || "",
+              name: u ? formatUserName(u) : (fallbackName || ""),
+              email: u?.email || "",
+              clubId: u?.clubId || "free",
+              clubName: u?.club || fallbackClub || "Эркин спикерлер",
+              league: u?.league || "Кыргыз лигасы"
+            };
+          };
+
+          await finalizeTournamentAndSyncRating(db, tourId, tournament, {
+            place1Team: team1?.teamName || "",
+            p1m1: team1 ? makePerson(team1.captainUid, team1.captainName, team1.captainClub || team1.clubName) : null,
+            p1m2: team1 ? makePerson(team1.partnerUid, team1.partnerName, team1.partnerClub || team1.clubName) : null,
+            place2Team: team2?.teamName || "",
+            p2m1: team2 ? makePerson(team2.captainUid, team2.captainName, team2.captainClub || team2.clubName) : null,
+            p2m2: team2 ? makePerson(team2.partnerUid, team2.partnerName, team2.partnerClub || team2.clubName) : null,
+            place3Team: team3?.teamName || "",
+            p3m1: team3 ? makePerson(team3.captainUid, team3.captainName, team3.captainClub || team3.clubName) : null,
+            p3m2: team3 ? makePerson(team3.partnerUid, team3.partnerName, team3.partnerClub || team3.clubName) : null,
+            bestSpeaker: spObj ? makePerson(spObj.uid, spObj.name, spObj.clubName) : null,
+            bestJudge: jObj ? makePerson(jObj.uid, jObj.name, jObj.club) : null,
+            finalMotion: document.getElementById("finMotion").value.trim()
+          });
+
+          notice.className = "notice ok";
+          notice.textContent = "Турнир аяктады! Бардык жеңүүчүлөр рейтингге кошулду, жалпы таблица ачылды.";
+          await refreshAll();
+        } catch (err) {
+          notice.className = "notice err";
+          notice.textContent = "Ката: " + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    function renderAll() {
+      const status = getTournamentStatus(tournament);
+      const isFinished = status === "finished";
+
+      document.title = `Тэб — ${tournament.name || "Турнир"}`;
+      document.getElementById("tabTag").textContent = `${tournament.format || "БПФ"} ТЭБ • ${[tournament.date, tournament.year].filter(Boolean).join(", ")}`;
+      document.getElementById("tabTitle").textContent = tournament.name || "Турнир";
+      document.getElementById("tabSub").textContent = `Уюштуруучу: ${tournament.organizerName || tournament.organizer || "—"}`;
+
+      const stBadge = document.getElementById("tabStatusBadge");
+      stBadge.textContent = TOURNAMENT_STATUS_LABELS[status] || status;
+      stBadge.className = "badge " + (status === "registration" ? "badge-ok" : status === "running" ? "badge-warn" : "");
+
+      const roleBadge = document.getElementById("tabRoleBadge");
+      if (canManage) {
+        roleBadge.style.display = "inline-flex";
+        roleBadge.textContent = "Башкаруучу / Таб-мастер";
+      } else if (isAcceptedJudge) {
+        roleBadge.style.display = "inline-flex";
+        roleBadge.textContent = "Калыс";
+      } else if (myTeamId) {
+        roleBadge.style.display = "inline-flex";
+        roleBadge.textContent = "Катышуучу";
+      } else {
+        roleBadge.style.display = "none";
+      }
+
+      document.getElementById("linkTournament").href = `tournament.html?id=${encodeURIComponent(tourId)}`;
+      const manageLink = document.getElementById("linkManage");
+      manageLink.style.display = canManage ? "inline-flex" : "none";
+      manageLink.href = `manage.html?id=${encodeURIComponent(tourId)}`;
+
+      document.getElementById("tabBtnBallots").style.display = (canManage || isAcceptedJudge) ? "inline-flex" : "none";
+      document.getElementById("tabBtnAdminRounds").style.display = canManage ? "inline-flex" : "none";
+      document.getElementById("tabBtnStandings").style.display = (canManage || isFinished) ? "inline-flex" : "none";
+      document.getElementById("tabBtnFinish").style.display = canManage ? "inline-flex" : "none";
+
+      const standings = computeStandings();
+      renderPublicDraw();
+      if (canManage || isAcceptedJudge) renderBallotsTab();
+      if (canManage) {
+        renderAdminRoundsTab(standings);
+        renderFinishTab(standings);
+      }
+      if (canManage || isFinished) {
+        renderStandingsTab(standings);
+      }
+    }
+
+    document.getElementById("btnSaveCfg").addEventListener("click", async () => {
+      const prelimRounds = Number(document.getElementById("cfgPrelims").value);
+      const breakStage = document.getElementById("cfgBreak").value;
+      await updateDoc(doc(db, "tournaments", tourId), {
+        tabSettings: { prelimRounds, breakStage },
+        updatedAt: Date.now()
+      });
+      const n = document.getElementById("cfgNotice");
+      n.className = "notice ok";
+      n.textContent = "Орнотуулар сакталды!";
+      await refreshAll();
+    });
+
+    document.getElementById("btnRefreshTab").addEventListener("click", refreshAll);
+
+    async function refreshAll() {
+      const ok = await loadData();
+      if (!ok) return;
+      renderAll();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!tourId) {
+        document.getElementById("loadingBox").innerHTML = `<p class="meta">Турнирдин ID номери жок.</p>`;
+        return;
+      }
+      const ok = await loadData();
+      if (!ok) return;
+      await renderManagedTournamentsNav(db, user, document.getElementById("topNav"), { mode: "a" });
+      document.getElementById("loadingBox").style.display = "none";
+      document.getElementById("tabApp").style.display = "block";
+      renderAll();
+    });
+  </script>
+</body>
+</html>

@@ -282,13 +282,38 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
   .runic-hero { font-size: clamp(2.5rem, 10vw, 3.3rem) !important; }
   .runic-brand { font-size: 1.2rem !important; }
 }
+
+.reg-box, .vote-box { margin-top: 1.25rem; }
+.score-pills { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.45rem; }
+.score-pill {
+  min-width: 36px; height: 36px; border-radius: 9px; border: 1px solid #cbd4de;
+  background: #f4f6f7; color: #26374a; font-weight: 700; font-size: 0.88rem;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.score-pill:hover { background: #e1e8ef; border-color: #8ea4be; }
+.score-pill.selected { background: #48658f !important; border-color: #48658f !important; color: #fff !important; }
+.vote-card {
+  background: #e9edf1; border: 1px solid #cbd4de; border-radius: 13px;
+  padding: 0.9rem 1.05rem; margin-bottom: 0.7rem;
+}
+.vote-round-title { font-size: 0.78rem; font-weight: 800; color: #ac8951; text-transform: uppercase; letter-spacing: 0.05em; }
+.vote-judge-name { font-size: 1rem; font-weight: 700; color: #26374a; margin-top: 0.15rem; }
+.inline-alert {
+  padding: 0.8rem 1rem; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+  background: #e9edf1; border: 1px solid #cbd4de; color: #26374a; margin-bottom: 0.85rem;
+}
+.inline-alert.ok { background: #e1f0eb; border-color: #b5d8cc; color: #245c4c; }
+.inline-alert.warn { background: #f2ece0; border-color: #ddd0b6; color: #7a5d28; }
+.inline-alert.err { background: #f4e4e2; border-color: #dfc0bc; color: #8c3d34; }
+.field select { width:100%; padding:.65rem .8rem; border-radius:12px; border:1px solid #cbd4de; background:#f8f9f9; color:#26374a; font:inherit; font-size:.92rem; }
+
 </style>
 </head>
 <body>
   <header>
     <nav class="nav">
       <a class="brand runic-brand" href="index.html" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</a>
-      <div class="nav-links">
+      <div class="nav-links" id="tourTopNav">
         <a href="index.html">Башкы бет</a>
         <a href="rating.html">Рейтинг</a>
         <a class="active" href="tournaments.html">Турнирлер</a>
@@ -299,6 +324,8 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
   <main class="container">
     <a class="btn" href="tournaments.html">← Бардык турнирлерге</a>
     <div id="tournamentContent"><div class="hero-card"><p class="empty">Маалымат жүктөлүүдө...</p></div></div>
+    <section class="box reg-box" id="registrationPanel" style="display:none;"></section>
+    <section class="box vote-box" id="judgeVotingPanel" style="display:none;"></section>
 
     <section class="box admin-box" id="adminPanel">
       <h2>🛠️ Админ-панель: турнир жыйынтыктары жана маалыматы</h2>
@@ -350,51 +377,46 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
   </main>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, updateDoc, setDoc, deleteDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      doc, getDoc, updateDoc, setDoc, addDoc, deleteDoc, collection, getDocs, query, where
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      initFirebase, ADMIN_EMAIL, esc, formatUserName, normalizePersonName,
+      getTournamentStatus, TOURNAMENT_STATUS_LABELS, isOrgOrAdmin, canManageTournament,
+      checkUserTournamentConflict, renderManagedTournamentsNav
+    } from "./kaganat-core.js";
 
-    const ADMIN_EMAIL = "aristotelkg@gmail.com";
-    const firebaseConfig = {
-      apiKey: "AIzaSyDGgPYIWDvuuspxb3NYu52OlbnbqWNZV94",
-      authDomain: "kaganat-debate.firebaseapp.com",
-      projectId: "kaganat-debate",
-      storageBucket: "kaganat-debate.firebasestorage.app",
-      messagingSenderId: "114321917284",
-      appId: "1:114321917284:web:eaca33c6e488b61b422671",
-      measurementId: "G-26WZ9D46ZP"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);
+    const { auth, db } = initFirebase();
 
     const box = document.getElementById("tournamentContent");
+    const regPanel = document.getElementById("registrationPanel");
+    const votePanel = document.getElementById("judgeVotingPanel");
     const adminPanel = document.getElementById("adminPanel");
     const adminForm = document.getElementById("adminForm");
     const adminStatus = document.getElementById("adminStatus");
     const saveAdminBtn = document.getElementById("saveAdminBtn");
     const id = new URLSearchParams(location.search).get("id");
 
-    const esc = (v) => String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
     const userName = (v, m) => !v ? "" : typeof v === "object" ? (v.name || v.fullName || v.displayName || m[v.id] || "") : (m[v] || String(v));
     const withTimeout = (p, ms = 18000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
     function nameKey(str) {
-      return String(str || "")
-        .toLowerCase()
-        .replace(/ё/g, "е")
-        .replace(/[^a-zа-я0-9ңүө\s-]/gi, " ")
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean)
-        .sort()
-        .join(" ");
+      return normalizePersonName(str);
     }
 
+    let currentUser = null;
     let currentTournament = {};
     let usersMap = {};
     let usersByKey = {};
+    let allUsersList = [];
+    let allUsersById = {};
+    let tourTeams = [];
+    let tourJudges = [];
+    let tourRounds = [];
+    let myVotesMap = {};
+    let autoAwardsCache = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
+    let reqErrorCache = "";
 
     function placeData(t, n, users, autoPlace) {
       const explicitTeamKey = { 1: "firstPlaceTeam", 2: "secondPlaceTeam", 3: "thirdPlaceTeam" }[n];
@@ -472,9 +494,20 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
 
     function renderView(t, auto, reqError) {
       currentTournament = t;
+      autoAwardsCache = auto;
+      reqErrorCache = reqError;
       document.title = `${t.name || "Турнир"} — Kaganat.kg`;
 
-      const tabUrl = t.tabUrl || t.tab_url || t.tabLink || "";
+      const status = getTournamentStatus(t);
+      const isFinished = status === "finished";
+      const statusLabel = TOURNAMENT_STATUS_LABELS[status] || status;
+      const canManage = canManageTournament(t, currentUser, tourJudges);
+
+      const rawTabUrl = t.tabUrl || t.tab_url || t.tabLink || "";
+      const effectiveTabUrl = rawTabUrl && rawTabUrl !== "#tab"
+        ? rawTabUrl
+        : (!isFinished ? `tab.html?id=${encodeURIComponent(id)}` : "");
+      const isInternalTab = effectiveTabUrl.startsWith("tab.html");
       const motionsUrl = t.motionsUrl || t.motions_url || "";
       const finalPoint = t.finalPoint ?? t.final_point ?? t.finalMotion ?? t.final_motion ?? t.grandFinalMotion ?? "";
       const gallery = t.gallery || t.photos || t.images || [];
@@ -483,35 +516,546 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       const bestJudgeName = auto.bestJudge || userName(t.bestJudge || t.bestJudgeId || t.best_judge, usersMap);
       const organizerName = userName(t.organizer || t.organizerName || t.club || t.host, usersMap);
       const dateLabel = [t.date, t.year].filter(Boolean).join(", ");
+      const approvedCount = tourTeams.filter(tm => tm.status === "approved" && !tm.isSwing).length;
+
+      const votingBtnHtml = (canManage && !isFinished)
+        ? `<button type="button" class="btn" id="btnTourToggleVoting">${t.votingOpen ? "⏹️ Мыкты калыс добушун токтотуу" : "⚖️ Мыкты калыс үчүн добуш берүүнү баштоо"}</button>`
+        : "";
+
+      const manageBtnHtml = canManage
+        ? `<a class="btn btn-gold" href="manage.html?id=${encodeURIComponent(id)}">⚙️ Турнирди башкаруу</a>`
+        : "";
+
+      const tabBtnHtml = effectiveTabUrl
+        ? `<a class="btn ${canManage ? "" : "btn-gold"}" href="${esc(effectiveTabUrl)}" ${isInternalTab ? "" : 'target="_blank" rel="noopener"'}>📊 Тэб турнира →</a>`
+        : "";
+
+      const mainBodyHtml = isFinished
+        ? `
+          <section class="grid-2">
+            ${renderPlace("🏆 1-орун", placeData(t, 1, usersMap, auto[1]))}
+            ${renderPlace("🥈 2-орун", placeData(t, 2, usersMap, auto[2]))}
+            ${renderPlace("🥉 3-орун", placeData(t, 3, usersMap, auto[3]))}
+            <div class="box"><h2>🏁 Финалдык нукта</h2>${renderFinalPoint(finalPoint)}</div>
+            <div class="box" style="grid-column:1/-1;">
+              <h2>Номинациялар жана уюштуруу</h2>
+              <div class="meta-row"><strong>🎤 Мыкты спикер:</strong> ${esc(bestSpeakerName || "Көрсөтүлгөн эмес")}</div>
+              <div class="meta-row"><strong>⚖️ Мыкты калыс:</strong> ${esc(bestJudgeName || "Көрсөтүлгөн эмес")}</div>
+              <div class="meta-row"><strong>🏛️ Уюштуруучу:</strong> ${esc(organizerName || "Көрсөтүлгөн эмес")}</div>
+            </div>
+          </section>
+          <section class="box" style="margin-top:1rem;">
+            <h2>🖼️ Галерея</h2>
+            ${gallery.length ? `<div class="gallery-grid">${gallery.map(src => `<img src="${esc(src)}" alt="${esc(t.name || "Турнир")}" loading="lazy" />`).join("")}</div>` : `<p class="empty">Сүрөттөр кошулган эмес.</p>`}
+          </section>
+        `
+        : `
+          <section class="grid-2">
+            <div class="box">
+              <h2>Турнир тууралуу</h2>
+              <div class="meta-row"><strong>🏛️ Уюштуруучу:</strong> ${esc(organizerName || "Көрсөтүлгөн эмес")}</div>
+              <div class="meta-row"><strong>📅 Датасы:</strong> ${esc(dateLabel || "Белгилене элек")}</div>
+              <div class="meta-row"><strong>⚖️ Формат:</strong> ${esc(t.format || "БПФ")}</div>
+              ${t.contact ? `<div class="meta-row"><strong>📞 Байланыш:</strong> ${esc(t.contact)}</div>` : ""}
+            </div>
+            <div class="box">
+              <h2>Учурдагы абал</h2>
+              <div class="meta-row"><strong>Статус:</strong> ${esc(statusLabel)}</div>
+              <div class="meta-row"><strong>Ырасталган командалар:</strong> ${approvedCount}</div>
+              <p class="empty" style="margin-top:0.6rem;">Турнирдик упайлар жана жалпы таблица турнир аяктаганга чейин жабык. Жарыяланган раунддардын сеткасын «Тэб турнира» баскычынан көрө аласыз.</p>
+            </div>
+          </section>
+        `;
 
       box.innerHTML = `
         <section class="hero-card">
-          <div class="tag">${esc(t.format || "БПФ")}${dateLabel ? ` • ${esc(dateLabel)}` : ""}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+            <div class="tag">${esc(t.format || "БПФ")}${dateLabel ? ` • ${esc(dateLabel)}` : ""}</div>
+            <span class="badge">${esc(statusLabel)}</span>
+          </div>
           <h1>${esc(t.name || "Турнир")}</h1>
           <div class="actions">
-            ${tabUrl ? `<a class="btn btn-gold" href="${esc(tabUrl)}" target="_blank" rel="noopener">Тэб / Tabbycat →</a>` : ""}
+            ${manageBtnHtml}
+            ${tabBtnHtml}
+            ${votingBtnHtml}
             ${motionsUrl ? `<a class="btn" href="${esc(motionsUrl)}" target="_blank" rel="noopener">Резолюциялар</a>` : ""}
           </div>
           ${reqError ? `<div class="warn">Жетишкендиктерди окууда ката (${esc(reqError)}).</div>` : ""}
         </section>
-        <section class="grid-2">
-          ${renderPlace("🏆 1-орун", placeData(t, 1, usersMap, auto[1]))}
-          ${renderPlace("🥈 2-орун", placeData(t, 2, usersMap, auto[2]))}
-          ${renderPlace("🥉 3-орун", placeData(t, 3, usersMap, auto[3]))}
-          <div class="box"><h2>🏁 Финалдык нукта</h2>${renderFinalPoint(finalPoint)}</div>
-          <div class="box" style="grid-column:1/-1;">
-            <h2>Номинациялар жана уюштуруу</h2>
-            <div class="meta-row"><strong>🎤 Мыкты спикер:</strong> ${esc(bestSpeakerName || "Көрсөтүлгөн эмес")}</div>
-            <div class="meta-row"><strong>⚖️ Мыкты калыс:</strong> ${esc(bestJudgeName || "Көрсөтүлгөн эмес")}</div>
-            <div class="meta-row"><strong>🏛️ Уюштуруучу:</strong> ${esc(organizerName || "Көрсөтүлгөн эмес")}</div>
-          </div>
-        </section>
-        <section class="box" style="margin-top:1rem;">
-          <h2>🖼️ Галерея</h2>
-          ${gallery.length ? `<div class="gallery-grid">${gallery.map(src => `<img src="${esc(src)}" alt="${esc(t.name || "Турнир")}" loading="lazy" />`).join("")}</div>` : `<p class="empty">Сүрөттөр кошулган эмес.</p>`}
-        </section>
+        ${mainBodyHtml}
       `;
+
+      document.getElementById("btnTourToggleVoting")?.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        const next = !Boolean(currentTournament.votingOpen);
+        await updateDoc(doc(db, "tournaments", id), { votingOpen: next, updatedAt: Date.now() });
+        currentTournament.votingOpen = next;
+        renderView(currentTournament, autoAwardsCache, reqErrorCache);
+        renderVotingSection();
+      });
+
       fillAdminForm(t, auto);
+    }
+
+    // ==================== REGISTRATION & 1-TIME RENAME SECTION ====================
+    function renderRegistrationSection() {
+      const status = getTournamentStatus(currentTournament);
+      if (status === "finished") {
+        regPanel.style.display = "none";
+        return;
+      }
+
+      const myJudgeRec = currentUser
+        ? tourJudges.find(j => j.uid === currentUser.uid && j.status !== "declined" && j.status !== "removed")
+        : null;
+
+      const myTeams = currentUser
+        ? tourTeams.filter(t => (t.captainUid === currentUser.uid || t.partnerUid === currentUser.uid) && t.status !== "cancelled")
+        : [];
+      const activeTeam = myTeams.find(t => t.status !== "rejected") || null;
+      const rejectedTeam = !activeTeam ? myTeams.find(t => t.status === "rejected") : null;
+
+      // Hide panel if registration is closed and user is neither in a team nor a judge
+      if (status !== "registration" && !activeTeam && !myJudgeRec) {
+        regPanel.style.display = "none";
+        return;
+      }
+
+      regPanel.style.display = "block";
+
+      if (!currentUser) {
+        regPanel.innerHTML = `
+          <h2>Турнирге катталуу</h2>
+          <p class="empty" style="margin-bottom:0.85rem;">Команда болуп катталуу үчүн алгач аккаунтка кириңиз.</p>
+          <a class="btn btn-gold" href="index.html">Кирүү / Катталуу →</a>
+        `;
+        return;
+      }
+
+      // Hard rule: Judge on this tournament cannot register as a player
+      if (myJudgeRec) {
+        const roleTxt = myJudgeRec.role === "chief" ? "Башкы калыс" : "Калыс";
+        const stTxt = myJudgeRec.status === "accepted" ? "кабыл алынган" : "чакыруу күтүүдө";
+        regPanel.innerHTML = `
+          <h2>Турнирдеги ролуңуз</h2>
+          <div class="inline-alert warn">
+            ⚖️ Сиз бул турнирде <strong>${esc(roleTxt)}</strong> катары катталгансыз (${esc(stTxt)}). Бир турнирде калыс да, оюнчу да болууга болбойт.
+          </div>
+          ${myJudgeRec.status === "invited" ? `<a class="btn btn-gold" href="cabinet.html">Жеке кабинеттен жооп берүү →</a>` : `<a class="btn btn-gold" href="tab.html?id=${encodeURIComponent(id)}">Тэбге өтүү →</a>`}
+        `;
+        return;
+      }
+
+      // User already has an active team
+      if (activeTeam) {
+        const isPartnerPending = activeTeam.status === "pending_partner" && activeTeam.partnerUid === currentUser.uid;
+        const statusDesc = {
+          pending_partner: "Напарниктин ырастоосун күтүүдө",
+          pending_org: "Уюштуруучунун ырастоосун күтүүдө",
+          approved: "Ырасталды ✓ Сиз турнирге катышасыз!"
+        }[activeTeam.status] || activeTeam.status;
+
+        const alertCls = activeTeam.status === "approved" ? "ok" : "warn";
+        const canRename = Number(activeTeam.nameChangedCount || 0) < 1 && !isPartnerPending;
+
+        const partnerActionHtml = isPartnerPending ? `
+          <div class="inline-alert warn">
+            <strong>${esc(activeTeam.captainName)}</strong> сизди <strong>«${esc(activeTeam.teamName)}»</strong> командасына чакырды. Макул болсоңуз, өтүнмө уюштуруучуга жөнөтүлөт.
+          </div>
+          <div class="actions" style="margin-top:0;">
+            <button type="button" class="btn btn-gold" id="btnInlineAcceptPartner">✓ Чакырууну кабыл алуу</button>
+            <button type="button" class="btn" id="btnInlineDeclinePartner">✕ Баш тартуу</button>
+          </div>
+        ` : "";
+
+        const renameHtml = canRename ? `
+          <div style="margin-top:1rem;padding-top:0.9rem;border-top:1px solid #cbd4de;">
+            <div class="field">
+              <label for="renameTeamInput">Команданын аталышын өзгөртүү (эч кимдин уруксатысыз 1 жолу гана мүмкүн)</label>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <input id="renameTeamInput" type="text" value="${esc(activeTeam.teamName)}" style="flex:1;min-width:210px;" />
+                <button type="button" class="btn btn-gold" id="btnRenameTeam">Аталышын өзгөртүү</button>
+              </div>
+            </div>
+            <div class="status-msg" id="renameNotice"></div>
+          </div>
+        ` : (!isPartnerPending ? `<p class="empty" style="margin-top:0.75rem;">Команданын аталышы мурун 1 жолу өзгөртүлгөн.</p>` : "");
+
+        regPanel.innerHTML = `
+          <h2>Менин командам</h2>
+          <div class="inline-alert ${alertCls}">Статус: ${esc(statusDesc)}</div>
+          <div class="meta-row"><strong>Команда:</strong> ${esc(activeTeam.teamName)}</div>
+          <div class="meta-row"><strong>Спикерлер:</strong> ${esc(activeTeam.captainName)} & ${esc(activeTeam.partnerName)}</div>
+          <div class="meta-row"><strong>Телефон:</strong> ${esc(activeTeam.phone || "—")}</div>
+          ${partnerActionHtml}
+          ${renameHtml}
+        `;
+
+        document.getElementById("btnInlineAcceptPartner")?.addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          const conflict = await checkUserTournamentConflict(db, id, currentUser.uid, activeTeam.id);
+          if (conflict.role) {
+            alert("Сиз бул турнирде мурунтан эле калыс же башка командада катталгансыз!");
+            e.currentTarget.disabled = false;
+            return;
+          }
+          await updateDoc(doc(db, "tournamentTeams", activeTeam.id), {
+            status: "pending_org",
+            partnerAccepted: true,
+            updatedAt: Date.now()
+          });
+          await loadInteractiveData();
+        });
+
+        document.getElementById("btnInlineDeclinePartner")?.addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await updateDoc(doc(db, "tournamentTeams", activeTeam.id), {
+            status: "rejected",
+            partnerAccepted: false,
+            orgDecisionSeen: false,
+            updatedAt: Date.now()
+          });
+          await loadInteractiveData();
+        });
+
+        document.getElementById("btnRenameTeam")?.addEventListener("click", async (e) => {
+          const inp = document.getElementById("renameTeamInput");
+          const notice = document.getElementById("renameNotice");
+          const nextName = inp.value.trim();
+          if (!nextName) {
+            notice.className = "status-msg status-err";
+            notice.textContent = "Команданын жаңы аталышын жазыңыз.";
+            return;
+          }
+          if (nextName === activeTeam.teamName) {
+            notice.className = "status-msg status-err";
+            notice.textContent = "Аталыш өзгөргөн жок.";
+            return;
+          }
+          e.currentTarget.disabled = true;
+          await updateDoc(doc(db, "tournamentTeams", activeTeam.id), {
+            teamName: nextName,
+            nameChangedCount: 1,
+            updatedAt: Date.now()
+          });
+          await loadInteractiveData();
+        });
+        return;
+      }
+
+      // Registration form (status === "registration")
+      const myProfile = allUsersById[currentUser.uid] || {};
+      const myPhone = myProfile.phone || "";
+
+      regPanel.innerHTML = `
+        <h2>Турнирге команда каттоо</h2>
+        ${rejectedTeam ? `<div class="inline-alert err">Мурунку «${esc(rejectedTeam.teamName)}» өтүнмөңүз четке кагылган. Кайра жаңы өтүнмө жибере аласыз.</div>` : ""}
+        <p class="empty" style="margin-bottom:0.9rem;">
+          Сайтта катталган напарнигиңизди тандап, телефон номериңизди жана команданын аталышын жазыңыз. Напарнигиңиз жеке кабинетинен чакырууну кабыл алгандан кийин өтүнмө уюштуруучуга түшөт. Команданын аталышын кийин 1 жолу өзгөртө аласыз.
+        </p>
+        <form id="teamRegForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="regTeamName">Команданын аталышы</label>
+              <input id="regTeamName" type="text" required placeholder="Мисалы: Көк Бөрү" />
+            </div>
+            <div class="field">
+              <label for="regPhone">Телефон номериңиз</label>
+              <input id="regPhone" type="text" required value="${esc(myPhone)}" placeholder="+996..." />
+            </div>
+            <div class="field">
+              <label for="regPartnerSearch">Напарник издөө (аты-жөнү же клуб)</label>
+              <input id="regPartnerSearch" type="search" placeholder="Издөө..." />
+            </div>
+            <div class="field">
+              <label for="regPartnerSelect">Напарникти тандаңыз</label>
+              <select id="regPartnerSelect" required></select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-gold" id="btnSubmitTeamReg">Катталуу жана напарникке чакыруу жөнөтүү</button>
+          </div>
+          <div class="status-msg" id="regTeamNotice"></div>
+        </form>
+      `;
+
+      const fillPartnerOptions = (qStr) => {
+        const q = String(qStr || "").trim().toLowerCase();
+        const sel = document.getElementById("regPartnerSelect");
+        const candidates = allUsersList.filter(u => {
+          if (u.id === currentUser.uid) return false;
+          const hay = `${formatUserName(u)} ${u.club || ""} ${u.email || ""}`.toLowerCase();
+          return !q || hay.includes(q);
+        });
+        if (!candidates.length) {
+          sel.innerHTML = `<option value="">Аккаунт табылган жок</option>`;
+          return;
+        }
+        sel.innerHTML = [
+          `<option value="">— Напарникти тандаңыз —</option>`,
+          ...candidates.map(u => `<option value="${esc(u.id)}">${esc(formatUserName(u))} (${esc(u.club || "Эркин спикерлер")})</option>`)
+        ].join("");
+      };
+
+      fillPartnerOptions("");
+      document.getElementById("regPartnerSearch").addEventListener("input", e => fillPartnerOptions(e.target.value));
+
+      document.getElementById("teamRegForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnSubmitTeamReg");
+        const notice = document.getElementById("regTeamNotice");
+        const teamName = document.getElementById("regTeamName").value.trim();
+        const phone = document.getElementById("regPhone").value.trim();
+        const partnerUid = document.getElementById("regPartnerSelect").value;
+
+        notice.className = "status-msg";
+        if (!teamName || !phone || !partnerUid || !allUsersById[partnerUid]) {
+          notice.className = "status-msg status-err";
+          notice.textContent = "Бардык талааларды толтуруп, напарнигиңизди тандаңыз.";
+          return;
+        }
+
+        btn.disabled = true;
+        notice.textContent = "Текшерилүүдө...";
+
+        try {
+          const [myConf, partConf] = await Promise.all([
+            checkUserTournamentConflict(db, id, currentUser.uid),
+            checkUserTournamentConflict(db, id, partnerUid)
+          ]);
+          if (myConf.role) {
+            notice.className = "status-msg status-err";
+            notice.textContent = myConf.role === "judge"
+              ? "Сиз бул турнирде калыс катары катталгансыз — оюнчу катары катталууга болбойт."
+              : "Сиз бул турнирде мурунтан эле башка командада катталгансыз.";
+            btn.disabled = false;
+            return;
+          }
+          if (partConf.role) {
+            notice.className = "status-msg status-err";
+            notice.textContent = partConf.role === "judge"
+              ? "Тандалган напарник бул турнирде калыс катары катталган!"
+              : "Тандалган напарник мурунтан эле башка командада катталган!";
+            btn.disabled = false;
+            return;
+          }
+
+          const capUser = allUsersById[currentUser.uid] || {};
+          const partUser = allUsersById[partnerUid] || {};
+          await addDoc(collection(db, "tournamentTeams"), {
+            tournamentId: id,
+            tournamentName: currentTournament.name || "Турнир",
+            teamName,
+            nameChangedCount: 0,
+            phone,
+            clubId: capUser.clubId || "free",
+            clubName: capUser.club || "Эркин спикерлер",
+            captainUid: currentUser.uid,
+            captainName: formatUserName(capUser),
+            captainClub: capUser.club || "Эркин спикерлер",
+            partnerUid,
+            partnerName: formatUserName(partUser),
+            partnerClub: partUser.club || "Эркин спикерлер",
+            isSwing: false,
+            partnerAccepted: false,
+            status: "pending_partner",
+            orgDecisionSeen: true,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+
+          await loadInteractiveData();
+        } catch (err) {
+          notice.className = "status-msg status-err";
+          notice.textContent = "Ката: " + err.message;
+          btn.disabled = false;
+        }
+      });
+    }
+
+    // ==================== BEST JUDGE VOTING SECTION (PARTICIPANTS) ====================
+    function renderVotingSection() {
+      const status = getTournamentStatus(currentTournament);
+      if (!currentTournament.votingOpen || status === "finished" || !currentUser) {
+        votePanel.style.display = "none";
+        return;
+      }
+
+      const myApprovedTeam = tourTeams.find(t =>
+        t.status === "approved" && !t.isSwing &&
+        (t.captainUid === currentUser.uid || t.partnerUid === currentUser.uid)
+      );
+
+      if (!myApprovedTeam) {
+        votePanel.style.display = "none";
+        return;
+      }
+
+      votePanel.style.display = "block";
+
+      const prelimRounds = tourRounds
+        .filter(r => r.stage === "prelim")
+        .sort((a, b) => (a.roundNumber || 0) - (b.roundNumber || 0));
+
+      const itemsToRate = [];
+      for (const r of prelimRounds) {
+        const myRoom = (r.rooms || []).find(rm => Object.values(rm.positions || {}).includes(myApprovedTeam.id));
+        if (!myRoom) continue;
+        const roomJudges = [];
+        if (myRoom.chairUid) roomJudges.push({ uid: myRoom.chairUid, roleLabel: "Төрага" });
+        for (const wUid of (myRoom.wingUids || [])) {
+          if (wUid && wUid !== myRoom.chairUid) {
+            roomJudges.push({ uid: wUid, roleLabel: "Канат калысы" });
+          }
+        }
+        for (const rj of roomJudges) {
+          const jRecord = tourJudges.find(j => j.uid === rj.uid);
+          const uObj = allUsersById[rj.uid];
+          const jName = jRecord?.fullName || (uObj ? formatUserName(uObj) : "Калыс");
+          const voteKey = `${r.roundKey}_${rj.uid}`;
+          itemsToRate.push({
+            voteKey,
+            roundKey: r.roundKey,
+            roundLabel: r.label || `${r.roundNumber}-раунд`,
+            venue: myRoom.venue || "",
+            judgeUid: rj.uid,
+            judgeName: jName,
+            roleLabel: rj.roleLabel,
+            currentScore: myVotesMap[voteKey] || 0
+          });
+        }
+      }
+
+      if (!itemsToRate.length) {
+        votePanel.innerHTML = `
+          <h2>⚖️ «Мыкты калыс» үчүн добуш берүү</h2>
+          <p class="empty">Тандоо раунддарында сиздин бөлмөңүзгө бекитилген калыстар азырынча табылган жок.</p>
+        `;
+        return;
+      }
+
+      const selectedScores = {};
+      for (const it of itemsToRate) {
+        if (it.currentScore) selectedScores[it.voteKey] = it.currentScore;
+      }
+
+      votePanel.innerHTML = `
+        <h2>⚖️ «Мыкты калыс» үчүн добуш берүү</h2>
+        <p class="empty" style="margin-bottom:1rem;">
+          Ар бир тандоо раундунда сиздин бөлмөңүздү калыстык кылган судьяларга <strong>1ден 10го чейин</strong> баа бериңиз.
+        </p>
+        <div id="voteCardsList">
+          ${itemsToRate.map(it => `
+            <div class="vote-card" data-vkey="${esc(it.voteKey)}">
+              <div class="vote-round-title">${esc(it.roundLabel)}${it.venue ? ` • ${esc(it.venue)}` : ""} • ${esc(it.roleLabel)}</div>
+              <div class="vote-judge-name">${esc(it.judgeName)}</div>
+              <div class="score-pills">
+                ${[1,2,3,4,5,6,7,8,9,10].map(n => `
+                  <button type="button" class="score-pill ${it.currentScore === n ? "selected" : ""}" data-vkey="${esc(it.voteKey)}" data-score="${n}">${n}</button>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-gold" id="btnSaveJudgeVotes">Добуштарды сактоо</button>
+        </div>
+        <div class="status-msg" id="voteStatusMsg"></div>
+      `;
+
+      votePanel.querySelectorAll(".score-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const vk = btn.dataset.vkey;
+          const sc = Number(btn.dataset.score);
+          selectedScores[vk] = sc;
+          votePanel.querySelectorAll(`.score-pill[data-vkey="${vk}"]`).forEach(p => {
+            p.classList.toggle("selected", Number(p.dataset.score) === sc);
+          });
+        });
+      });
+
+      document.getElementById("btnSaveJudgeVotes").addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        const msg = document.getElementById("voteStatusMsg");
+        const toSave = itemsToRate.filter(it => selectedScores[it.voteKey] >= 1 && selectedScores[it.voteKey] <= 10);
+        if (!toSave.length) {
+          msg.className = "status-msg status-err";
+          msg.textContent = "Кеминде бир калыска 1ден 10го чейин баа тандаңыз.";
+          return;
+        }
+        btn.disabled = true;
+        msg.className = "status-msg";
+        msg.textContent = "Добуштар сакталууда...";
+        try {
+          await Promise.all(toSave.map(it => {
+            const docId = `${id}_${it.roundKey}_${it.judgeUid}_${currentUser.uid}`;
+            return setDoc(doc(db, "tournamentJudgeVotes", docId), {
+              tournamentId: id,
+              roundKey: it.roundKey,
+              roundLabel: it.roundLabel,
+              judgeUid: it.judgeUid,
+              judgeName: it.judgeName,
+              voterUid: currentUser.uid,
+              teamId: myApprovedTeam.id,
+              score: selectedScores[it.voteKey],
+              updatedAt: Date.now()
+            }, { merge: true });
+          }));
+          toSave.forEach(it => { myVotesMap[it.voteKey] = selectedScores[it.voteKey]; });
+          msg.className = "status-msg status-ok";
+          msg.textContent = `Рахмат! ${toSave.length} калыска койгон упайларыңыз сакталды.`;
+        } catch (err) {
+          msg.className = "status-msg status-err";
+          msg.textContent = "Ката: " + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    async function loadInteractiveData() {
+      if (!id || !currentTournament?.name) return;
+      const [uSnap, teamsSnap, judgesSnap, roundsSnap, myVotesSnap] = await Promise.all([
+        getDocs(collection(db, "users")).catch(() => null),
+        getDocs(query(collection(db, "tournamentTeams"), where("tournamentId", "==", id))).catch(() => null),
+        getDocs(query(collection(db, "tournamentJudges"), where("tournamentId", "==", id))).catch(() => null),
+        getDocs(query(collection(db, "tournamentRounds"), where("tournamentId", "==", id))).catch(() => null),
+        currentUser
+          ? getDocs(query(collection(db, "tournamentJudgeVotes"), where("tournamentId", "==", id), where("voterUid", "==", currentUser.uid))).catch(() => null)
+          : Promise.resolve(null)
+      ]);
+
+      if (uSnap) {
+        allUsersList = uSnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => formatUserName(a).localeCompare(formatUserName(b), "ky"));
+        allUsersById = Object.fromEntries(allUsersList.map(u => [u.id, u]));
+        for (const u of allUsersList) {
+          const full = formatUserName(u);
+          if (full) {
+            usersMap[u.id] = full;
+            const k = nameKey(full);
+            if (k && !usersByKey[k]) usersByKey[k] = { uid: u.id, fullName: full };
+          }
+        }
+      }
+
+      tourTeams = teamsSnap ? teamsSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+      tourJudges = judgesSnap ? judgesSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+      tourRounds = roundsSnap ? roundsSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+
+      myVotesMap = {};
+      myVotesSnap?.docs.forEach(d => {
+        const v = d.data() || {};
+        if (v.roundKey && v.judgeUid) {
+          myVotesMap[`${v.roundKey}_${v.judgeUid}`] = Number(v.score || 0);
+        }
+      });
+
+      renderView(currentTournament, autoAwardsCache, reqErrorCache);
+      renderRegistrationSection();
+      renderVotingSection();
     }
 
     async function init() {
@@ -537,9 +1081,6 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
       let reqError = "";
 
-      // Показываем данные самого турнира сразу; заявки на награды догружаются отдельно.
-      usersMap = {};
-      usersByKey = {};
       renderView(t, auto, reqError);
 
       const byIdSnap = await withTimeout(getDocs(query(collection(db, "achievementRequests"), where("tournamentId", "==", id))), 15000).catch(e => ({ __err: e }));
@@ -590,7 +1131,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       userSnaps.forEach(d => {
         if (!d?.exists()) return;
         const u = d.data() || {};
-        const full = u.name || u.fullName || u.displayName || "";
+        const full = formatUserName(u);
         if (full) {
           usersMap[d.id] = full;
           const k = nameKey(full);
@@ -608,10 +1149,10 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         if (["cup", "1", "firstplace", "champion", "winner"].includes(type)) {
           if (name && !auto[1].members.includes(name)) auto[1].members.push(name);
           if (!auto[1].team && teamName) auto[1].team = teamName;
-        } else if (["secondplace", "2", "finalist", "runnerup"].includes(type)) {
+        } else if (["place2", "secondplace", "2", "finalist", "runnerup"].includes(type)) {
           if (name && !auto[2].members.includes(name)) auto[2].members.push(name);
           if (!auto[2].team && teamName) auto[2].team = teamName;
-        } else if (["thirdplace", "3", "semifinalist"].includes(type)) {
+        } else if (["place3", "thirdplace", "3", "semifinalist"].includes(type)) {
           if (name && !auto[3].members.includes(name)) auto[3].members.push(name);
           if (!auto[3].team && teamName) auto[3].team = teamName;
         } else if (["bestspeaker", "speaker"].includes(type)) {
@@ -622,6 +1163,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       });
 
       renderView(t, auto, reqError);
+      await loadInteractiveData();
     }
 
     async function syncAchievementSlot(slotKey, type, rawName, teamName, tourName, tourYear) {
@@ -672,8 +1214,8 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         const t = String(r.type || "").toLowerCase();
         let nextTeam = "";
         if (["cup", "1", "firstplace", "champion", "winner"].includes(t)) nextTeam = teamByPlace[1];
-        else if (["secondplace", "2", "finalist", "runnerup"].includes(t)) nextTeam = teamByPlace[2];
-        else if (["thirdplace", "3", "semifinalist"].includes(t)) nextTeam = teamByPlace[3];
+        else if (["place2", "secondplace", "2", "finalist", "runnerup"].includes(t)) nextTeam = teamByPlace[2];
+        else if (["place3", "thirdplace", "3", "semifinalist"].includes(t)) nextTeam = teamByPlace[3];
 
         tasks.push(setDoc(doc(db, "achievementRequests", d.id), {
           tournament: tourName,
@@ -743,12 +1285,12 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
           syncExistingTournamentRequests(title, year, { 1: t1, 2: t2, 3: t3 }),
           syncAchievementSlot("p1_1", "cup", p1m1, t1, title, year),
           syncAchievementSlot("p1_2", "cup", p1m2, t1, title, year),
-          syncAchievementSlot("p2_1", "secondPlace", p2m1, t2, title, year),
-          syncAchievementSlot("p2_2", "secondPlace", p2m2, t2, title, year),
-          syncAchievementSlot("p3_1", "thirdPlace", p3m1, t3, title, year),
-          syncAchievementSlot("p3_2", "thirdPlace", p3m2, t3, title, year),
-          syncAchievementSlot("speaker", "bestSpeaker", bestSpeaker, "", title, year),
-          syncAchievementSlot("judge", "bestJudge", bestJudge, "", title, year)
+          syncAchievementSlot("p2_1", "place2", p2m1, t2, title, year),
+          syncAchievementSlot("p2_2", "place2", p2m2, t2, title, year),
+          syncAchievementSlot("p3_1", "place3", p3m1, t3, title, year),
+          syncAchievementSlot("p3_2", "place3", p3m2, t3, title, year),
+          syncAchievementSlot("speaker", "speaker", bestSpeaker, "", title, year),
+          syncAchievementSlot("judge", "judge", bestJudge, "", title, year)
         ]);
 
         adminStatus.className = "status-msg status-ok";
@@ -762,9 +1304,14 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       }
     });
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
       const isAdmin = Boolean(user?.email && user.email.toLowerCase() === ADMIN_EMAIL);
       adminPanel.classList.toggle("visible", isAdmin);
+      renderManagedTournamentsNav(db, user, document.getElementById("tourTopNav"), { mode: "a" });
+      if (currentTournament?.name) {
+        await loadInteractiveData();
+      }
     });
 
     init();

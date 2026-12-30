@@ -462,13 +462,12 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         <span class="logo-title brand-font runic-brand" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</span>
       </a>
       <nav>
-        <ul>
+        <ul id="ratingNavList">
           <li><a href="index.html#about">Биз жөнүндө</a></li>
           <li><a href="index.html#clubs">Клубдар</a></li>
-          <li><a href="rating.html">Рейтинг</a></li>
-          <li><a href="index.html#tournaments">Турнирлер</a></li>
+          <li><a href="rating.html" class="active">Рейтинг</a></li>
+          <li><a href="tournaments.html">Турнирлер</a></li>
           <li><a href="index.html#archive">Архив</a></li>
-          <li><a href="index.html#tab">Теб</a></li>
           <li><a href="index.html#organize">Турнир уюштуруу</a></li>
         </ul>
       </nav>
@@ -893,7 +892,10 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
 
     window.logoutUser = () => signOut(auth);
 
+    import { renderManagedTournamentsNav } from "./kaganat-core.js";
+
     onAuthStateChanged(auth, (user) => {
+      renderManagedTournamentsNav(db, user, document.getElementById("ratingNavList"), { mode: "li" });
       const bar = document.getElementById("authBar");
       if (!bar) return;
       if (user) {

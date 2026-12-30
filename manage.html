@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ky" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Турнирди башкаруу — КАГАНАТ</title>
+  <link rel="icon" type="image/png" href="https://kaganat.kg/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #e3e8ed;
+      --surface: #edf1f4;
+      --card: #f7f9fa;
+      --text: #26374a;
+      --muted: #68778a;
+      --accent: #48658f;
+      --accent-dark: #385175;
+      --gold: #ac8951;
+      --ok: #3f7c6b;
+      --err: #a95248;
+      --border: #cbd4de;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 91% 3%, rgba(72, 101, 143, 0.055) 0 1px, transparent 1.5px) 0 0 / 22px 22px,
+        radial-gradient(ellipse at 88% 2%, rgba(72, 101, 143, 0.07), transparent 39%),
+        linear-gradient(145deg, #e8edf1, #dfe5eb);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    h1, h2, h3 { font-family: 'Manrope', 'Inter', sans-serif; color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-dark); }
+
+    header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(237, 241, 244, 0.96);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 7px 24px rgba(36, 51, 69, 0.045);
+      backdrop-filter: blur(14px);
+    }
+    .nav-wrap {
+      max-width: 1180px; margin: 0 auto; padding: 0.85rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0.65rem; }
+    .brand img { width: 38px; height: 38px; object-fit: contain; mix-blend-mode: multiply; }
+    .kaganat-wordmark-svg { display: block; height: 20px; width: auto; fill: #26374a; }
+    .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .nav-links a {
+      padding: 0.5rem 0.85rem; border: 1px solid var(--border); border-radius: 10px;
+      background: #f4f6f7; color: #344960; font-size: 0.88rem; font-weight: 600;
+    }
+    .nav-links a:hover, .nav-links a.active { background: #dce4eb; border-color: #aebdce; color: var(--accent); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(108deg, rgba(249, 250, 250, 0.98) 10%, rgba(234, 239, 243, 0.98) 100%);
+      border: 1px solid var(--border); border-radius: 20px; padding: 1.75rem;
+      box-shadow: 0 12px 32px rgba(44, 62, 82, 0.065);
+      margin-bottom: 1.35rem;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .tag { color: var(--gold); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+    .hero h1 { font-size: clamp(1.55rem, 3vw, 2.2rem); margin: 0.25rem 0 0.45rem; }
+    .meta { color: var(--muted); font-size: 0.92rem; }
+
+    .actions { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 1.1rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.65rem 1.1rem; border-radius: 10px; border: 1px solid #c5cfda;
+      background: #f4f6f7; color: #344960; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn:hover { background: #e6ebef; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); color: #fff; }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-ok:hover { opacity: 0.92; color: #fff; }
+    .btn-err { background: var(--err); border-color: var(--err); color: #fff; }
+    .btn-err:hover { opacity: 0.92; color: #fff; }
+    .btn-sm { padding: 0.42rem 0.78rem; font-size: 0.82rem; border-radius: 8px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 0.24rem 0.65rem; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; background: #e3eaf0; border: 1px solid #cbd6df; color: var(--accent);
+    }
+    .badge-ok { background: #e1f0eb; border-color: #b5d8cc; color: #2b6656; }
+    .badge-warn { background: #f2ece0; border-color: #ddd0b6; color: #8c6d36; }
+    .badge-err { background: #f4e4e2; border-color: #dfc0bc; color: #96453c; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
+    .kpi {
+      background: linear-gradient(150deg, #f8f9f9, #edf1f4);
+      border: 1px solid var(--border); border-radius: 16px; padding: 1.15rem;
+    }
+    .kpi-val { font-size: 1.85rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .kpi-lbl { font-size: 0.82rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .tabs { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .tab-btn {
+      padding: 0.62rem 1.1rem; border-radius: 10px; border: 1px solid var(--border);
+      background: #f4f6f7; color: #344960; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel {
+      background: linear-gradient(150deg, #f8f9f9, #edf1f4);
+      border: 1px solid var(--border); border-radius: 18px; padding: 1.4rem;
+      box-shadow: 0 8px 24px rgba(36, 51, 69, 0.055);
+      margin-bottom: 1.15rem;
+    }
+    .panel h2 { font-size: 1.2rem; margin-bottom: 0.85rem; }
+    .panel h3 { font-size: 1rem; margin: 1.1rem 0 0.6rem; color: var(--accent); }
+
+    .list { display: grid; gap: 0.7rem; }
+    .item-card {
+      background: #e9edf1; border: 1px solid var(--border); border-radius: 13px;
+      padding: 0.9rem 1.05rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; flex-wrap: wrap;
+    }
+    .item-info { min-width: 220px; flex: 1; }
+    .item-title { font-weight: 700; font-size: 0.98rem; color: var(--text); }
+    .item-sub { font-size: 0.84rem; color: var(--muted); margin-top: 0.2rem; }
+    .item-actions { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .field { display: grid; gap: 0.35rem; margin-bottom: 0.8rem; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    input, select {
+      width: 100%; padding: 0.72rem 0.9rem; border-radius: 10px;
+      border: 1px solid var(--border); background: #f8f9f9; color: var(--text);
+      font: inherit; font-size: 0.92rem;
+    }
+    input:focus, select:focus { border-color: #7890b0; outline: 3px solid rgba(72, 101, 143, 0.12); }
+
+    .notice { font-size: 0.88rem; font-weight: 600; min-height: 1.2rem; margin-top: 0.45rem; color: var(--accent); }
+    .notice.err { color: var(--err); }
+    .notice.ok { color: var(--ok); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: #f8f9f9; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    th { background: #e2e8ed; color: var(--accent); padding: 0.8rem 1rem; text-align: left; font-size: 0.8rem; text-transform: uppercase; }
+    td { padding: 0.8rem 1rem; border-top: 1px solid #d7dfe7; font-size: 0.9rem; }
+    tbody tr:nth-child(even) { background: #f0f3f5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="brand" aria-label="КАГАНАТ">
+        <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
+        <svg class="kaganat-wordmark-svg" viewBox="0 0 680 96" role="img" aria-label="КАГАНАТ">
+          <path d="M18 14 H38 V43 L79 14 H103 L58 47 L105 82 H80 L38 51 V82 H18 Z" />
+          <path d="M152 14 H174 L217 82 H194 L184 66 H142 L132 82 H111 Z M151 50 H175 L163 30 Z" />
+          <path d="M232 14 H290 V31 H252 V82 H232 Z" />
+          <path d="M342 14 H364 L407 82 H384 L374 66 H332 L322 82 H301 Z M341 50 H365 L353 30 Z" />
+          <path d="M422 14 H442 V40 H480 V14 H500 V82 H480 V56 H442 V82 H422 Z" />
+          <path d="M550 14 H572 L615 82 H592 L582 66 H540 L530 82 H509 Z M549 50 H573 L561 30 Z" />
+          <path d="M612 14 H668 V31 H650 V82 H630 V31 H612 Z" />
+        </svg>
+      </a>
+      <nav class="nav-links" id="topNav">
+        <a href="index.html">Башкы бет</a>
+        <a href="tournaments.html">Турнирлер</a>
+        <a href="rating.html">Рейтинг</a>
+        <a href="cabinet.html">Жеке кабинетим</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="gateBox" class="panel" style="text-align:center;">
+      <p class="meta">Маалымат жүктөлүүдө...</p>
+    </div>
+
+    <div id="manageApp" style="display:none;">
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="tag" id="heroMetaTag">Турнирди башкаруу</div>
+            <h1 id="heroTitle">Турнир</h1>
+            <div class="meta" id="heroSub"></div>
+          </div>
+          <span class="badge" id="heroStatusBadge">Каттоо ачык</span>
+        </div>
+        <div class="actions">
+          <a href="#" id="btnOpenTab" class="btn btn-primary">📊 Тэб турнира →</a>
+          <a href="#" id="btnOpenPublic" class="btn">Турнир барагы</a>
+          <button type="button" id="btnToggleReg" class="btn" style="display:none;">Каттоону жабуу</button>
+        </div>
+        <div class="notice" id="heroNotice"></div>
+      </section>
+
+      <section class="kpi-grid">
+        <div class="kpi"><div class="kpi-val" id="kpiApprovedTeams">0</div><div class="kpi-lbl">Ырасталган командалар</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpiPendingTeams">0</div><div class="kpi-lbl">Ырастоону күтүүдө</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpiAcceptedJudges">0</div><div class="kpi-lbl">Кабыл алган калыстар</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpiChiefJudge">—</div><div class="kpi-lbl">Башкы калыс</div></div>
+      </section>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="teamsTab">Катышуу өтүнмөлөрү</button>
+        <button type="button" class="tab-btn" data-tab="judgesTab">Калыстар тобу</button>
+        <button type="button" class="tab-btn" data-tab="votingTab">Мыкты калыс (Добуш берүү)</button>
+      </div>
+
+      <!-- TAB 1: TEAMS -->
+      <section class="tab-panel active" id="teamsTab">
+        <div class="panel">
+          <h2>Ырастоону күтүп жаткан командалар</h2>
+          <p class="meta" style="margin-bottom:0.85rem;">Напарник чакырууну кабыл алгандан кийин команда ушул тизмеге түшөт.</p>
+          <div class="list" id="pendingOrgTeamsList"></div>
+
+          <h3>Ырасталган командалар</h3>
+          <div class="list" id="approvedTeamsList"></div>
+
+          <h3>Напарниктин ырастоосун күтүп жаткандар</h3>
+          <div class="list" id="pendingPartnerTeamsList"></div>
+
+          <h3>Четке кагылган өтүнмөлөр</h3>
+          <div class="list" id="rejectedTeamsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: JUDGES -->
+      <section class="tab-panel" id="judgesTab">
+        <div class="grid-2" id="judgeInviteControls">
+          <div class="panel">
+            <h2>Башкы калыс дайындоо</h2>
+            <p class="meta" style="margin-bottom:0.8rem;">Башкы калыс тэбди башкаруу укугуна ээ болот. Эгер башкы уюштуруучу өзүн тандаса — эч кимден уруксат сурабай дароо бекитилет.</p>
+            <div class="field">
+              <label for="chiefSearch">Аккаунт издөө</label>
+              <input type="search" id="chiefSearch" placeholder="Аты-жөнү же клубу боюнча..." />
+            </div>
+            <div class="field">
+              <label for="chiefSelect">Башкы калыс</label>
+              <select id="chiefSelect"></select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAssignChief">Башкы калыс кылып дайындоо</button>
+            <div class="notice" id="chiefNotice"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Калыс чакыруу</h2>
+            <p class="meta" style="margin-bottom:0.8rem;">Сайтта катталган каалаган дебатчыны (бул турнирде оюнчу болбосо) калыс катары чакыра аласыз.</p>
+            <div class="field">
+              <label for="judgeSearch">Аккаунт издөө</label>
+              <input type="search" id="judgeSearch" placeholder="Аты-жөнү же клубу боюнча..." />
+            </div>
+            <div class="field">
+              <label for="judgeSelect">Калыс тандоо</label>
+              <select id="judgeSelect"></select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnInviteJudge">Чакыруу жөнөтүү</button>
+            <div class="notice" id="judgeNotice"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Турнирдин калыстары</h2>
+          <div class="list" id="judgesList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VOTING -->
+      <section class="tab-panel" id="votingTab">
+        <div class="panel">
+          <h2>«Мыкты калыс» үчүн добуш берүү</h2>
+          <p class="meta" style="margin-bottom:1rem;">
+            Добуш берүүнү баштаганыңызда, турнирдин катышуучуларына турнир барагында ар бир тандоо раундунда аларды калыстык кылган судьяларга 1ден 10го чейин упай коюу мүмкүнчүлүгү ачылат.
+          </p>
+          <div class="actions" style="margin-top:0;margin-bottom:1rem;">
+            <button type="button" class="btn btn-primary" id="btnToggleVoting">Добуш берүүнү баштоо</button>
+            <span class="badge" id="votingStatusBadge">Өчүрүлгөн</span>
+          </div>
+          <div class="notice" id="votingNotice"></div>
+
+          <h3>Учурдагы жыйынтыктар (Жашыруун — башкаруучуларга гана көрүнөт)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Калыс</th>
+                  <th>Клуб</th>
+                  <th>Орточо упай (1–10)</th>
+                  <th>Добуштар саны</th>
+                  <th>Жалпы упай</th>
+                </tr>
+              </thead>
+              <tbody id="votingResultsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      initFirebase, esc, formatUserName, getTournamentStatus, TOURNAMENT_STATUS_LABELS,
+      isOrgOrAdmin, canManageTournament, checkUserTournamentConflict, renderManagedTournamentsNav
+    } from "./kaganat-core.js";
+
+    const { auth, db } = initFirebase();
+    const tourId = new URLSearchParams(location.search).get("id") || "";
+
+    let currentUser = null;
+    let tournament = null;
+    let allUsers = [];
+    let usersById = {};
+    let teams = [];
+    let judges = [];
+    let votes = [];
+
+    const gateBox = document.getElementById("gateBox");
+    const manageApp = document.getElementById("manageApp");
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function fillUserSelect(selectEl, searchVal) {
+      const q = String(searchVal || "").trim().toLowerCase();
+      const filtered = allUsers.filter(u => {
+        const txt = `${formatUserName(u)} ${u.club || ""} ${u.email || ""}`.toLowerCase();
+        return !q || txt.includes(q);
+      });
+      if (!filtered.length) {
+        selectEl.innerHTML = `<option value="">Эч ким табылган жок</option>`;
+        return;
+      }
+      selectEl.innerHTML = [
+        `<option value="">— Колдонуучуну тандаңыз —</option>`,
+        ...filtered.map(u => `<option value="${esc(u.id)}">${esc(formatUserName(u))} (${esc(u.club || "Эркин спикерлер")})</option>`)
+      ].join("");
+    }
+
+    document.getElementById("chiefSearch").addEventListener("input", e => {
+      fillUserSelect(document.getElementById("chiefSelect"), e.target.value);
+    });
+    document.getElementById("judgeSearch").addEventListener("input", e => {
+      fillUserSelect(document.getElementById("judgeSelect"), e.target.value);
+    });
+
+    async function loadAllData() {
+      const [tSnap, uSnap, teamsSnap, judgesSnap, votesSnap] = await Promise.all([
+        getDoc(doc(db, "tournaments", tourId)),
+        getDocs(collection(db, "users")),
+        getDocs(query(collection(db, "tournamentTeams"), where("tournamentId", "==", tourId))),
+        getDocs(query(collection(db, "tournamentJudges"), where("tournamentId", "==", tourId))),
+        getDocs(query(collection(db, "tournamentJudgeVotes"), where("tournamentId", "==", tourId))).catch(() => null)
+      ]);
+
+      if (!tSnap.exists()) {
+        gateBox.innerHTML = `<p class="meta">Турнир табылган жок.</p><p style="margin-top:1rem;"><a class="btn btn-primary" href="tournaments.html">Турнирлерге кайтуу</a></p>`;
+        return false;
+      }
+
+      tournament = { id: tSnap.id, ...tSnap.data() };
+      allUsers = uSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => formatUserName(a).localeCompare(formatUserName(b), "ky"));
+      usersById = Object.fromEntries(allUsers.map(u => [u.id, u]));
+      teams = teamsSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      judges = judgesSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => {
+        if (a.role === "chief" && b.role !== "chief") return -1;
+        if (b.role === "chief" && a.role !== "chief") return 1;
+        return (a.fullName || "").localeCompare(b.fullName || "", "ky");
+      });
+      votes = votesSnap ? votesSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+      return true;
+    }
+
+    function renderUI() {
+      const status = getTournamentStatus(tournament);
+      const isOrgAdmin = isOrgOrAdmin(tournament, currentUser);
+
+      document.title = `${tournament.name || "Турнир"} — Башкаруу`;
+      document.getElementById("heroMetaTag").textContent = `${tournament.format || "БПФ"} • ${[tournament.date, tournament.year].filter(Boolean).join(", ") || "Дата белгилене элек"}`;
+      document.getElementById("heroTitle").textContent = tournament.name || "Турнир";
+      document.getElementById("heroSub").textContent = `Башкы уюштуруучу: ${tournament.organizerName || tournament.organizer || "—"}`;
+
+      const stBadge = document.getElementById("heroStatusBadge");
+      stBadge.textContent = TOURNAMENT_STATUS_LABELS[status] || status;
+      stBadge.className = "badge " + (status === "registration" ? "badge-ok" : status === "running" ? "badge-warn" : "");
+
+      document.getElementById("btnOpenTab").href = `tab.html?id=${encodeURIComponent(tourId)}`;
+      document.getElementById("btnOpenPublic").href = `tournament.html?id=${encodeURIComponent(tourId)}`;
+
+      const toggleRegBtn = document.getElementById("btnToggleReg");
+      if (isOrgAdmin && status !== "finished") {
+        toggleRegBtn.style.display = "inline-flex";
+        toggleRegBtn.textContent = status === "registration" ? "Каттоону жабуу (Турнирди баштоо)" : "Каттоону кайра ачуу";
+      } else {
+        toggleRegBtn.style.display = "none";
+      }
+
+      const approvedTeams = teams.filter(t => t.status === "approved" && !t.isSwing);
+      const pendingOrg = teams.filter(t => t.status === "pending_org");
+      const pendingPartner = teams.filter(t => t.status === "pending_partner");
+      const rejected = teams.filter(t => t.status === "rejected");
+      const acceptedJudges = judges.filter(j => j.status === "accepted");
+      const chief = judges.find(j => j.role === "chief" && j.status === "accepted") || judges.find(j => j.role === "chief");
+
+      document.getElementById("kpiApprovedTeams").textContent = String(approvedTeams.length);
+      document.getElementById("kpiPendingTeams").textContent = String(pendingOrg.length);
+      document.getElementById("kpiAcceptedJudges").textContent = String(acceptedJudges.length);
+      document.getElementById("kpiChiefJudge").textContent = chief ? chief.fullName : "Дайындала элек";
+      document.getElementById("kpiChiefJudge").style.fontSize = chief ? "1.05rem" : "1.4rem";
+
+      const teamCardHtml = (t, mode) => {
+        const capLink = t.captainUid
+          ? `<a href="profile.html?uid=${encodeURIComponent(t.captainUid)}" target="_blank">${esc(t.captainName)}</a>`
+          : esc(t.captainName);
+        const partLink = t.partnerUid
+          ? `<a href="profile.html?uid=${encodeURIComponent(t.partnerUid)}" target="_blank">${esc(t.partnerName)}</a>`
+          : esc(t.partnerName);
+        let btns = "";
+        if (isOrgAdmin && status !== "finished") {
+          if (mode === "pending_org") {
+            btns = `
+              <button type="button" class="btn btn-ok btn-sm" data-approve-team="${esc(t.id)}">✓ Ырастоо</button>
+              <button type="button" class="btn btn-err btn-sm" data-reject-team="${esc(t.id)}">✕ Четке кагуу</button>
+            `;
+          } else if (mode === "approved") {
+            btns = `<button type="button" class="btn btn-err btn-sm" data-reject-team="${esc(t.id)}">Алып салуу</button>`;
+          } else if (mode === "rejected") {
+            btns = `<button type="button" class="btn btn-ok btn-sm" data-approve-team="${esc(t.id)}">Кайра ырастоо</button>`;
+          }
+        }
+        return `
+          <div class="item-card">
+            <div class="item-info">
+              <div class="item-title">${esc(t.teamName)}${t.isSwing ? ' <span class="badge badge-warn">Swing</span>' : ""}</div>
+              <div class="item-sub">Спикерлер: ${capLink} & ${partLink} • Клуб: ${esc(t.clubName || "Эркин спикерлер")}</div>
+              <div class="item-sub">Телефон: ${esc(t.phone || "—")}</div>
+            </div>
+            <div class="item-actions">${btns}</div>
+          </div>
+        `;
+      };
+
+      document.getElementById("pendingOrgTeamsList").innerHTML = pendingOrg.length
+        ? pendingOrg.map(t => teamCardHtml(t, "pending_org")).join("")
+        : `<p class="meta">Азырынча ырастоону күткөн өтүнмөлөр жок.</p>`;
+
+      document.getElementById("approvedTeamsList").innerHTML = approvedTeams.length
+        ? approvedTeams.map((t, i) => teamCardHtml({ ...t, teamName: `${i + 1}. ${t.teamName}` }, "approved")).join("")
+        : `<p class="meta">Ырасталган командалар жок.</p>`;
+
+      document.getElementById("pendingPartnerTeamsList").innerHTML = pendingPartner.length
+        ? pendingPartner.map(t => teamCardHtml(t, "pending_partner")).join("")
+        : `<p class="meta">Жок.</p>`;
+
+      document.getElementById("rejectedTeamsList").innerHTML = rejected.length
+        ? rejected.map(t => teamCardHtml(t, "rejected")).join("")
+        : `<p class="meta">Жок.</p>`;
+
+      document.querySelectorAll("[data-approve-team]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          const teamId = btn.dataset.approveTeam;
+          const team = teams.find(x => x.id === teamId);
+          if (!team) return;
+          const [c1, c2] = await Promise.all([
+            checkUserTournamentConflict(db, tourId, team.captainUid, teamId),
+            checkUserTournamentConflict(db, tourId, team.partnerUid, teamId)
+          ]);
+          if (c1.role || c2.role) {
+            alert("Спикерлердин бири бул турнирде калыс же башка командада катталган!");
+            btn.disabled = false;
+            return;
+          }
+          await updateDoc(doc(db, "tournamentTeams", teamId), {
+            status: "approved",
+            orgDecisionSeen: false,
+            updatedAt: Date.now()
+          });
+          await refreshAll();
+        });
+      });
+
+      document.querySelectorAll("[data-reject-team]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          await updateDoc(doc(db, "tournamentTeams", btn.dataset.rejectTeam), {
+            status: "rejected",
+            orgDecisionSeen: false,
+            updatedAt: Date.now()
+          });
+          await refreshAll();
+        });
+      });
+
+      document.getElementById("judgeInviteControls").style.display = (isOrgAdmin && status !== "finished") ? "grid" : "none";
+      fillUserSelect(document.getElementById("chiefSelect"), document.getElementById("chiefSearch").value);
+      fillUserSelect(document.getElementById("judgeSelect"), document.getElementById("judgeSearch").value);
+
+      const statusPill = (st) => {
+        if (st === "accepted") return `<span class="badge badge-ok">Кабыл алды</span>`;
+        if (st === "declined") return `<span class="badge badge-err">Баш тартты</span>`;
+        return `<span class="badge badge-warn">Чакырылды</span>`;
+      };
+
+      document.getElementById("judgesList").innerHTML = judges.length
+        ? judges.map(j => `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">
+                  <a href="profile.html?uid=${encodeURIComponent(j.uid)}" target="_blank">${esc(j.fullName)}</a>
+                  ${j.role === "chief" ? ' <span class="badge">Башкы калыс</span>' : ' <span class="badge">Калыс</span>'}
+                </div>
+                <div class="item-sub">Клуб: ${esc(j.clubName || "Эркин спикерлер")}</div>
+              </div>
+              <div class="item-actions">
+                ${statusPill(j.status)}
+                ${isOrgAdmin && status !== "finished" ? `<button type="button" class="btn btn-err btn-sm" data-del-judge="${esc(j.id)}">Өчүрүү</button>` : ""}
+              </div>
+            </div>
+          `).join("")
+        : `<p class="meta">Калыстар азырынча кошула элек.</p>`;
+
+      document.querySelectorAll("[data-del-judge]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Бул калысты тизмеден алып саласызбы?")) return;
+          btn.disabled = true;
+          const jId = btn.dataset.delJudge;
+          const target = judges.find(x => x.id === jId);
+          await deleteDoc(doc(db, "tournamentJudges", jId));
+          if (target && target.role === "chief") {
+            await updateDoc(doc(db, "tournaments", tourId), { chiefJudgeUid: "", chiefJudgeName: "" }).catch(() => {});
+          }
+          await refreshAll();
+        });
+      });
+
+      const votingOpen = Boolean(tournament.votingOpen);
+      const vBadge = document.getElementById("votingStatusBadge");
+      const vBtn = document.getElementById("btnToggleVoting");
+      vBadge.textContent = votingOpen ? "Добуш берүү жүрүп жатат" : "Өчүрүлгөн";
+      vBadge.className = "badge " + (votingOpen ? "badge-ok" : "");
+      vBtn.textContent = votingOpen ? "Добуш берүүнү токтотуу" : "Мыкты калыс үчүн добуш берүүнү баштоо";
+      vBtn.disabled = status === "finished";
+
+      const statsMap = new Map();
+      for (const j of acceptedJudges) {
+        statsMap.set(j.uid, {
+          uid: j.uid,
+          name: j.fullName,
+          club: j.clubName || "Эркин спикерлер",
+          sum: 0,
+          count: 0
+        });
+      }
+      for (const v of votes) {
+        if (!v.judgeUid) continue;
+        if (!statsMap.has(v.judgeUid)) {
+          const u = usersById[v.judgeUid];
+          statsMap.set(v.judgeUid, {
+            uid: v.judgeUid,
+            name: v.judgeName || (u ? formatUserName(u) : "Калыс"),
+            club: u?.club || "Эркин спикерлер",
+            sum: 0,
+            count: 0
+          });
+        }
+        const row = statsMap.get(v.judgeUid);
+        row.sum += Number(v.score || 0);
+        row.count += 1;
+      }
+
+      const rankedVotes = Array.from(statsMap.values())
+        .map(r => ({ ...r, avg: r.count ? r.sum / r.count : 0 }))
+        .sort((a, b) => (b.avg - a.avg) || (b.count - a.count) || (b.sum - a.sum));
+
+      document.getElementById("votingResultsBody").innerHTML = rankedVotes.length
+        ? rankedVotes.map((r, i) => `
+            <tr>
+              <td><strong>${i + 1}</strong></td>
+              <td><a href="profile.html?uid=${encodeURIComponent(r.uid)}" target="_blank"><strong>${esc(r.name)}</strong></a></td>
+              <td>${esc(r.club)}</td>
+              <td style="font-weight:800;color:var(--accent);">${r.count ? r.avg.toFixed(2) : "—"}</td>
+              <td>${r.count}</td>
+              <td>${r.sum}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" class="meta">Добуштар азырынча түшө элек.</td></tr>`;
+    }
+
+    async function inviteJudge(uid, role, noticeEl) {
+      noticeEl.className = "notice";
+      if (!uid || !usersById[uid]) {
+        noticeEl.className = "notice err";
+        noticeEl.textContent = "Тизмеден колдонуучуну тандаңыз.";
+        return;
+      }
+
+      const conflict = await checkUserTournamentConflict(db, tourId, uid);
+      if (conflict.role === "team") {
+        noticeEl.className = "notice err";
+        noticeEl.textContent = "Бул колдонуучу ушул турнирде спикер катары катталган. Бир турнирде калыс да, спикер да болууга болбойт!";
+        return;
+      }
+
+      const targetUser = usersById[uid];
+      const fullName = formatUserName(targetUser);
+      const isSelf = currentUser && uid === currentUser.uid;
+      const nextStatus = isSelf ? "accepted" : "invited";
+
+      if (role === "chief") {
+        const oldChiefs = judges.filter(j => j.role === "chief" && j.uid !== uid);
+        await Promise.all(oldChiefs.map(oc => updateDoc(doc(db, "tournamentJudges", oc.id), { role: "judge", updatedAt: Date.now() })));
+      }
+
+      const docId = `${tourId}_${uid}`;
+      const myProfile = usersById[currentUser.uid];
+      await setDoc(doc(db, "tournamentJudges", docId), {
+        tournamentId: tourId,
+        tournamentName: tournament.name || "Турнир",
+        uid,
+        fullName,
+        email: (targetUser.email || "").toLowerCase(),
+        clubId: targetUser.clubId || "free",
+        clubName: targetUser.club || "Эркин спикерлер",
+        role,
+        status: nextStatus,
+        invitedByUid: currentUser.uid,
+        invitedByName: myProfile ? formatUserName(myProfile) : currentUser.email,
+        decisionSeen: isSelf,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      }, { merge: true });
+
+      if (role === "chief" && isSelf) {
+        await updateDoc(doc(db, "tournaments", tourId), {
+          chiefJudgeUid: uid,
+          chiefJudgeName: fullName,
+          updatedAt: Date.now()
+        });
+      }
+
+      noticeEl.className = "notice ok";
+      noticeEl.textContent = isSelf
+        ? (role === "chief" ? "Сиз Башкы калыс катары дароо бекитилдиңиз!" : "Сиз калыс катары дароо кошулдуңуз!")
+        : `${fullName} — чакыруу жеке кабинетине жөнөтүлдү!`;
+
+      await refreshAll();
+    }
+
+    document.getElementById("btnAssignChief").addEventListener("click", async () => {
+      const btn = document.getElementById("btnAssignChief");
+      btn.disabled = true;
+      try {
+        await inviteJudge(document.getElementById("chiefSelect").value, "chief", document.getElementById("chiefNotice"));
+      } finally { btn.disabled = false; }
+    });
+
+    document.getElementById("btnInviteJudge").addEventListener("click", async () => {
+      const btn = document.getElementById("btnInviteJudge");
+      btn.disabled = true;
+      try {
+        await inviteJudge(document.getElementById("judgeSelect").value, "judge", document.getElementById("judgeNotice"));
+      } finally { btn.disabled = false; }
+    });
+
+    document.getElementById("btnToggleReg").addEventListener("click", async () => {
+      const btn = document.getElementById("btnToggleReg");
+      btn.disabled = true;
+      const cur = getTournamentStatus(tournament);
+      const next = cur === "registration" ? "running" : "registration";
+      await updateDoc(doc(db, "tournaments", tourId), { status: next, updatedAt: Date.now() });
+      document.getElementById("heroNotice").textContent = next === "running"
+        ? "Каттоо жабылды. Турнир «Өтүп жатат» статусуна өттү."
+        : "Каттоо кайра ачылды.";
+      await refreshAll();
+      btn.disabled = false;
+    });
+
+    document.getElementById("btnToggleVoting").addEventListener("click", async () => {
+      const btn = document.getElementById("btnToggleVoting");
+      btn.disabled = true;
+      const next = !Boolean(tournament.votingOpen);
+      await updateDoc(doc(db, "tournaments", tourId), { votingOpen: next, updatedAt: Date.now() });
+      const notice = document.getElementById("votingNotice");
+      notice.className = "notice ok";
+      notice.textContent = next
+        ? "Добуш берүү башталды! Катышуучулар турнир барагынан калыстарга упай кое алышат."
+        : "Добуш берүү токтотулду.";
+      await refreshAll();
+      btn.disabled = false;
+    });
+
+    async function refreshAll() {
+      const ok = await loadAllData();
+      if (!ok) return;
+      renderUI();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!tourId) {
+        gateBox.innerHTML = `<p class="meta">Турнирдин ID номери көрсөтүлгөн эмес.</p>`;
+        return;
+      }
+      if (!user) {
+        gateBox.innerHTML = `<h2>Кирүү талап кылынат</h2><p class="meta" style="margin:0.6rem 0 1rem;">Турнирди башкаруу үчүн аккаунтка кириңиз.</p><a class="btn btn-primary" href="index.html">Башкы бетке өтүү</a>`;
+        return;
+      }
+
+      const ok = await loadAllData();
+      if (!ok) return;
+
+      await renderManagedTournamentsNav(db, user, document.getElementById("topNav"), { mode: "a", activeTournamentId: tourId });
+
+      if (!canManageTournament(tournament, user, judges)) {
+        gateBox.innerHTML = `<h2>Кирүү укугу жок</h2><p class="meta" style="margin:0.6rem 0 1rem;">Бул бет админге, башкы уюштуруучуга жана башкы калыска гана ачык.</p><a class="btn btn-primary" href="tournament.html?id=${encodeURIComponent(tourId)}">Турнир барагына өтүү</a>`;
+        return;
+      }
+
+      gateBox.style.display = "none";
+      manageApp.style.display = "block";
+      renderUI();
+    });
+  </script>
+</body>
+</html>

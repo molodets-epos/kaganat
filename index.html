@@ -599,7 +599,7 @@
         </span>
       </a>
       <nav>
-        <ul>
+        <ul id="mainNavList">
           <li><a href="index.html#about">Биз жөнүндө</a></li>
           <li><a href="index.html#clubs">Клубдар</a></li>
           <li><a href="rating.html">Рейтинг</a></li>
@@ -722,23 +722,36 @@
           <h2>Турнир уюштуруу</h2>
           <p style="color: var(--text-muted); margin-top: 0.7rem;">Өз турнириңизди календарга кошуп, рейтинг жана тэб колдоосун алыңыз.</p>
         </div>
-        <form id="organizeForm">
-          <input type="text" id="orgTitle" placeholder="Турнирдин аталышы" required />
-          <input type="text" id="orgClub" placeholder="Клуб же уюштуруучу" required />
-          <select id="orgFormat" required>
-            <option value="">Форматты тандаңыз</option>
-            <option value="БПФ">БПФ</option>
-            <option value="АПФ">АПФ</option>
-            <option value="WSDC">WSDC</option>
-          </select>
-          <input type="text" id="orgContact" placeholder="Telegram же WhatsApp" required />
-          <button type="submit" class="btn btn-gold">Өтүнмө жөнөтүү</button>
-          <div class="notice" id="orgNotice"></div>
-        </form>
+        <div>
+          <div id="orgAuthHint" style="display:none;margin-bottom:0.85rem;padding:0.9rem;border-radius:12px;background:#e9edf1;border:1px solid #cbd4de;">
+            <div style="font-size:0.9rem;font-weight:600;margin-bottom:0.55rem;">Турнир уюштуруу үчүн алгач аккаунтка кириңиз. Өтүнмө жиберген колдонуучу турнирдин башкы уюштуруучусу болот.</div>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openModal('authModal')">Кирүү / Катталуу</button>
+          </div>
+          <form id="organizeForm">
+            <input type="text" id="orgTitle" placeholder="Турнирдин аталышы" required />
+            <input type="text" id="orgClub" placeholder="Клуб же уюштуруучу" required />
+            <div class="name-row">
+              <input type="text" id="orgDate" placeholder="Датасы (мис. 15-май)" required />
+              <input type="text" id="orgYear" placeholder="Жылы (мис. 2027)" value="2027" required />
+            </div>
+            <select id="orgFormat" required>
+              <option value="БПФ">БПФ (Британдык парламенттик формат)</option>
+              <option value="АПФ">АПФ</option>
+              <option value="WSDC">WSDC</option>
+            </select>
+            <input type="text" id="orgContact" placeholder="Telegram же WhatsApp" required />
+            <button type="submit" class="btn btn-gold" id="btnOrgSubmit">Өтүнмө жөнөтүү</button>
+            <div class="notice" id="orgNotice"></div>
+          </form>
+        </div>
       </div>
 
       <div class="admin-panel" id="adminPanel">
         <h3 style="color: var(--gold); margin-bottom: 1rem;">Админ-панель (Firebase)</h3>
+        <div id="adminPendingAppsWrap" style="margin-bottom:1.35rem;padding-bottom:1.15rem;border-bottom:1px solid var(--border);">
+          <strong style="display:block;margin-bottom:0.65rem;">Турнир уюштурууга келген өтүнмөлөр</strong>
+          <div id="adminPendingAppsList" style="display:grid;gap:0.65rem;"></div>
+        </div>
         <div class="grid-2">
 
           <form id="addTournamentForm">
@@ -866,6 +879,11 @@
     import {
       getFirestore, collection, collectionGroup, getDocs, getDoc, addDoc, doc, setDoc, updateDoc, deleteDoc, query, where, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    import {
+      getTournamentStatus, TOURNAMENT_STATUS_LABELS, renderManagedTournamentsNav,
+      approveTournamentApplication, rejectTournamentApplication, isOrgOrAdmin
+    } from "./kaganat-core.js";
 
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
     const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0bE2mmVt_i8IaqjcxgRBK1CMUpIhFJKzIcPnVD1Wi049a4xlL9NPQbUdMwWGjh3tUwg/exec";
@@ -1559,8 +1577,15 @@
         r => !r.status || String(r.status).trim().toLowerCase() === "approved"
       );
 
-      const sorted = [...tournamentsCache].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const visible = sorted.slice(0, 3);
+      const statusWeight = (t) => {
+        const st = getTournamentStatus(t);
+        if (st === "registration") return 0;
+        if (st === "running") return 1;
+        return 2;
+      };
+      const sorted = [...tournamentsCache].sort((a, b) => statusWeight(a) - statusWeight(b) || (b.createdAt || 0) - (a.createdAt || 0));
+      const activeCount = sorted.filter(t => getTournamentStatus(t) !== "finished").length;
+      const visible = sorted.slice(0, Math.max(4, activeCount));
       tGrid.innerHTML = visible.map(t => {
         const datePart = [t.date, t.year].filter(Boolean).join(", ");
         const w = t.winners || {};
@@ -1628,14 +1653,33 @@
           ? `<button type="button" class="btn btn-outline btn-sm" data-del-tour="${esc(t.id)}" title="Турнирди өчүрүү">×</button>`
           : "";
 
+        const st = getTournamentStatus(t);
+        const stLabel = TOURNAMENT_STATUS_LABELS[st] || st;
+        const canManageThis = currentUser && (isOrgOrAdmin(t, currentUser) || t.chiefJudgeUid === currentUser.uid);
+        const openBtnLabel = st === "registration" ? "Катталуу / Ачуу →" : "Кененирээк →";
+        const tabBtnHtml = (st === "running" || st === "finished") && t.tabUrl && t.tabUrl !== "#tab"
+          ? `<a href="${esc(t.tabUrl)}" class="btn btn-outline btn-sm">Тэб</a>`
+          : "";
+        const manageBtnHtml = canManageThis && st !== "finished"
+          ? `<a href="manage.html?id=${encodeURIComponent(t.id)}" class="btn btn-outline btn-sm">Башкаруу</a>`
+          : "";
+
         return `
-          <div class="card">
+          <div class="card" style="display:flex;flex-direction:column;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
-              <h3>${esc(t.name)}</h3>
+              <div>
+                <span class="badge" style="display:inline-block;margin-bottom:0.4rem;padding:0.18rem 0.55rem;border-radius:999px;font-size:0.75rem;font-weight:700;">${esc(stLabel)}</span>
+                <h3><a href="tournament.html?id=${encodeURIComponent(t.id)}" style="text-decoration:none;color:inherit;">${esc(t.name)}</a></h3>
+              </div>
               ${delBtn}
             </div>
             <p style="margin: 0.35rem 0 0.8rem;">📅 ${esc(datePart || "—")} • ⚖️ ${esc(t.format || "БПФ")}</p>
             ${winnersHtml}
+            <div style="margin-top:auto;padding-top:0.65rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <a href="tournament.html?id=${encodeURIComponent(t.id)}" class="btn btn-gold btn-sm">${openBtnLabel}</a>
+              ${tabBtnHtml}
+              ${manageBtnHtml}
+            </div>
           </div>
         `;
       }).join("");
@@ -1884,6 +1928,10 @@
           heroCabBtn.onclick = () => { location.href = "cabinet.html"; };
         }
         adminPanel.classList.toggle("visible", isCurrentAdmin);
+        document.getElementById("orgAuthHint").style.display = "none";
+        document.getElementById("btnOrgSubmit").disabled = false;
+        renderManagedTournamentsNav(db, user, document.getElementById("mainNavList"), { mode: "li" });
+        if (isCurrentAdmin) loadPendingTournamentApplications();
       } else {
         isCurrentAdmin = false;
         bar.innerHTML = `<button class="btn btn-sm btn-gold" onclick="openModal('authModal')">Кирүү / Каттоо</button>`;
@@ -1891,9 +1939,65 @@
           heroCabBtn.onclick = () => openModal("authModal");
         }
         adminPanel.classList.remove("visible");
+        document.getElementById("orgAuthHint").style.display = "block";
+        document.getElementById("btnOrgSubmit").disabled = true;
+        renderManagedTournamentsNav(db, null, document.getElementById("mainNavList"), { mode: "li" });
       }
       renderTournaments();
     });
+
+    async function loadPendingTournamentApplications() {
+      const box = document.getElementById("adminPendingAppsList");
+      if (!box || !isCurrentAdmin) return;
+      try {
+        const snap = await getDocs(query(collection(db, "applications"), where("status", "==", "pending")));
+        const apps = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (!apps.length) {
+          box.innerHTML = `<div class="field-lbl">Азырынча жаңы турнир уюштуруу өтүнмөлөрү жок.</div>`;
+          return;
+        }
+        box.innerHTML = apps.map(a => `
+          <div class="admin-row" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;padding:0.8rem 1rem;border-radius:12px;border:1px solid var(--border);">
+            <div>
+              <strong>${esc(a.title)}</strong> (${esc(a.format || "БПФ")}${a.date ? ` • ${esc(a.date)}` : ""}${a.year ? `, ${esc(a.year)}` : ""})
+              <div class="field-lbl">Уюштуруучу: ${esc(a.organizerName || a.club || "—")} • Байланыш: ${esc(a.contact || "—")}</div>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button type="button" class="btn btn-sm act-approve" data-app-approve="${esc(a.id)}">✓ Уруксат берүү</button>
+              <button type="button" class="btn btn-sm act-reject" data-app-reject="${esc(a.id)}">✕ Четке кагуу</button>
+            </div>
+          </div>
+        `).join("");
+
+        box.querySelectorAll("[data-app-approve]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            const appItem = apps.find(x => x.id === btn.dataset.appApprove);
+            if (!appItem) return;
+            try {
+              await approveTournamentApplication(db, appItem.id, appItem);
+              adminNotice.textContent = `«${appItem.title}» турнирине уруксат берилди! Каттоо ачылды.`;
+              await Promise.all([loadPendingTournamentApplications(), loadPublicData()]);
+              if (currentUser) renderManagedTournamentsNav(db, currentUser, document.getElementById("mainNavList"), { mode: "li" });
+            } catch (err) {
+              adminNotice.textContent = "Ката: " + err.message;
+              btn.disabled = false;
+            }
+          });
+        });
+
+        box.querySelectorAll("[data-app-reject]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            await rejectTournamentApplication(db, btn.dataset.appReject);
+            adminNotice.textContent = "Өтүнмө четке кагылды.";
+            await loadPendingTournamentApplications();
+          });
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1915,15 +2019,40 @@
 
     document.getElementById("organizeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, "applications"), {
-        title: orgTitle.value,
-        club: orgClub.value,
-        format: orgFormat.value,
-        contact: orgContact.value,
-        createdAt: Date.now()
-      });
-      orgNotice.textContent = "Өтүнмө Firebase базасына жөнөтүлдү!";
-      e.target.reset();
+      if (!currentUser) {
+        orgNotice.textContent = "Турнир уюштуруу үчүн алгач аккаунтка кириңиз!";
+        openModal("authModal");
+        return;
+      }
+      const btn = document.getElementById("btnOrgSubmit");
+      btn.disabled = true;
+      try {
+        const myObj = usersById[currentUser.uid] || {};
+        const organizerName = formatUserName(myObj) || currentUser.email;
+        await addDoc(collection(db, "applications"), {
+          title: orgTitle.value.trim(),
+          club: orgClub.value.trim(),
+          date: document.getElementById("orgDate").value.trim(),
+          year: document.getElementById("orgYear").value.trim() || String(new Date().getFullYear()),
+          format: orgFormat.value || "БПФ",
+          contact: orgContact.value.trim(),
+          organizerUid: currentUser.uid,
+          organizerEmail: (currentUser.email || "").toLowerCase(),
+          organizerName,
+          status: "pending",
+          decisionSeen: true,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        orgNotice.textContent = "Өтүнмө жөнөтүлдү! Админ уруксат бергенде турнириңиз «Жакынкы турнирлер» тизмесине кошулуп, сизге башкаруу барагы ачылат.";
+        e.target.reset();
+        document.getElementById("orgYear").value = String(new Date().getFullYear());
+        if (isCurrentAdmin) await loadPendingTournamentApplications();
+      } catch (err) {
+        orgNotice.textContent = "Ката: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById("addTournamentForm").addEventListener("submit", async (e) => {

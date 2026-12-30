@@ -449,7 +449,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
         <span class="brand-font runic-brand" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</span>
       </a>
-      <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
+      <div id="profHeaderNav" style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
         <a href="index.html" class="btn btn-outline">Башкы бет</a>
         <a href="index.html#clubs" class="btn btn-outline">Клубдар</a>
         <a href="index.html#rating" class="btn btn-outline">Рейтинг</a>
@@ -517,6 +517,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    import { renderManagedTournamentsNav } from "./kaganat-core.js";
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
 
     const TYPE_LABELS = {
@@ -774,6 +775,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       const navCab = document.getElementById("navCabinetBtn");
       const adminBox = document.getElementById("adminClubBox");
 
+      renderManagedTournamentsNav(db, user, document.getElementById("profHeaderNav"), { mode: "a", extraClass: "btn btn-outline" });
       if (user) {
         navCab.style.display = "inline-flex";
         isViewerAdmin = (user.email || "").trim().toLowerCase() === ADMIN_EMAIL;

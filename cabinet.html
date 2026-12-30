@@ -685,7 +685,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
         <span class="brand-font runic-brand" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</span>
       </a>
-      <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
+      <div id="cabHeaderNav" style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
         <div class="notif-wrap" id="notifWrap" style="display:none;">
           <button type="button" class="notif-btn" id="notifBtn" aria-label="Билдирмелер">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -873,6 +873,11 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    import {
+      renderManagedTournamentsNav, checkUserTournamentConflict,
+      approveTournamentApplication, rejectTournamentApplication, getTournamentStatus
+    } from "./kaganat-core.js";
 
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
 
@@ -1262,6 +1267,141 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         `);
       }
 
+      // ===== ТУРНИРДИК БИЛДИРМЕЛЕР (Уюштуруу, Напарник, Калыс, Команда) =====
+      const [
+        pendingAppsSnap, myAppsSnap, partnerInvSnap, judgeInvSnap,
+        allToursSnap, myCapTeamsSnap, myPartTeamsSnap, pendingOrgTeamsSnap
+      ] = await Promise.all([
+        isAdmin ? getDocs(query(collection(db, "applications"), where("status", "==", "pending"))).catch(() => null) : Promise.resolve(null),
+        getDocs(query(collection(db, "applications"), where("organizerUid", "==", user.uid))).catch(() => null),
+        getDocs(query(collection(db, "tournamentTeams"), where("partnerUid", "==", user.uid))).catch(() => null),
+        getDocs(query(collection(db, "tournamentJudges"), where("uid", "==", user.uid))).catch(() => null),
+        getDocs(collection(db, "tournaments")).catch(() => null),
+        getDocs(query(collection(db, "tournamentTeams"), where("captainUid", "==", user.uid))).catch(() => null),
+        getDocs(query(collection(db, "tournamentTeams"), where("partnerUid", "==", user.uid))).catch(() => null),
+        getDocs(query(collection(db, "tournamentTeams"), where("status", "==", "pending_org"))).catch(() => null)
+      ]);
+
+      const pendingApps = pendingAppsSnap ? pendingAppsSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+      badgeCount += pendingApps.length;
+      for (const appReq of pendingApps) {
+        chunks.push(`
+          <div class="notif-item">
+            <div class="notif-info">
+              <div class="notif-name">Турнир уюштуруу: ${esc(appReq.title)}</div>
+              <div class="notif-club">${esc(appReq.organizerName || appReq.club || "—")} • ${esc(appReq.format || "БПФ")}${appReq.date ? ` • ${esc(appReq.date)}` : ""}</div>
+            </div>
+            <div class="notif-actions">
+              <button type="button" class="act-btn act-approve" title="Уруксат берүү" data-approve-tourapp="${esc(appReq.id)}">✓</button>
+              <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject-tourapp="${esc(appReq.id)}">✕</button>
+            </div>
+          </div>
+        `);
+      }
+
+      const myApps = myAppsSnap ? myAppsSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+      const unreadAppDecs = myApps.filter(a => a.decisionSeen === false && (a.status === "approved" || a.status === "rejected"));
+      badgeCount += unreadAppDecs.length;
+      for (const dec of unreadAppDecs) {
+        const isOk = dec.status === "approved";
+        const linkHtml = isOk && dec.tournamentId
+          ? ` <a href="manage.html?id=${encodeURIComponent(dec.tournamentId)}" class="user-link">Башкарууга өтүү →</a>`
+          : "";
+        chunks.push(`
+          <div class="notif-item">
+            <div class="notif-info">
+              <div class="notif-name">${isOk ? "Турнирге уруксат берилди!" : "Турнир өтүнмөсү четке кагылды"}</div>
+              <div class="notif-club">${esc(dec.title)}${linkHtml}</div>
+            </div>
+            <div class="notif-actions">
+              <button type="button" class="act-btn act-approve" title="Окудум" data-seen-tourapp="${esc(dec.id)}">✓</button>
+            </div>
+          </div>
+        `);
+      }
+
+      const partnerInvites = (partnerInvSnap ? partnerInvSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [])
+        .filter(t => t.status === "pending_partner");
+      badgeCount += partnerInvites.length;
+      for (const inv of partnerInvites) {
+        chunks.push(`
+          <div class="notif-item">
+            <div class="notif-info">
+              <div class="notif-name">Командага чакыруу: «${esc(inv.teamName)}»</div>
+              <div class="notif-club">${esc(inv.captainName)} сизди «${esc(inv.tournamentName)}» турнирине чакырды</div>
+            </div>
+            <div class="notif-actions">
+              <button type="button" class="act-btn act-approve" title="Кабыл алуу" data-accept-partner="${esc(inv.id)}" data-tour-id="${esc(inv.tournamentId)}">✓</button>
+              <button type="button" class="act-btn act-reject" title="Баш тартуу" data-decline-partner="${esc(inv.id)}">✕</button>
+            </div>
+          </div>
+        `);
+      }
+
+      const judgeInvites = (judgeInvSnap ? judgeInvSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [])
+        .filter(j => j.status === "invited");
+      badgeCount += judgeInvites.length;
+      for (const jInv of judgeInvites) {
+        const roleTxt = jInv.role === "chief" ? "Башкы калыс" : "Калыс";
+        chunks.push(`
+          <div class="notif-item">
+            <div class="notif-info">
+              <div class="notif-name">${esc(roleTxt)} болуп чакырылдыңыз</div>
+              <div class="notif-club">«${esc(jInv.tournamentName)}» турнири (${esc(jInv.invitedByName || "Уюштуруучу")})</div>
+            </div>
+            <div class="notif-actions">
+              <button type="button" class="act-btn act-approve" title="Кабыл алуу" data-accept-judge="${esc(jInv.id)}" data-tour-id="${esc(jInv.tournamentId)}" data-role="${esc(jInv.role)}">✓</button>
+              <button type="button" class="act-btn act-reject" title="Баш тартуу" data-decline-judge="${esc(jInv.id)}">✕</button>
+            </div>
+          </div>
+        `);
+      }
+
+      const allTours = allToursSnap ? allToursSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+      const myManagedTourIds = new Set(
+        allTours
+          .filter(t => getTournamentStatus(t) !== "finished" && (isAdmin || t.organizerUid === user.uid))
+          .map(t => t.id)
+      );
+      const pendingOrgTeams = (pendingOrgTeamsSnap ? pendingOrgTeamsSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [])
+        .filter(t => myManagedTourIds.has(t.tournamentId));
+      badgeCount += pendingOrgTeams.length;
+      for (const tm of pendingOrgTeams) {
+        chunks.push(`
+          <div class="notif-item">
+            <div class="notif-info">
+              <div class="notif-name">Команда өтүнмөсү: «${esc(tm.teamName)}»</div>
+              <div class="notif-club">${esc(tm.captainName)} & ${esc(tm.partnerName)} • <a href="manage.html?id=${encodeURIComponent(tm.tournamentId)}" class="user-link">${esc(tm.tournamentName)}</a></div>
+            </div>
+            <div class="notif-actions">
+              <button type="button" class="act-btn act-approve" title="Ырастоо" data-approve-orgteam="${esc(tm.id)}" data-tour-id="${esc(tm.tournamentId)}">✓</button>
+              <button type="button" class="act-btn act-reject" title="Четке кагуу" data-reject-orgteam="${esc(tm.id)}">✕</button>
+            </div>
+          </div>
+        `);
+      }
+
+      const myTeamsMap = new Map();
+      myCapTeamsSnap?.docs.forEach(d => myTeamsMap.set(d.id, { id: d.id, ...d.data() }));
+      myPartTeamsSnap?.docs.forEach(d => myTeamsMap.set(d.id, { id: d.id, ...d.data() }));
+      const unreadTeamDecs = Array.from(myTeamsMap.values())
+        .filter(t => t.orgDecisionSeen === false && (t.status === "approved" || t.status === "rejected"));
+      badgeCount += unreadTeamDecs.length;
+      for (const td of unreadTeamDecs) {
+        const ok = td.status === "approved";
+        chunks.push(`
+          <div class="notif-item">
+            <div class="notif-info">
+              <div class="notif-name">${ok ? "Командаңыз турнирге катталды!" : "Команда өтүнмөсү четке кагылды"}</div>
+              <div class="notif-club">«${esc(td.teamName)}» • <a href="tournament.html?id=${encodeURIComponent(td.tournamentId)}" class="user-link">${esc(td.tournamentName)}</a></div>
+            </div>
+            <div class="notif-actions">
+              <button type="button" class="act-btn act-approve" title="Окудум" data-seen-teamdec="${esc(td.id)}">✓</button>
+            </div>
+          </div>
+        `);
+      }
+
       if (badgeCount > 0) {
         notifBadgeEl.textContent = String(badgeCount);
         notifBadgeEl.style.display = "inline-flex";
@@ -1379,6 +1519,169 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
           const reqId = btn.dataset.seenAch;
           await setDoc(doc(db, "achievementRequests", reqId), {
             decisionSeen: true
+          }, { merge: true });
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-approve-tourapp]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          const appObj = pendingApps.find(a => a.id === btn.dataset.approveTourapp);
+          if (!appObj) return;
+          try {
+            await approveTournamentApplication(db, appObj.id, appObj);
+            await renderManagedTournamentsNav(db, user, document.getElementById("cabHeaderNav"), { mode: "a", extraClass: "btn btn-outline" });
+          } catch (err) {
+            alert("Ката: " + err.message);
+          }
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-reject-tourapp]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          await rejectTournamentApplication(db, btn.dataset.rejectTourapp);
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-seen-tourapp]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          await setDoc(doc(db, "applications", btn.dataset.seenTourapp), { decisionSeen: true }, { merge: true });
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-accept-partner]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          const teamId = btn.dataset.acceptPartner;
+          const tId = btn.dataset.tourId;
+          const conflict = await checkUserTournamentConflict(db, tId, user.uid, teamId);
+          if (conflict.role) {
+            alert("Сиз бул турнирде мурунтан эле калыс же башка команданын мүчөсү болуп катталгансыз!");
+            btn.disabled = false;
+            return;
+          }
+          await setDoc(doc(db, "tournamentTeams", teamId), {
+            status: "pending_org",
+            partnerAccepted: true,
+            updatedAt: Date.now()
+          }, { merge: true });
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-decline-partner]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          await setDoc(doc(db, "tournamentTeams", btn.dataset.declinePartner), {
+            status: "rejected",
+            partnerAccepted: false,
+            orgDecisionSeen: false,
+            updatedAt: Date.now()
+          }, { merge: true });
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-accept-judge]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          const jId = btn.dataset.acceptJudge;
+          const tId = btn.dataset.tourId;
+          const role = btn.dataset.role;
+          const conflict = await checkUserTournamentConflict(db, tId, user.uid);
+          if (conflict.role === "team") {
+            alert("Сиз бул турнирде спикер катары катталгансыз! Бир турнирде калыс да, оюнчу да болууга болбойт.");
+            btn.disabled = false;
+            return;
+          }
+          await setDoc(doc(db, "tournamentJudges", jId), {
+            status: "accepted",
+            decisionSeen: true,
+            updatedAt: Date.now()
+          }, { merge: true });
+          if (role === "chief") {
+            await setDoc(doc(db, "tournaments", tId), {
+              chiefJudgeUid: user.uid,
+              chiefJudgeName: formatFullName(currentProfile) || user.email,
+              updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
+            await renderManagedTournamentsNav(db, user, document.getElementById("cabHeaderNav"), { mode: "a", extraClass: "btn btn-outline" });
+          }
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-decline-judge]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          await setDoc(doc(db, "tournamentJudges", btn.dataset.declineJudge), {
+            status: "declined",
+            decisionSeen: true,
+            updatedAt: Date.now()
+          }, { merge: true });
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-approve-orgteam]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          const teamId = btn.dataset.approveOrgteam;
+          const tId = btn.dataset.tourId;
+          const tm = pendingOrgTeams.find(x => x.id === teamId);
+          if (tm) {
+            const [c1, c2] = await Promise.all([
+              checkUserTournamentConflict(db, tId, tm.captainUid, teamId),
+              checkUserTournamentConflict(db, tId, tm.partnerUid, teamId)
+            ]);
+            if (c1.role || c2.role) {
+              alert("Спикерлердин бири бул турнирде калыс же башка командада катталган!");
+              btn.disabled = false;
+              return;
+            }
+          }
+          await setDoc(doc(db, "tournamentTeams", teamId), {
+            status: "approved",
+            orgDecisionSeen: false,
+            updatedAt: Date.now()
+          }, { merge: true });
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-reject-orgteam]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          await setDoc(doc(db, "tournamentTeams", btn.dataset.rejectOrgteam), {
+            status: "rejected",
+            orgDecisionSeen: false,
+            updatedAt: Date.now()
+          }, { merge: true });
+          await loadNotifications(user, clubsList);
+        });
+      });
+
+      notifListEl.querySelectorAll("[data-seen-teamdec]").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          btn.disabled = true;
+          await setDoc(doc(db, "tournamentTeams", btn.dataset.seenTeamdec), {
+            orgDecisionSeen: true
           }, { merge: true });
           await loadNotifications(user, clubsList);
         });
@@ -1584,6 +1887,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         renderProfileView(currentProfile, user.email, currentMemberStatus);
         showCabinet();
 
+        await renderManagedTournamentsNav(db, user, document.getElementById("cabHeaderNav"), { mode: "a", extraClass: "btn btn-outline" });
         await loadNotifications(user, cachedClubsList);
         setDoc(doc(db, "users", user.uid), { stats }, { merge: true }).catch(() => {});
       } catch (err) {
