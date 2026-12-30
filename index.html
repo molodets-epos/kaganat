@@ -756,6 +756,7 @@
             </div>
             <button type="button" class="btn btn-gold btn-sm" id="btnCreateTestTour">🧪 Тест-турнир түзүү</button>
           </div>
+          <div class="notice" id="testTourNotice" style="margin-top:0.45rem;"></div>
         </div>
         <div id="adminPendingAppsWrap" style="margin-bottom:1.35rem;padding-bottom:1.15rem;border-bottom:1px solid var(--border);">
           <strong style="display:block;margin-bottom:0.65rem;">Турнир уюштурууга келген өтүнмөлөр</strong>
@@ -1872,21 +1873,7 @@
       });
       adminNotice.textContent = "Клуб жана координатор ийгиликтүү кошулду!";
       e.target.reset();
-      document.getElementById("btnCreateTestTour")?.addEventListener("click", async (e) => {
-      if (!isCurrentAdmin || !currentUser) return;
-      const btn = e.currentTarget;
-      btn.disabled = true;
-      adminNotice.textContent = "Тест-турнир түзүлүүдө...";
-      try {
-        const newId = await createTestTournament(db, currentUser, "Тест-турнир БПФ (полигон)");
-        location.href = `manage.html?id=${encodeURIComponent(newId)}`;
-      } catch (err) {
-        adminNotice.textContent = "Ката: " + err.message;
-        btn.disabled = false;
-      }
-    });
-
-    loadPublicData();
+      loadPublicData();
     });
 
     document.getElementById("btnSyncFreeMembers")?.addEventListener("click", async (e) => {
@@ -2183,6 +2170,28 @@
         adminNotice.textContent = "Ката: " + err.message;
       } finally {
         btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btnCreateTestTour")?.addEventListener("click", async (e) => {
+      const notice = document.getElementById("testTourNotice") || adminNotice;
+      if (!isCurrentAdmin || !currentUser) {
+        notice.textContent = "Админ аккаунты менен кирүү талап кылынат.";
+        return;
+      }
+      const btn = e.currentTarget;
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Түзүлүүдө...";
+      notice.textContent = "Тест-турнир түзүлүүдө...";
+      try {
+        const newId = await createTestTournament(db, currentUser, "Тест-турнир БПФ (полигон)");
+        location.href = `manage.html?id=${encodeURIComponent(newId)}`;
+      } catch (err) {
+        console.error(err);
+        notice.textContent = "Ката: " + (err?.message || err);
+        btn.disabled = false;
+        btn.textContent = origText;
       }
     });
 
