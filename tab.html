@@ -244,6 +244,19 @@
         </div>
       </section>
 
+      <section class="panel" id="tabSandboxBox" style="display:none;border:2px dashed #48658f;background:linear-gradient(150deg,#f3f7fb,#e7eef5);padding:1rem 1.2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+          <strong style="font-size:0.95rem;">🧪 Тест-полигон (Админге гана көрүнөт)</strong>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnFillRandomBallots">🎲 Рандом баллдар (учурдагы раунд)</button>
+            <button type="button" class="btn btn-sm" id="btnSeedRandomVotes">🗳️ Рандом добуштар (Мыкты калыс)</button>
+            <button type="button" class="btn btn-sm" id="btnToggleViewerPreview">👁️ Көрүүчүнүн көзү менен</button>
+            <button type="button" class="btn btn-err btn-sm" id="btnTabWipeTour">🗑️ Тест-турнирди өчүрүү</button>
+          </div>
+        </div>
+        <div class="notice" id="tabSandboxNotice" style="margin-top:0.45rem;"></div>
+      </section>
+
       <div class="tabs" id="mainTabsBar">
         <button type="button" class="tab-btn active" data-tab="drawTab">Сетка жана темалар</button>
         <button type="button" class="tab-btn" data-tab="ballotsTab" id="tabBtnBallots" style="display:none;">Балл киргизүү</button>
@@ -385,8 +398,9 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import {
       initFirebase, esc, formatUserName, BPF_POSITIONS, BPF_POS_MAP, RANK_TO_POINTS,
-      getTournamentStatus, TOURNAMENT_STATUS_LABELS, canManageTournament,
-      renderManagedTournamentsNav, finalizeTournamentAndSyncRating
+      getTournamentStatus, TOURNAMENT_STATUS_LABELS, isAdminUser, canManageTournament,
+      renderManagedTournamentsNav, finalizeTournamentAndSyncRating,
+      generateRandomBpfBallot, seedRandomJudgeVotes, deleteTournamentCompletely
     } from "./kaganat-core.js";
 
     const { auth, db } = initFirebase();
@@ -402,6 +416,8 @@
     let rounds = [];
     let votes = [];
 
+    let realCanManage = false;
+    let viewerPreviewMode = false;
     let canManage = false;
     let isAcceptedJudge = false;
     let myTeamId = "";
@@ -465,7 +481,8 @@
 
       votes = votesSnap ? votesSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
 
-      canManage = canManageTournament(tournament, currentUser, allJudges);
+      realCanManage = canManageTournament(tournament, currentUser, allJudges);
+      canManage = viewerPreviewMode ? false : realCanManage;
       isAcceptedJudge = Boolean(currentUser && judgesById[currentUser.uid]);
       const myTeam = currentUser
         ? teams.find(t => t.captainUid === currentUser.uid || t.partnerUid === currentUser.uid)
@@ -1800,10 +1817,27 @@
       manageLink.style.display = canManage ? "inline-flex" : "none";
       manageLink.href = `manage.html?id=${encodeURIComponent(tourId)}`;
 
-      document.getElementById("tabBtnBallots").style.display = (canManage || isAcceptedJudge) ? "inline-flex" : "none";
+      const isAdm = isAdminUser(currentUser);
+      document.getElementById("tabSandboxBox").style.display = isAdm ? "block" : "none";
+      const prevBtn = document.getElementById("btnToggleViewerPreview");
+      if (prevBtn) {
+        prevBtn.textContent = viewerPreviewMode ? "↩️ Админ режимине кайтуу" : "👁️ Көрүүчүнүн көзү менен";
+      }
+      const effectiveJudge = viewerPreviewMode ? false : isAcceptedJudge;
+
+      document.getElementById("tabBtnBallots").style.display = (canManage || effectiveJudge) ? "inline-flex" : "none";
       document.getElementById("tabBtnAdminRounds").style.display = canManage ? "inline-flex" : "none";
       document.getElementById("tabBtnStandings").style.display = (canManage || isFinished) ? "inline-flex" : "none";
       document.getElementById("tabBtnFinish").style.display = canManage ? "inline-flex" : "none";
+
+      // If current active tab became hidden (e.g., toggled viewer preview), switch to public draw tab
+      const activeTabBtn = document.querySelector("#mainTabsBar .tab-btn.active");
+      if (activeTabBtn && activeTabBtn.style.display === "none") {
+        document.querySelectorAll("#mainTabsBar .tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.querySelector('#mainTabsBar .tab-btn[data-tab="drawTab"]').classList.add("active");
+        document.getElementById("drawTab").classList.add("active");
+      }
 
       const standings = computeStandings();
       renderPublicDraw();
@@ -1828,6 +1862,96 @@
       n.className = "notice ok";
       n.textContent = "Орнотуулар сакталды!";
       await refreshAll();
+    });
+
+    document.getElementById("btnFillRandomBallots").addEventListener("click", async (e) => {
+      if (!isAdminUser(currentUser)) return;
+      const notice = document.getElementById("tabSandboxNotice");
+      if (!rounds.length) {
+        notice.className = "notice err";
+        notice.textContent = "Алгач «Раунддар жана чүчү кулак» бөлүмүнөн раунд түзүңүз.";
+        return;
+      }
+      // Target the selected round in ballots/admin if uncompleted, otherwise latest round
+      const targetRound = rounds.find(r => r.roundKey === selectedAdminRoundKey && (r.rooms || []).some(rm => !rm.ballot))
+        || rounds.find(r => (r.rooms || []).some(rm => !rm.ballot))
+        || rounds[rounds.length - 1];
+
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      notice.className = "notice";
+      notice.textContent = `${targetRound.label} үчүн рандом баллдар жазылууда...`;
+      try {
+        const isPrelim = targetRound.stage === "prelim";
+        const updatedRooms = (targetRound.rooms || []).map(rm => {
+          if (rm.ballot) return rm;
+          return { ...rm, ballot: generateRandomBpfBallot(isPrelim, currentUser) };
+        });
+        await updateDoc(doc(db, "tournamentRounds", targetRound.id), {
+          rooms: updatedRooms,
+          published: true,
+          updatedAt: Date.now()
+        });
+        notice.className = "notice ok";
+        notice.textContent = `${targetRound.label}: бардык бөлмөлөргө БПФ эрежесине туура келген рандом баллдар (68–78) коюлуп, раунд жарыяланды!`;
+        await refreshAll();
+      } catch (err) {
+        notice.className = "notice err";
+        notice.textContent = "Ката: " + err.message;
+      } finally { btn.disabled = false; }
+    });
+
+    document.getElementById("btnSeedRandomVotes").addEventListener("click", async (e) => {
+      if (!isAdminUser(currentUser)) return;
+      const notice = document.getElementById("tabSandboxNotice");
+      const prelims = rounds.filter(r => r.stage === "prelim");
+      if (!prelims.length) {
+        notice.className = "notice err";
+        notice.textContent = "Добуштарды текшерүү үчүн алгач кеминде 1 тандоо раундун түзүңүз.";
+        return;
+      }
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      notice.className = "notice";
+      notice.textContent = "Калыстарга рандом добуштар (1–10) кошулууда...";
+      try {
+        const cnt = await seedRandomJudgeVotes(db, tourId, prelims, judgesById);
+        notice.className = "notice ok";
+        notice.textContent = `Калыстарга ${cnt} тесттик добуш кошулду! «Жыйынтык таблицасы» → «Мыкты калыс» бөлүмүнөн көрүңүз.`;
+        await refreshAll();
+      } catch (err) {
+        notice.className = "notice err";
+        notice.textContent = "Ката: " + err.message;
+      } finally { btn.disabled = false; }
+    });
+
+    document.getElementById("btnToggleViewerPreview").addEventListener("click", () => {
+      if (!isAdminUser(currentUser)) return;
+      viewerPreviewMode = !viewerPreviewMode;
+      canManage = viewerPreviewMode ? false : realCanManage;
+      const notice = document.getElementById("tabSandboxNotice");
+      notice.className = "notice";
+      notice.textContent = viewerPreviewMode
+        ? "Көрүүчү режими иштеди — азыр кадимки катышуучу же көрүүчү эмне көрөрүн көрүп турасыз."
+        : "Админ режимине кайттыңыз.";
+      renderAll();
+    });
+
+    document.getElementById("btnTabWipeTour").addEventListener("click", async (e) => {
+      if (!isAdminUser(currentUser)) return;
+      if (!confirm("Бул тест-турнирди, бардык командаларды, раунддарды, добуштарды жана рейтингдеги жазууларын ТОЛУК өчүрөсүзбү?")) return;
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      const notice = document.getElementById("tabSandboxNotice");
+      notice.textContent = "Баары тазаланып өчүрүлүүдө...";
+      try {
+        await deleteTournamentCompletely(db, tourId);
+        location.href = "index.html";
+      } catch (err) {
+        notice.className = "notice err";
+        notice.textContent = "Ката: " + err.message;
+        btn.disabled = false;
+      }
     });
 
     document.getElementById("btnRefreshTab").addEventListener("click", refreshAll);

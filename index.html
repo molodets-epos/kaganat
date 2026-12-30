@@ -748,6 +748,15 @@
 
       <div class="admin-panel" id="adminPanel">
         <h3 style="color: var(--gold); margin-bottom: 1rem;">Админ-панель (Firebase)</h3>
+        <div style="margin-bottom:1.25rem;padding:1rem 1.15rem;border-radius:14px;background:#eef3f8;border:1px dashed #48658f;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <div>
+              <strong style="display:block;font-size:0.96rem;">🧪 Тест-полигон (тез текшерүү)</strong>
+              <span class="field-lbl" style="margin:0.15rem 0 0;">Жасалма командалар, калыстар жана рандом баллдар менен тэбди текшерүү үчүн тест-турнир түзөт. Кийин 1 баскыч менен из калтырбай өчүрөсүз.</span>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" id="btnCreateTestTour">🧪 Тест-турнир түзүү</button>
+          </div>
+        </div>
         <div id="adminPendingAppsWrap" style="margin-bottom:1.35rem;padding-bottom:1.15rem;border-bottom:1px solid var(--border);">
           <strong style="display:block;margin-bottom:0.65rem;">Турнир уюштурууга келген өтүнмөлөр</strong>
           <div id="adminPendingAppsList" style="display:grid;gap:0.65rem;"></div>
@@ -882,7 +891,8 @@
 
     import {
       getTournamentStatus, TOURNAMENT_STATUS_LABELS, renderManagedTournamentsNav,
-      approveTournamentApplication, rejectTournamentApplication, isOrgOrAdmin
+      approveTournamentApplication, rejectTournamentApplication, isOrgOrAdmin,
+      createTestTournament, deleteTournamentCompletely
     } from "./kaganat-core.js";
 
     const ADMIN_EMAIL = "aristotelkg@gmail.com";
@@ -1687,8 +1697,9 @@
       tGrid.querySelectorAll("[data-del-tour]").forEach(btn => {
         btn.addEventListener("click", async () => {
           if (!isCurrentAdmin) return;
-          if (!confirm("Бул турнирди тизмеден өчүрөсүзбү?")) return;
-          await deleteDoc(doc(db, "tournaments", btn.dataset.delTour));
+          if (!confirm("Бул турнирди жана ага тиешелүү бардык маалыматтарды (командалар, раунддар, сыйлыктар) толук өчүрөсүзбү?")) return;
+          btn.disabled = true;
+          await deleteTournamentCompletely(db, btn.dataset.delTour);
           await loadPublicData();
         });
       });
@@ -1861,7 +1872,21 @@
       });
       adminNotice.textContent = "Клуб жана координатор ийгиликтүү кошулду!";
       e.target.reset();
-      loadPublicData();
+      document.getElementById("btnCreateTestTour")?.addEventListener("click", async (e) => {
+      if (!isCurrentAdmin || !currentUser) return;
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      adminNotice.textContent = "Тест-турнир түзүлүүдө...";
+      try {
+        const newId = await createTestTournament(db, currentUser, "Тест-турнир БПФ (полигон)");
+        location.href = `manage.html?id=${encodeURIComponent(newId)}`;
+      } catch (err) {
+        adminNotice.textContent = "Ката: " + err.message;
+        btn.disabled = false;
+      }
+    });
+
+    loadPublicData();
     });
 
     document.getElementById("btnSyncFreeMembers")?.addEventListener("click", async (e) => {

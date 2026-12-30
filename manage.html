@@ -201,6 +201,52 @@
         <div class="notice" id="heroNotice"></div>
       </section>
 
+      <section class="panel" id="adminTestBox" style="display:none;border:2px dashed #48658f;background:linear-gradient(150deg,#f3f7fb,#e7eef5);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+          <div>
+            <h2 style="margin:0;font-size:1.12rem;">🧪 Тест-полигон (Админге гана көрүнөт)</h2>
+            <p class="meta" style="margin-top:0.2rem;">Бир баскыч менен ойдон чыгарылган командаларды жана калыстарды кошуп, бүт процессти текшерип көрүңүз. Чыныгы аккаунттарга тийбейт.</p>
+          </div>
+          <button type="button" class="btn btn-err btn-sm" id="btnWipeTournament">🗑️ Бул турнирди толук өчүрүү</button>
+        </div>
+        <div class="grid-2" style="gap:0.85rem;">
+          <div style="background:#f8f9fa;border:1px solid #cbd4de;border-radius:12px;padding:0.9rem;">
+            <strong style="display:block;font-size:0.88rem;margin-bottom:0.55rem;">Вымышленные команды (Ойдон чыгарылган командалар)</strong>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <select id="fakeTeamCount" style="width:auto;min-width:110px;">
+                <option value="8">8 команда</option>
+                <option value="12">12 команда</option>
+                <option value="16" selected>16 команда</option>
+                <option value="20">20 команда</option>
+                <option value="24">24 команда</option>
+                <option value="28">28 команда</option>
+              </select>
+              <select id="fakeTeamStatus" style="width:auto;min-width:165px;">
+                <option value="approved">Дароо ырасталган</option>
+                <option value="pending_org">Өтүнмө (текшерүүгө)</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="btnSeedTeams">+ Кошуу</button>
+            </div>
+            <div style="margin-top:0.6rem;">
+              <button type="button" class="btn btn-ok btn-sm" id="btnApproveAllPending" style="display:none;">✓ Күткөн бардык командаларды ырастоо</button>
+            </div>
+          </div>
+          <div style="background:#f8f9fa;border:1px solid #cbd4de;border-radius:12px;padding:0.9rem;">
+            <strong style="display:block;font-size:0.88rem;margin-bottom:0.55rem;">Вымышленные судьи (Ойдон чыгарылган калыстар)</strong>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <select id="fakeJudgeCount" style="width:auto;min-width:110px;">
+                <option value="4">4 калыс</option>
+                <option value="6" selected>6 калыс</option>
+                <option value="8">8 калыс</option>
+                <option value="10">10 калыс</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="btnSeedJudges">+ Кошуу</button>
+            </div>
+          </div>
+        </div>
+        <div class="notice" id="sandboxNotice"></div>
+      </section>
+
       <section class="kpi-grid">
         <div class="kpi"><div class="kpi-val" id="kpiApprovedTeams">0</div><div class="kpi-lbl">Ырасталган командалар</div></div>
         <div class="kpi"><div class="kpi-val" id="kpiPendingTeams">0</div><div class="kpi-lbl">Ырастоону күтүүдө</div></div>
@@ -313,7 +359,8 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import {
       initFirebase, esc, formatUserName, getTournamentStatus, TOURNAMENT_STATUS_LABELS,
-      isOrgOrAdmin, canManageTournament, checkUserTournamentConflict, renderManagedTournamentsNav
+      isAdminUser, isOrgOrAdmin, canManageTournament, checkUserTournamentConflict, renderManagedTournamentsNav,
+      seedFakeTeams, seedFakeJudges, deleteTournamentCompletely
     } from "./kaganat-core.js";
 
     const { auth, db } = initFirebase();
@@ -394,6 +441,11 @@
     function renderUI() {
       const status = getTournamentStatus(tournament);
       const isOrgAdmin = isOrgOrAdmin(tournament, currentUser);
+      const isAdm = isAdminUser(currentUser);
+      document.getElementById("adminTestBox").style.display = isAdm ? "block" : "none";
+      const pendingOrgCnt = teams.filter(t => t.status === "pending_org").length;
+      const btnAppAll = document.getElementById("btnApproveAllPending");
+      if (btnAppAll) btnAppAll.style.display = (isAdm && pendingOrgCnt > 0 && status !== "finished") ? "inline-flex" : "none";
 
       document.title = `${tournament.name || "Турнир"} — Башкаруу`;
       document.getElementById("heroMetaTag").textContent = `${tournament.format || "БПФ"} • ${[tournament.date, tournament.year].filter(Boolean).join(", ") || "Дата белгилене элек"}`;
@@ -527,8 +579,9 @@
             <div class="item-card">
               <div class="item-info">
                 <div class="item-title">
-                  <a href="profile.html?uid=${encodeURIComponent(j.uid)}" target="_blank">${esc(j.fullName)}</a>
+                  ${j.isFake ? `<span>${esc(j.fullName)}</span>` : `<a href="profile.html?uid=${encodeURIComponent(j.uid)}" target="_blank">${esc(j.fullName)}</a>`}
                   ${j.role === "chief" ? ' <span class="badge">Башкы калыс</span>' : ' <span class="badge">Калыс</span>'}
+                  ${j.isFake ? ' <span class="badge badge-warn">Тест</span>' : ""}
                 </div>
                 <div class="item-sub">Клуб: ${esc(j.clubName || "Эркин спикерлер")}</div>
               </div>
@@ -708,6 +761,83 @@
         : "Добуш берүү токтотулду.";
       await refreshAll();
       btn.disabled = false;
+    });
+
+    document.getElementById("btnSeedTeams").addEventListener("click", async (e) => {
+      if (!isAdminUser(currentUser)) return;
+      const btn = e.currentTarget;
+      const notice = document.getElementById("sandboxNotice");
+      const count = Number(document.getElementById("fakeTeamCount").value || 16);
+      const st = document.getElementById("fakeTeamStatus").value || "approved";
+      btn.disabled = true;
+      notice.className = "notice";
+      notice.textContent = `${count} тест-команда түзүлүүдө...`;
+      try {
+        await seedFakeTeams(db, tourId, tournament.name, count, st, teams.length);
+        notice.className = "notice ok";
+        notice.textContent = `${count} ойдон чыгарылган команда кошулду!`;
+        await refreshAll();
+      } catch (err) {
+        notice.className = "notice err";
+        notice.textContent = "Ката: " + err.message;
+      } finally { btn.disabled = false; }
+    });
+
+    document.getElementById("btnApproveAllPending").addEventListener("click", async (e) => {
+      if (!isAdminUser(currentUser)) return;
+      const btn = e.currentTarget;
+      const notice = document.getElementById("sandboxNotice");
+      const pending = teams.filter(t => t.status === "pending_org");
+      if (!pending.length) return;
+      btn.disabled = true;
+      notice.textContent = "Бардык өтүнмөлөр ырасталууда...";
+      try {
+        await Promise.all(pending.map(t => updateDoc(doc(db, "tournamentTeams", t.id), {
+          status: "approved", orgDecisionSeen: true, updatedAt: Date.now()
+        })));
+        notice.className = "notice ok";
+        notice.textContent = `${pending.length} команда ырасталды!`;
+        await refreshAll();
+      } catch (err) {
+        notice.className = "notice err";
+        notice.textContent = "Ката: " + err.message;
+      } finally { btn.disabled = false; }
+    });
+
+    document.getElementById("btnSeedJudges").addEventListener("click", async (e) => {
+      if (!isAdminUser(currentUser)) return;
+      const btn = e.currentTarget;
+      const notice = document.getElementById("sandboxNotice");
+      const count = Number(document.getElementById("fakeJudgeCount").value || 6);
+      btn.disabled = true;
+      notice.className = "notice";
+      notice.textContent = `${count} тест-калыс кошулууда...`;
+      try {
+        await seedFakeJudges(db, tourId, tournament.name, count, judges.length);
+        notice.className = "notice ok";
+        notice.textContent = `${count} ойдон чыгарылган калыс кошулду!`;
+        await refreshAll();
+      } catch (err) {
+        notice.className = "notice err";
+        notice.textContent = "Ката: " + err.message;
+      } finally { btn.disabled = false; }
+    });
+
+    document.getElementById("btnWipeTournament").addEventListener("click", async (e) => {
+      if (!isAdminUser(currentUser)) return;
+      if (!confirm("Бул турнирди, бардык тест командаларын, калыстарын, раунддарын, добуштарын жана рейтингге түшкөн сыйлыктарын ТОЛУК өчүрөсүзбү?")) return;
+      const btn = e.currentTarget;
+      const notice = document.getElementById("sandboxNotice");
+      btn.disabled = true;
+      notice.textContent = "Баары тазаланып өчүрүлүүдө...";
+      try {
+        await deleteTournamentCompletely(db, tourId);
+        location.href = "index.html";
+      } catch (err) {
+        notice.className = "notice err";
+        notice.textContent = "Ката: " + err.message;
+        btn.disabled = false;
+      }
     });
 
     async function refreshAll() {

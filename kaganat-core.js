@@ -335,7 +335,7 @@ export async function finalizeTournamentAndSyncRating(db, tournamentId, tourname
       note,
       status: "approved",
       approvedBy: ADMIN_EMAIL,
-      uid: person.uid || "",
+      uid: (person.uid && !String(person.uid).startsWith("fake_")) ? person.uid : "",
       fullName: cleanName,
       nameKey: key,
       email: person.email || "",
@@ -360,4 +360,298 @@ export async function finalizeTournamentAndSyncRating(db, tournamentId, tourname
     syncSlot("speaker", "speaker", bestSpeaker, "", "Мыкты спикер"),
     syncSlot("judge", "judge", bestJudge, "", "Мыкты калыс")
   ]);
+}
+
+
+// ==================== ADMIN TEST SANDBOX HELPERS ====================
+
+const FAKE_TEAM_NAMES = [
+  "Ак-Шумкар", "Көк-Бөрү", "Ала-Тоо", "Теңир-Тоо",
+  "Хан-Теңири", "Ысык-Көл", "Соң-Көл", "Сары-Челек",
+  "Улуу-Тоо", "Бүркүт", "Ак-Илбирс", "Жолборс",
+  "Алтын-Көл", "Тулпар", "Арстан", "Кыран",
+  "Шумкар", "Жалын", "Бороон", "Чагылган",
+  "Алтай", "Орхон", "Эне-Сай", "Талас",
+  "Нарын", "Ош-Ордо", "Чүй-Батыр", "Баткен-Нур",
+  "Каракол", "Алай", "Кербен", "Токмок"
+];
+
+const FAKE_LAST_NAMES = [
+  "Асанов", "Усенова", "Кадыров", "Садыкова", "Бекмуратов", "Токтогулова",
+  "Мамбетов", "Алиева", "Жумабаев", "Калматова", "Осмонов", "Турсунова",
+  "Сыдыков", "Эргешова", "Абдрахманов", "Султанова", "Исаков", "Каримова",
+  "Темиров", "Нурматова", "Бакиров", "Жолдошева", "Рыскулов", "Орозова",
+  "Кенжебаев", "Айтматова", "Шералиев", "Мырзаева", "Акматов", "Байгазиева",
+  "Ташиев", "Жаныбекова"
+];
+
+const FAKE_FIRST_NAMES = [
+  "Бекзат", "Айгерим", "Нурлан", "Алина", "Эрлан", "Бегимай",
+  "Дастан", "Айдана", "Адилет", "Каныкей", "Тимур", "Мээрим",
+  "Элдар", "Жазгүл", "Санжар", "Нурайым", "Азамат", "Айчүрөк",
+  "Бакыт", "Перизат", "Кайрат", "Гүлзат", "Акжол", "Диана",
+  "Улан", "Асел", "Арсен", "Сабина", "Кубаныч", "Айпери",
+  "Бекбол", "Назгүл"
+];
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+export async function createTestTournament(db, user, title = "Тест-турнир БПФ (полигон)") {
+  if (!isAdminUser(user)) throw new Error("Админ гана тест-турнир түзө алат.");
+  const now = Date.now();
+  const tourRef = await addDoc(collection(db, "tournaments"), {
+    name: String(title || "Тест-турнир БПФ (полигон)").trim(),
+    organizer: "КАГАНАТ (Тест)",
+    format: "БПФ",
+    date: "Тест",
+    year: String(new Date().getFullYear()),
+    contact: "Тест-полигон",
+    organizerUid: user.uid,
+    organizerEmail: (user.email || "").toLowerCase(),
+    organizerName: "Админ (Тест)",
+    chiefJudgeUid: user.uid,
+    chiefJudgeName: "Админ (Тест)",
+    status: "registration",
+    votingOpen: false,
+    tabPublished: false,
+    isTest: true,
+    tabSettings: {
+      prelimRounds: 3,
+      breakStage: "sf"
+    },
+    winners: {
+      champion1: "",
+      champion2: "",
+      bestSpeaker: "",
+      bestJudge: ""
+    },
+    createdAt: now,
+    updatedAt: now
+  });
+
+  const tabUrl = `tab.html?id=${encodeURIComponent(tourRef.id)}`;
+  await updateDoc(doc(db, "tournaments", tourRef.id), { tabUrl });
+
+  return tourRef.id;
+}
+
+export async function seedFakeTeams(db, tournamentId, tournamentName, count = 16, status = "approved", existingCount = 0) {
+  let clubPool = [
+    { id: "manas", name: "Манас ДК" },
+    { id: "manas", name: "Манас ДК" },
+    { id: "free", name: "Эркин спикерлер" },
+    { id: "free", name: "Эркин спикерлер" },
+    { id: "balasagyn", name: "Баласагын" },
+    { id: "kaganat", name: "Каганат" }
+  ];
+
+  try {
+    const cSnap = await getDocs(collection(db, "clubs"));
+    const realClubs = cSnap.docs.map(d => ({ id: d.id, name: d.data()?.name || d.id }));
+    if (realClubs.length) {
+      // Weighted similarly to Kyrgyz league: first two clubs + free speakers appear more often
+      clubPool = [...realClubs, realClubs[0], { id: "free", name: "Эркин спикерлер" }, { id: "free", name: "Эркин спикерлер" }];
+    }
+  } catch (_) {}
+
+  const now = Date.now();
+  const tasks = [];
+  for (let i = 0; i < count; i++) {
+    const idx = existingCount + i;
+    const baseName = FAKE_TEAM_NAMES[idx % FAKE_TEAM_NAMES.length];
+    const teamName = idx >= FAKE_TEAM_NAMES.length ? `${baseName} ${Math.floor(idx / FAKE_TEAM_NAMES.length) + 1}` : baseName;
+    const club = clubPool[idx % clubPool.length];
+    const sp1 = `${FAKE_LAST_NAMES[(idx * 2) % FAKE_LAST_NAMES.length]} ${FAKE_FIRST_NAMES[(idx * 2) % FAKE_FIRST_NAMES.length]}`;
+    const sp2 = `${FAKE_LAST_NAMES[(idx * 2 + 1) % FAKE_LAST_NAMES.length]} ${FAKE_FIRST_NAMES[(idx * 2 + 1) % FAKE_FIRST_NAMES.length]}`;
+
+    tasks.push(addDoc(collection(db, "tournamentTeams"), {
+      tournamentId,
+      tournamentName: tournamentName || "Тест-турнир",
+      teamName,
+      nameChangedCount: 0,
+      phone: `+996 700 ${String(100000 + idx).slice(-6)}`,
+      clubId: club.id,
+      clubName: club.name,
+      captainUid: "",
+      captainName: sp1,
+      captainClub: club.name,
+      partnerUid: "",
+      partnerName: sp2,
+      partnerClub: club.name,
+      isSwing: false,
+      isFake: true,
+      partnerAccepted: true,
+      status,
+      orgDecisionSeen: true,
+      createdAt: now + i,
+      updatedAt: now + i
+    }));
+  }
+  await Promise.all(tasks);
+}
+
+export async function seedFakeJudges(db, tournamentId, tournamentName, count = 6, existingCount = 0) {
+  let clubPool = [
+    { id: "manas", name: "Манас ДК" },
+    { id: "free", name: "Эркин спикерлер" },
+    { id: "balasagyn", name: "Баласагын" },
+    { id: "kaganat", name: "Каганат" }
+  ];
+  try {
+    const cSnap = await getDocs(collection(db, "clubs"));
+    const realClubs = cSnap.docs.map(d => ({ id: d.id, name: d.data()?.name || d.id }));
+    if (realClubs.length) {
+      clubPool = [...realClubs, { id: "free", name: "Эркин спикерлер" }];
+    }
+  } catch (_) {}
+
+  const now = Date.now();
+  const tasks = [];
+  for (let i = 0; i < count; i++) {
+    const idx = existingCount + i;
+    const fakeUid = `fake_judge_${now}_${i}`;
+    const fullName = `${FAKE_LAST_NAMES[(idx * 3 + 5) % FAKE_LAST_NAMES.length]} ${FAKE_FIRST_NAMES[(idx * 3 + 7) % FAKE_FIRST_NAMES.length]} (Тест)`;
+    const club = clubPool[idx % clubPool.length];
+    tasks.push(setDoc(doc(db, "tournamentJudges", `${tournamentId}_${fakeUid}`), {
+      tournamentId,
+      tournamentName: tournamentName || "Тест-турнир",
+      uid: fakeUid,
+      fullName,
+      email: "",
+      clubId: club.id,
+      clubName: club.name,
+      role: "judge",
+      status: "accepted",
+      isFake: true,
+      invitedByUid: "admin_test",
+      invitedByName: "Тест-полигон",
+      decisionSeen: true,
+      createdAt: now + i,
+      updatedAt: now + i
+    }));
+  }
+  await Promise.all(tasks);
+}
+
+export function generateRandomBpfBallot(isPrelim, user) {
+  const posKeys = ["og", "oo", "cg", "co"];
+  // Shuffle positions for ranks 1..4
+  for (let i = posKeys.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [posKeys[i], posKeys[j]] = [posKeys[j], posKeys[i]];
+  }
+
+  const ranks = {};
+  const teamPoints = {};
+  posKeys.forEach((p, idx) => {
+    const rk = idx + 1;
+    ranks[p] = rk;
+    teamPoints[p] = RANK_TO_POINTS[rk];
+  });
+
+  if (!isPrelim) {
+    return {
+      ranks,
+      teamPoints,
+      speakers: null,
+      submittedByUid: user?.uid || "admin_test",
+      submittedByName: "Тест (рандом)",
+      submittedAt: Date.now()
+    };
+  }
+
+  // Pick 4 strictly distinct team sums in [138, 155] so every speaker stays strictly in [68, 78]
+  const poolSums = [];
+  for (let s = 138; s <= 155; s++) poolSums.push(s);
+  for (let i = poolSums.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [poolSums[i], poolSums[j]] = [poolSums[j], poolSums[i]];
+  }
+  const chosenSums = poolSums.slice(0, 4).sort((a, b) => b - a); // sum1 > sum2 > sum3 > sum4
+
+  const speakers = {};
+  posKeys.forEach((p, idx) => {
+    const S = chosenSums[idx];
+    const minS1 = Math.max(68, S - 78);
+    const maxS1 = Math.min(78, S - 68);
+    const s1 = randInt(minS1, maxS1);
+    const s2 = S - s1;
+    speakers[p] = [s1, s2];
+  });
+
+  return {
+    ranks,
+    teamPoints,
+    speakers,
+    submittedByUid: user?.uid || "admin_test",
+    submittedByName: "Тест (рандом)",
+    submittedAt: Date.now()
+  };
+}
+
+export async function seedRandomJudgeVotes(db, tournamentId, prelimRounds, judgesById) {
+  const now = Date.now();
+  const tasks = [];
+  let created = 0;
+
+  for (const r of prelimRounds) {
+    for (const room of (r.rooms || [])) {
+      const roomJudgeUids = [];
+      if (room.chairUid) roomJudgeUids.push(room.chairUid);
+      for (const w of (room.wingUids || [])) {
+        if (w && !roomJudgeUids.includes(w)) roomJudgeUids.push(w);
+      }
+      const roomTeamIds = Object.values(room.positions || {}).filter(Boolean);
+      for (const jUid of roomJudgeUids) {
+        const jName = judgesById[jUid]?.fullName || "Калыс";
+        // Simulate 4 speakers from the room voting 6..10 (realistic spread 1..10)
+        for (let sIdx = 0; sIdx < Math.min(4, roomTeamIds.length); sIdx++) {
+          const fakeVoter = `fake_voter_${r.roundKey}_${room.roomId}_${sIdx}`;
+          const docId = `${tournamentId}_${r.roundKey}_${jUid}_${fakeVoter}`;
+          const score = randInt(5, 10);
+          tasks.push(setDoc(doc(db, "tournamentJudgeVotes", docId), {
+            tournamentId,
+            roundKey: r.roundKey,
+            roundLabel: r.label || `${r.roundNumber}-раунд`,
+            judgeUid: jUid,
+            judgeName: jName,
+            voterUid: fakeVoter,
+            teamId: roomTeamIds[sIdx],
+            score,
+            isFake: true,
+            updatedAt: now
+          }, { merge: true }));
+          created++;
+        }
+      }
+    }
+  }
+  await Promise.all(tasks);
+  return created;
+}
+
+export async function deleteTournamentCompletely(db, tournamentId) {
+  if (!tournamentId) return;
+  const cols = [
+    "tournamentTeams",
+    "tournamentJudges",
+    "tournamentRounds",
+    "tournamentJudgeVotes",
+    "achievementRequests"
+  ];
+  for (const colName of cols) {
+    try {
+      const snap = await getDocs(query(collection(db, colName), where("tournamentId", "==", tournamentId)));
+      if (!snap.empty) {
+        await Promise.all(snap.docs.map(d => deleteDoc(doc(db, colName, d.id))));
+      }
+    } catch (_) {}
+  }
+  await deleteDoc(doc(db, "tournaments", tournamentId));
+  try {
+    localStorage.removeItem("kaganat_public_cache_v4");
+    localStorage.removeItem("kaganat_rating_cache_v4");
+  } catch (_) {}
 }
