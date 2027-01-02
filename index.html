@@ -788,6 +788,16 @@
             </div>
             <div class="name-row">
               <div>
+                <span class="field-lbl">Үйрөнчүктөр финалы 1-орун (Спикер 1 • 0.5 кубок)</span>
+                <input type="text" id="tNoviceChamp1" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү (милдеттүү эмес)" />
+              </div>
+              <div>
+                <span class="field-lbl">Үйрөнчүктөр финалы 1-орун (Спикер 2 • 0.5 кубок)</span>
+                <input type="text" id="tNoviceChamp2" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү (милдеттүү эмес)" />
+              </div>
+            </div>
+            <div class="name-row">
+              <div>
                 <span class="field-lbl">Мыкты спикер</span>
                 <input type="text" id="tBestSpeaker" class="winner-input" list="usersDatalist" placeholder="Аты-жөнү" />
               </div>
@@ -1326,6 +1336,7 @@
     const normalizeAwardType = (rawType) => {
       const t = String(rawType || "").toLowerCase().trim();
       if (["cup", "1", "firstplace", "champion", "winner"].includes(t)) return "cup";
+      if (["novice_cup", "novicecup", "novice", "novice1", "novicewinner", "novice_winner"].includes(t)) return "novice_cup";
       if (["bestspeaker", "speaker"].includes(t)) return "speaker";
       if (["bestjudge", "judge"].includes(t)) return "judge";
       if (["place2", "2", "secondplace"].includes(t)) return "place2";
@@ -1413,7 +1424,8 @@
           if (row.seenKeys.has(dedupKey)) return;
           row.seenKeys.add(dedupKey);
         }
-        if (type === "cup") row.cups += 1;
+        if (type === "cup") row.cups = Math.round((row.cups + 1) * 10) / 10;
+        else if (type === "novice_cup") row.cups = Math.round((row.cups + 0.5) * 10) / 10;
         else if (type === "speaker") row.bestSpeaker += 1;
         else if (type === "place2") row.place2 += 1;
         else if (type === "place3") row.place3 += 1;
@@ -1436,7 +1448,7 @@
       for (const { user, docs } of snapshots) {
         for (const it of docs) {
           const type = normalizeAwardType(it.type);
-          if (!["cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
+          if (!["cup", "novice_cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
           const row = ensureRow({
             uid: user.id,
             name: formatUserName(user),
@@ -1454,7 +1466,7 @@
 
       for (const r of approvedReqs) {
         const type = normalizeAwardType(r.type);
-        if (!["cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
+        if (!["cup", "novice_cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
         const name = r.fullName || r.name || (r.uid && usersById?.[r.uid] ? formatUserName(usersById[r.uid]) : "Дебатчы");
         const row = ensureRow({
           uid: r.uid || "",
@@ -1482,6 +1494,8 @@
         const fallbackEntries = [
           { type: "cup", val: w.champion1 },
           { type: "cup", val: w.champion2 },
+          { type: "novice_cup", val: w.noviceChampion1 },
+          { type: "novice_cup", val: w.noviceChampion2 },
           { type: "speaker", val: w.bestSpeaker },
           { type: "judge", val: w.bestJudge }
         ];
@@ -1568,7 +1582,7 @@
               <td>${renderPersonLabel(r.uid, r.name, { club: r.club })}</td>
               <td>${esc(r.club)}</td>
               <td>${r.league === "ru" ? "Орус лигасы" : "Кыргыз лигасы"}</td>
-              <td style="color: var(--gold); font-weight: 800;">${r.cups}</td>
+              <td style="color: var(--gold); font-weight: 800;">${Math.round(Number(r.cups || 0) * 10) / 10}</td>
               <td>${r.bestSpeaker}</td>
               <td>${r.place2}</td>
               <td>${r.place3}</td>
@@ -1643,6 +1657,34 @@
           winnerLines.push(`<div>🏆 <strong>Жеңүүчүлөр (1-орун):</strong> ${champHtml}</div>`);
         }
 
+        const noviceEntries = tourReqs
+          .filter(r => normalizeAwardType(r.type) === "novice_cup")
+          .map(r => {
+            const uid = r.uid && usersById?.[r.uid] ? r.uid : "";
+            const name = uid ? formatUserName(usersById[uid]) : (r.fullName || r.name || "Дебатчы");
+            return { uid, name, key: normalizePersonKey(name) };
+          });
+        if (!noviceEntries.length) {
+          for (const raw of [w.noviceChampion1, w.noviceChampion2]) {
+            if (!raw) continue;
+            const uid = usersById?.[raw] ? raw : "";
+            const name = uid ? formatUserName(usersById[uid]) : String(raw).trim();
+            noviceEntries.push({ uid, name, key: normalizePersonKey(name) });
+          }
+        }
+        const uniqueNovice = [];
+        const seenNovKeys = new Set();
+        for (const c of noviceEntries) {
+          const k = c.uid || c.key || c.name.toLowerCase();
+          if (seenNovKeys.has(k)) continue;
+          seenNovKeys.add(k);
+          uniqueNovice.push(c);
+        }
+        if (uniqueNovice.length) {
+          const novHtml = uniqueNovice.map(c => renderPersonLabel(c.uid, c.name)).join(", ");
+          winnerLines.push(`<div>🌱 <strong>Үйрөнчүктөр финалы (1-орун):</strong> ${novHtml}</div>`);
+        }
+
         const speakerReq = tourReqs.find(r => normalizeAwardType(r.type) === "speaker");
         const bestSpeakerVal = speakerReq?.uid || speakerReq?.fullName || w.bestSpeaker;
         if (bestSpeakerVal) {
@@ -1706,10 +1748,10 @@
       });
     }
 
-    const CACHE_KEY = "kaganat_public_cache_v4";
+    const CACHE_KEY = "kaganat_public_cache_v5";
     function readPublicCache() {
       try {
-        const raw = localStorage.getItem(CACHE_KEY) || localStorage.getItem("kaganat_public_cache_v3");
+        const raw = localStorage.getItem(CACHE_KEY) || null;
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.savedAt || !parsed.data) return null;
@@ -2081,9 +2123,12 @@
 
         const champion1 = (document.getElementById("tChamp1").value || "").trim();
         const champion2 = (document.getElementById("tChamp2").value || "").trim();
+        const noviceChampion1 = (document.getElementById("tNoviceChamp1").value || "").trim();
+        const noviceChampion2 = (document.getElementById("tNoviceChamp2").value || "").trim();
         const bestSpeaker = (document.getElementById("tBestSpeaker").value || "").trim();
         const bestJudge = (document.getElementById("tBestJudge").value || "").trim();
 
+        const cleanNov2 = noviceChampion2 && noviceChampion2 !== noviceChampion1 ? noviceChampion2 : "";
         const tourRef = await addDoc(collection(db, "tournaments"), {
           name,
           date,
@@ -2093,6 +2138,8 @@
           winners: {
             champion1,
             champion2: champion2 && champion2 !== champion1 ? champion2 : "",
+            noviceChampion1,
+            noviceChampion2: cleanNov2,
             bestSpeaker,
             bestJudge
           },
@@ -2153,6 +2200,8 @@
         const results = await Promise.all([
           syncManualAchievement("cup", champion1, "1-орун (Жеңүүчү)"),
           syncManualAchievement("cup", cleanChamp2, "1-орун (Жеңүүчү)"),
+          syncManualAchievement("novice_cup", noviceChampion1, "Үйрөнчүктөр финалы — 1-орун (0.5 кубок)"),
+          syncManualAchievement("novice_cup", cleanNov2, "Үйрөнчүктөр финалы — 1-орун (0.5 кубок)"),
           syncManualAchievement("speaker", bestSpeaker, "Мыкты спикер"),
           syncManualAchievement("judge", bestJudge, "Мыкты калыс")
         ]);

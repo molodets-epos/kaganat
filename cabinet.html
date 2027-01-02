@@ -674,6 +674,11 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
   .runic-hero { font-size: clamp(2.5rem, 10vw, 3.3rem) !important; }
   .runic-brand { font-size: 1.2rem !important; }
 }
+
+.kaganat-wordmark-svg { display: block; height: 21px; width: auto; fill: #26374a; shape-rendering: geometricPrecision; }
+.brand-kaganat { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+.brand-kaganat img { width: 38px; height: 38px; object-fit: contain; background: transparent !important; padding: 0 !important; mix-blend-mode: multiply; }
+
 </style>
 </head>
 <body>
@@ -683,7 +688,15 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
     <div class="nav-wrap">
       <a href="index.html" class="brand">
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
-        <span class="brand-font runic-brand" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</span>
+        <svg class="kaganat-wordmark-svg" viewBox="0 0 680 96" role="img" aria-label="КАГАНАТ">
+          <path d="M18 14 H38 V43 L79 14 H103 L58 47 L105 82 H80 L38 51 V82 H18 Z" />
+          <path d="M152 14 H174 L217 82 H194 L184 66 H142 L132 82 H111 Z M151 50 H175 L163 30 Z" />
+          <path d="M232 14 H290 V31 H252 V82 H232 Z" />
+          <path d="M342 14 H364 L407 82 H384 L374 66 H332 L322 82 H301 Z M341 50 H365 L353 30 Z" />
+          <path d="M422 14 H442 V40 H480 V14 H500 V82 H480 V56 H442 V82 H422 Z" />
+          <path d="M550 14 H572 L615 82 H592 L582 66 H540 L530 82 H509 Z M549 50 H573 L561 30 Z" />
+          <path d="M612 14 H668 V31 H650 V82 H630 V31 H612 Z" />
+        </svg>
       </a>
       <div id="cabHeaderNav" style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
         <div class="notif-wrap" id="notifWrap" style="display:none;">
@@ -731,7 +744,6 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         <div class="kpi"><div class="kpi-val" id="kpiCups">0</div><div class="kpi-lbl">Уткан кубоктор</div></div>
         <div class="kpi"><div class="kpi-val" id="kpiBestSpeaker">0</div><div class="kpi-lbl">Мыкты спикер</div></div>
         <div class="kpi"><div class="kpi-val" id="kpiBestJudge">0</div><div class="kpi-lbl">Мыкты калыс</div></div>
-        <div class="kpi"><div class="kpi-val" id="kpiTournaments">0</div><div class="kpi-lbl">Катышкан турнирлер</div></div>
       </section>
 
       <div class="layout">
@@ -780,6 +792,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
               <label for="aType">Ээлеген оруну</label>
               <select id="aType">
                 <option value="cup">1-орун (Жеңүүчү)</option>
+                <option value="novice_cup">Үйрөнчүктөр финалы — 1-орун (0.5 кубок)</option>
                 <option value="place2">2-орун</option>
                 <option value="place3">3-орун</option>
                 <option value="speaker">Мыкты спикер</option>
@@ -883,6 +896,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
 
     const TYPE_LABELS = {
       cup: "1-орун • Жеңүүчү",
+      novice_cup: "Үйрөнчүктөр финалы • 1-орун (0.5 кубок)",
       place2: "2-орун",
       place3: "3-орун",
       speaker: "Мыкты спикер",
@@ -980,10 +994,22 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       return `record:${normKey(item.id)}`;
     }
 
+    function normalizeAwardType(rawType) {
+      const t = normKey(rawType);
+      if (["cup", "1", "firstplace", "champion", "winner"].includes(t)) return "cup";
+      if (["novice_cup", "novicecup", "novice", "novice1", "novicewinner", "novice_winner"].includes(t)) return "novice_cup";
+      if (["bestspeaker", "speaker"].includes(t)) return "speaker";
+      if (["bestjudge", "judge"].includes(t)) return "judge";
+      if (["place2", "2", "secondplace"].includes(t)) return "place2";
+      if (["place3", "3", "thirdplace"].includes(t)) return "place3";
+      return t || "final";
+    }
+
     function dedupeAchievements(items) {
       const map = new Map();
-      for (const item of items) {
-        const type = item.type || "final";
+      for (const rawItem of items) {
+        const type = normalizeAwardType(rawItem.type);
+        const item = { ...rawItem, type };
         const key = `${tourDedupKey(item)}:${type}`;
         if (!map.has(key)) {
           map.set(key, item);
@@ -1402,6 +1428,9 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         `);
       }
 
+      try {
+        localStorage.setItem(`kaganat_notif_cnt_${user.uid}`, String(badgeCount));
+      } catch (_) {}
       if (badgeCount > 0) {
         notifBadgeEl.textContent = String(badgeCount);
         notifBadgeEl.style.display = "inline-flex";
@@ -1690,15 +1719,19 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
 
     function renderAchievementsUI(approvedItems, pendingItems = []) {
       const uniqueApproved = dedupeAchievements(approvedItems);
-      const cups = uniqueApproved.filter(i => i.type === "cup").length;
+      const cupsRaw = uniqueApproved.reduce((sum, i) => {
+        if (i.type === "cup") return sum + 1;
+        if (i.type === "novice_cup") return sum + 0.5;
+        return sum;
+      }, 0);
+      const cups = Math.round(cupsRaw * 10) / 10;
       const bestSpeaker = uniqueApproved.filter(i => i.type === "speaker").length;
       const bestJudge = uniqueApproved.filter(i => i.type === "judge").length;
       const tournaments = new Set(uniqueApproved.map(i => tourDedupKey(i)).filter(Boolean)).size;
 
-      kpiCups.textContent = cups;
+      kpiCups.textContent = String(cups);
       kpiBestSpeaker.textContent = bestSpeaker;
       kpiBestJudge.textContent = bestJudge;
-      kpiTournaments.textContent = tournaments;
 
       if (!uniqueApproved.length && !pendingItems.length) {
         achList.innerHTML = `<div class="meta">Азырынча жетишкендиктер жок. Төмөнкү тизмеден турнир тандап өтүнмө жөнөтүңүз.</div>`;
@@ -1792,6 +1825,17 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
 
       isCurrentAdmin = (user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
       btnLogoutEl.style.display = "inline-flex";
+      notifWrapEl.style.display = "inline-flex";
+      notifListEl.innerHTML = `<div class="meta" style="font-size:0.84rem;">Жүктөлүүдө...</div>`;
+      try {
+        const cachedNotifCnt = Number(localStorage.getItem(`kaganat_notif_cnt_${user.uid}`) || 0);
+        if (cachedNotifCnt > 0) {
+          notifBadgeEl.textContent = String(cachedNotifCnt);
+          notifBadgeEl.style.display = "inline-flex";
+        } else {
+          notifBadgeEl.style.display = "none";
+        }
+      } catch (_) {}
       document.getElementById("myPublicProfileBtn").href = `profile.html?uid=${encodeURIComponent(user.uid)}`;
 
       const cacheKey = `kaganat_cabinet_${user.uid}`;

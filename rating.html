@@ -451,6 +451,11 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
   .runic-hero { font-size: clamp(2.5rem, 10vw, 3.3rem) !important; }
   .runic-brand { font-size: 1.2rem !important; }
 }
+
+.kaganat-wordmark-svg { display: block; height: 21px; width: auto; fill: #26374a; shape-rendering: geometricPrecision; }
+.brand-kaganat { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+.brand-kaganat img { width: 38px; height: 38px; object-fit: contain; background: transparent !important; padding: 0 !important; mix-blend-mode: multiply; }
+
 </style>
 </head>
 <body>
@@ -459,7 +464,15 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
     <div class="nav-container">
       <a href="index.html" class="logo-wrap">
         <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
-        <span class="logo-title brand-font runic-brand" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</span>
+        <svg class="kaganat-wordmark-svg" viewBox="0 0 680 96" role="img" aria-label="КАГАНАТ">
+          <path d="M18 14 H38 V43 L79 14 H103 L58 47 L105 82 H80 L38 51 V82 H18 Z" />
+          <path d="M152 14 H174 L217 82 H194 L184 66 H142 L132 82 H111 Z M151 50 H175 L163 30 Z" />
+          <path d="M232 14 H290 V31 H252 V82 H232 Z" />
+          <path d="M342 14 H364 L407 82 H384 L374 66 H332 L322 82 H301 Z M341 50 H365 L353 30 Z" />
+          <path d="M422 14 H442 V40 H480 V14 H500 V82 H480 V56 H442 V82 H422 Z" />
+          <path d="M550 14 H572 L615 82 H592 L582 66 H540 L530 82 H509 Z M549 50 H573 L561 30 Z" />
+          <path d="M612 14 H668 V31 H650 V82 H630 V31 H612 Z" />
+        </svg>
       </a>
       <nav>
         <ul id="ratingNavList">
@@ -538,7 +551,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
     let usersListCache = [];
     let usersById = {};
 
-    const CACHE_KEY = "kaganat_rating_cache_v4";
+    const CACHE_KEY = "kaganat_rating_cache_v5";
     function esc(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -563,6 +576,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
     function normalizeAwardType(rawType) {
       const t = String(rawType || "").toLowerCase().trim();
       if (["cup", "1", "firstplace", "champion", "winner"].includes(t)) return "cup";
+      if (["novice_cup", "novicecup", "novice", "novice1", "novicewinner", "novice_winner"].includes(t)) return "novice_cup";
       if (["bestspeaker", "speaker"].includes(t)) return "speaker";
       if (["bestjudge", "judge"].includes(t)) return "judge";
       if (["place2", "2", "secondplace"].includes(t)) return "place2";
@@ -746,7 +760,8 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
           if (row.seenKeys.has(dedupKey)) return;
           row.seenKeys.add(dedupKey);
         }
-        if (type === "cup") row.cups += 1;
+        if (type === "cup") row.cups = Math.round((row.cups + 1) * 10) / 10;
+        else if (type === "novice_cup") row.cups = Math.round((row.cups + 0.5) * 10) / 10;
         else if (type === "speaker") row.bestSpeaker += 1;
         else if (type === "place2") row.place2 += 1;
         else if (type === "place3") row.place3 += 1;
@@ -764,7 +779,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
 
       for (const r of approvedReqs) {
         const type = normalizeAwardType(r.type);
-        if (!["cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
+        if (!["cup", "novice_cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
         const name = r.fullName || r.name || (r.uid && usersById[r.uid] ? formatUserName(usersById[r.uid]) : "Дебатчы");
         const row = ensureRow({
           uid: r.uid || "",
@@ -779,7 +794,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       for (const { user, docs } of snapshots) {
         for (const it of docs) {
           const type = normalizeAwardType(it.type);
-          if (!["cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
+          if (!["cup", "novice_cup", "speaker", "place2", "place3", "judge"].includes(type)) continue;
           const row = ensureRow({
             uid: user.id,
             name: formatUserName(user),
@@ -864,7 +879,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
               <td>${makeProfileLink(r.uid, r.name)}</td>
               <td>${esc(r.club)}</td>
               <td>${r.league === "ru" ? "Орус лигасы" : "Кыргыз лигасы"}</td>
-              <td style="color: var(--gold); font-weight: 800;">${r.cups}</td>
+              <td style="color: var(--gold); font-weight: 800;">${Math.round(Number(r.cups || 0) * 10) / 10}</td>
               <td>${r.bestSpeaker}</td>
               <td>${r.place2}</td>
               <td>${r.place3}</td>

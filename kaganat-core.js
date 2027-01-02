@@ -51,6 +51,11 @@ export function esc(str) {
     .replace(/'/g, "&#39;");
 }
 
+export function formatCupCount(val) {
+  const n = Math.round(Number(val || 0) * 10) / 10;
+  return Number.isFinite(n) ? String(n) : "0";
+}
+
 export function splitName(data) {
   if (data && (data.lastName || data.firstName)) {
     return {
@@ -293,6 +298,8 @@ export async function finalizeTournamentAndSyncRating(db, tournamentId, tourname
     place1Team = "", p1m1 = null, p1m2 = null,
     place2Team = "", p2m1 = null, p2m2 = null,
     place3Team = "", p3m1 = null, p3m2 = null,
+    novicePlace1Team = "", np1m1 = null, np1m2 = null,
+    noviceFinalMotion = "",
     bestSpeaker = null,
     bestJudge = null,
     finalMotion = ""
@@ -305,12 +312,16 @@ export async function finalizeTournamentAndSyncRating(db, tournamentId, tourname
     firstPlaceTeam: place1Team,
     secondPlaceTeam: place2Team,
     thirdPlaceTeam: place3Team,
+    noviceFirstPlaceTeam: novicePlace1Team,
+    noviceFinalPoint: noviceFinalMotion || tournament.noviceFinalPoint || "",
     finalPoint: finalMotion || tournament.finalPoint || "",
     bestSpeaker: bestSpeaker?.name || "",
     bestJudge: bestJudge?.name || "",
     winners: {
       champion1: p1m1?.name || "",
       champion2: p1m2?.name || "",
+      noviceChampion1: np1m1?.name || "",
+      noviceChampion2: np1m2?.name || "",
       bestSpeaker: bestSpeaker?.name || "",
       bestJudge: bestJudge?.name || ""
     },
@@ -357,9 +368,17 @@ export async function finalizeTournamentAndSyncRating(db, tournamentId, tourname
     syncSlot("p2_2", "place2", p2m2, place2Team, "2-орун (Финалист)"),
     syncSlot("p3_1", "place3", p3m1, place3Team, "3-орун"),
     syncSlot("p3_2", "place3", p3m2, place3Team, "3-орун"),
+    syncSlot("novice_p1_1", "novice_cup", np1m1, novicePlace1Team, "Үйрөнчүктөр финалы — 1-орун (0.5 кубок)"),
+    syncSlot("novice_p1_2", "novice_cup", np1m2, novicePlace1Team, "Үйрөнчүктөр финалы — 1-орун (0.5 кубок)"),
     syncSlot("speaker", "speaker", bestSpeaker, "", "Мыкты спикер"),
     syncSlot("judge", "judge", bestJudge, "", "Мыкты калыс")
   ]);
+  try {
+    localStorage.removeItem("kaganat_public_cache_v4");
+    localStorage.removeItem("kaganat_public_cache_v5");
+    localStorage.removeItem("kaganat_rating_cache_v4");
+    localStorage.removeItem("kaganat_rating_cache_v5");
+  } catch (_) {}
 }
 
 
@@ -652,6 +671,8 @@ export async function deleteTournamentCompletely(db, tournamentId) {
   await deleteDoc(doc(db, "tournaments", tournamentId));
   try {
     localStorage.removeItem("kaganat_public_cache_v4");
+    localStorage.removeItem("kaganat_public_cache_v5");
     localStorage.removeItem("kaganat_rating_cache_v4");
+    localStorage.removeItem("kaganat_rating_cache_v5");
   } catch (_) {}
 }

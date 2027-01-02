@@ -1721,6 +1721,16 @@
             <select id="finBestJudge">${jOpts(topJudge?.uid)}</select>
           </div>
         </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="finNoviceP1">🌱 Үйрөнчүктөр финалы — 1-орун (0.5 кубок, милдеттүү эмес)</label>
+            <select id="finNoviceP1">${teamOpts("")}</select>
+          </div>
+          <div class="field">
+            <label for="finNoviceMotion">Үйрөнчүктөр финалынын нуктасы (милдеттүү эмес)</label>
+            <input type="text" id="finNoviceMotion" value="${esc(typeof tournament.noviceFinalPoint === "string" ? tournament.noviceFinalPoint : "")}" placeholder="Үйрөнчүктөр финалынын темасы..." />
+          </div>
+        </div>
         <div class="field">
           <label for="finMotion">🏁 Финалдык нукта (Резолюция)</label>
           <input type="text" id="finMotion" value="${esc(finalRound?.motion || (typeof tournament.finalPoint === "string" ? tournament.finalPoint : ""))}" placeholder="Финалдык тема..." />
@@ -1742,6 +1752,7 @@
           const team1 = teamsById[document.getElementById("finP1").value] || null;
           const team2 = teamsById[document.getElementById("finP2").value] || null;
           const team3 = teamsById[document.getElementById("finP3").value] || null;
+          const noviceTeam1 = teamsById[document.getElementById("finNoviceP1").value] || null;
           const spObj = standings.speakerRankings.find(s => s.key === document.getElementById("finBestSpeaker").value) || null;
           const jUid = document.getElementById("finBestJudge").value;
           const jObj = standings.judgeRankings.find(j => j.uid === jUid) || null;
@@ -1768,6 +1779,10 @@
             place3Team: team3?.teamName || "",
             p3m1: team3 ? makePerson(team3.captainUid, team3.captainName, team3.captainClub || team3.clubName) : null,
             p3m2: team3 ? makePerson(team3.partnerUid, team3.partnerName, team3.partnerClub || team3.clubName) : null,
+            novicePlace1Team: noviceTeam1?.teamName || "",
+            np1m1: noviceTeam1 ? makePerson(noviceTeam1.captainUid, noviceTeam1.captainName, noviceTeam1.captainClub || noviceTeam1.clubName) : null,
+            np1m2: noviceTeam1 ? makePerson(noviceTeam1.partnerUid, noviceTeam1.partnerName, noviceTeam1.partnerClub || noviceTeam1.clubName) : null,
+            noviceFinalMotion: document.getElementById("finNoviceMotion").value.trim(),
             bestSpeaker: spObj ? makePerson(spObj.uid, spObj.name, spObj.clubName) : null,
             bestJudge: jObj ? makePerson(jObj.uid, jObj.name, jObj.club) : null,
             finalMotion: document.getElementById("finMotion").value.trim()

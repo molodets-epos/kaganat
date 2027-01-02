@@ -307,12 +307,28 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
 .inline-alert.err { background: #f4e4e2; border-color: #dfc0bc; color: #8c3d34; }
 .field select { width:100%; padding:.65rem .8rem; border-radius:12px; border:1px solid #cbd4de; background:#f8f9f9; color:#26374a; font:inherit; font-size:.92rem; }
 
+
+.kaganat-wordmark-svg { display: block; height: 21px; width: auto; fill: #26374a; shape-rendering: geometricPrecision; }
+.brand-kaganat { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+.brand-kaganat img { width: 38px; height: 38px; object-fit: contain; background: transparent !important; padding: 0 !important; mix-blend-mode: multiply; }
+
 </style>
 </head>
 <body>
   <header>
     <nav class="nav">
-      <a class="brand runic-brand" href="index.html" lang="otk" dir="rtl" aria-label="КАГАНАТ">𐰴𐰍𐰣𐰀𐱃</a>
+      <a class="brand brand-kaganat" href="index.html" aria-label="КАГАНАТ">
+        <img src="logo.png" alt="КАГАНАТ" onerror="this.style.display='none'">
+        <svg class="kaganat-wordmark-svg" viewBox="0 0 680 96" role="img" aria-label="КАГАНАТ">
+          <path d="M18 14 H38 V43 L79 14 H103 L58 47 L105 82 H80 L38 51 V82 H18 Z" />
+          <path d="M152 14 H174 L217 82 H194 L184 66 H142 L132 82 H111 Z M151 50 H175 L163 30 Z" />
+          <path d="M232 14 H290 V31 H252 V82 H232 Z" />
+          <path d="M342 14 H364 L407 82 H384 L374 66 H332 L322 82 H301 Z M341 50 H365 L353 30 Z" />
+          <path d="M422 14 H442 V40 H480 V14 H500 V82 H480 V56 H442 V82 H422 Z" />
+          <path d="M550 14 H572 L615 82 H592 L582 66 H540 L530 82 H509 Z M549 50 H573 L561 30 Z" />
+          <path d="M612 14 H668 V31 H650 V82 H630 V31 H612 Z" />
+        </svg>
+      </a>
       <div class="nav-links" id="tourTopNav">
         <a href="index.html">Башкы бет</a>
         <a href="rating.html">Рейтинг</a>
@@ -358,6 +374,14 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
           <div class="field"><label for="fP3M1">1-катышуучу (Аты-жөнү)</label><input id="fP3M1" type="text" placeholder="Аты-жөнү" /></div>
           <div class="field"><label for="fP3M2">2-катышуучу (Аты-жөнү)</label><input id="fP3M2" type="text" placeholder="Аты-жөнү" /></div>
         </div>
+
+        <div class="admin-sub">🌱 Үйрөнчүктөр финалы — 1-орун (0.5 кубок)</div>
+        <div class="form-grid-3">
+          <div class="field"><label for="fNoviceTeam1">Команда</label><input id="fNoviceTeam1" type="text" placeholder="Команданын аты" /></div>
+          <div class="field"><label for="fNoviceP1M1">1-катышуучу (Аты-жөнү)</label><input id="fNoviceP1M1" type="text" placeholder="Аты-жөнү" /></div>
+          <div class="field"><label for="fNoviceP1M2">2-катышуучу (Аты-жөнү)</label><input id="fNoviceP1M2" type="text" placeholder="Аты-жөнү" /></div>
+        </div>
+        <div class="field" style="margin-top:0.75rem;"><label for="fNoviceFinalPoint">Үйрөнчүктөр финалынын нуктасы (милдеттүү эмес)</label><input id="fNoviceFinalPoint" type="text" placeholder="Үйрөнчүктөр финалынын резолюциясы..." /></div>
 
         <div class="admin-sub">Номинациялар жана уюштуруу</div>
         <div class="form-grid">
@@ -415,7 +439,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
     let tourJudges = [];
     let tourRounds = [];
     let myVotesMap = {};
-    let autoAwardsCache = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
+    let autoAwardsCache = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, novice: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
     let reqErrorCache = "";
 
     function placeData(t, n, users, autoPlace) {
@@ -457,10 +481,22 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       return `${text ? `<div class="meta-row">${esc(text)}</div>` : `<p class="empty">Көрсөтүлгөн эмес</p>`}${link ? `<div class="actions"><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Толук көрүү →</a></div>` : ""}`;
     };
 
+    function novicePlaceData(t, users, autoNovice) {
+      let team = typeof t.noviceFirstPlaceTeam === "string" ? t.noviceFirstPlaceTeam.trim() : "";
+      if (!team && autoNovice?.team) team = autoNovice.team;
+      let members = autoNovice?.members?.length ? [...autoNovice.members] : [];
+      if (!members.length) {
+        const w = t.winners || {};
+        members = [w.noviceChampion1, w.noviceChampion2].map(x => userName(x, users)).filter(Boolean);
+      }
+      return { team, members: members.slice(0, 2) };
+    }
+
     function fillAdminForm(t, auto) {
       const p1 = placeData(t, 1, usersMap, auto[1]);
       const p2 = placeData(t, 2, usersMap, auto[2]);
       const p3 = placeData(t, 3, usersMap, auto[3]);
+      const nov = novicePlaceData(t, usersMap, auto.novice);
 
       document.getElementById("fTitle").value = t.name || "";
       document.getElementById("fYear").value = t.year ? String(t.year) : "";
@@ -478,6 +514,11 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       document.getElementById("fTeam3").value = p3.team || "";
       document.getElementById("fP3M1").value = p3.members[0] || "";
       document.getElementById("fP3M2").value = p3.members[1] || "";
+
+      document.getElementById("fNoviceTeam1").value = nov.team || "";
+      document.getElementById("fNoviceP1M1").value = nov.members[0] || "";
+      document.getElementById("fNoviceP1M2").value = nov.members[1] || "";
+      document.getElementById("fNoviceFinalPoint").value = typeof t.noviceFinalPoint === "string" ? t.noviceFinalPoint : "";
 
       const fp = t.finalPoint ?? t.final_point ?? t.finalMotion ?? t.final_motion ?? t.grandFinalMotion ?? "";
       if (typeof fp === "object" && fp !== null) {
@@ -537,6 +578,19 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
             ${renderPlace("🥈 2-орун", placeData(t, 2, usersMap, auto[2]))}
             ${renderPlace("🥉 3-орун", placeData(t, 3, usersMap, auto[3]))}
             <div class="box"><h2>🏁 Финалдык нукта</h2>${renderFinalPoint(finalPoint)}</div>
+            ${(() => {
+              const nov = novicePlaceData(t, usersMap, auto.novice);
+              const novMotion = typeof t.noviceFinalPoint === "string" ? t.noviceFinalPoint.trim() : "";
+              if (!nov.team && !nov.members.length && !novMotion) return "";
+              return `
+                <div class="box" style="grid-column:1/-1;">
+                  <h2>🌱 Үйрөнчүктөр финалы — 1-орун (0.5 кубок)</h2>
+                  ${nov.team ? `<div class="team-name">${esc(nov.team)}</div>` : ""}
+                  ${nov.members.length ? `<div class="members">${nov.members.map(esc).join(", ")}</div>` : ""}
+                  ${novMotion ? `<div class="meta-row" style="margin-top:0.65rem;"><strong>Финалдык нукта:</strong> ${esc(novMotion)}</div>` : ""}
+                </div>
+              `;
+            })()}
             <div class="box" style="grid-column:1/-1;">
               <h2>Номинациялар жана уюштуруу</h2>
               <div class="meta-row"><strong>🎤 Мыкты спикер:</strong> ${esc(bestSpeakerName || "Көрсөтүлгөн эмес")}</div>
@@ -1078,7 +1132,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       }
 
       const t = snap.data() || {};
-      const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
+      const auto = { 1: { team: "", members: [] }, 2: { team: "", members: [] }, 3: { team: "", members: [] }, novice: { team: "", members: [] }, bestSpeaker: "", bestJudge: "" };
       let reqError = "";
 
       renderView(t, auto, reqError);
@@ -1149,6 +1203,9 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         if (["cup", "1", "firstplace", "champion", "winner"].includes(type)) {
           if (name && !auto[1].members.includes(name)) auto[1].members.push(name);
           if (!auto[1].team && teamName) auto[1].team = teamName;
+        } else if (["novice_cup", "novicecup", "novice", "novice1", "novicewinner", "novice_winner"].includes(type)) {
+          if (name && !auto.novice.members.includes(name)) auto.novice.members.push(name);
+          if (!auto.novice.team && teamName) auto.novice.team = teamName;
         } else if (["place2", "secondplace", "2", "finalist", "runnerup"].includes(type)) {
           if (name && !auto[2].members.includes(name)) auto[2].members.push(name);
           if (!auto[2].team && teamName) auto[2].team = teamName;
@@ -1201,6 +1258,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         `admin_${id}_p1_1`, `admin_${id}_p1_2`,
         `admin_${id}_p2_1`, `admin_${id}_p2_2`,
         `admin_${id}_p3_1`, `admin_${id}_p3_2`,
+        `admin_${id}_novice_p1_1`, `admin_${id}_novice_p1_2`,
         `admin_${id}_speaker`, `admin_${id}_judge`
       ]);
       const tasks = [];
@@ -1214,6 +1272,7 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
         const t = String(r.type || "").toLowerCase();
         let nextTeam = "";
         if (["cup", "1", "firstplace", "champion", "winner"].includes(t)) nextTeam = teamByPlace[1];
+        else if (["novice_cup", "novicecup", "novice", "novice1", "novicewinner", "novice_winner"].includes(t)) nextTeam = teamByPlace.novice || "";
         else if (["place2", "secondplace", "2", "finalist", "runnerup"].includes(t)) nextTeam = teamByPlace[2];
         else if (["place3", "thirdplace", "3", "semifinalist"].includes(t)) nextTeam = teamByPlace[3];
 
@@ -1251,6 +1310,11 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
       const p3m1 = document.getElementById("fP3M1").value.trim();
       const p3m2 = document.getElementById("fP3M2").value.trim();
 
+      const nt1 = document.getElementById("fNoviceTeam1").value.trim();
+      const np1m1 = document.getElementById("fNoviceP1M1").value.trim();
+      const np1m2 = document.getElementById("fNoviceP1M2").value.trim();
+      const noviceMotionText = document.getElementById("fNoviceFinalPoint").value.trim();
+
       const bestSpeaker = document.getElementById("fBestSpeaker").value.trim();
       const bestJudge = document.getElementById("fBestJudge").value.trim();
       const organizer = document.getElementById("fOrganizer").value.trim();
@@ -1270,6 +1334,8 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
             firstPlaceTeam: t1,
             secondPlaceTeam: t2,
             thirdPlaceTeam: t3,
+            noviceFirstPlaceTeam: nt1,
+            noviceFinalPoint: noviceMotionText,
             finalPoint: finalPointPayload,
             bestSpeaker,
             bestJudge,
@@ -1278,20 +1344,30 @@ a[href*="cabinet"]:hover, #authBar a:hover, #authBar button:hover,
               ...prevWinners,
               champion1: p1m1 || prevWinners.champion1 || "",
               champion2: p1m2 || prevWinners.champion2 || "",
+              noviceChampion1: np1m1,
+              noviceChampion2: np1m2,
               bestSpeaker,
               bestJudge
             }
           }),
-          syncExistingTournamentRequests(title, year, { 1: t1, 2: t2, 3: t3 }),
+          syncExistingTournamentRequests(title, year, { 1: t1, 2: t2, 3: t3, novice: nt1 }),
           syncAchievementSlot("p1_1", "cup", p1m1, t1, title, year),
           syncAchievementSlot("p1_2", "cup", p1m2, t1, title, year),
           syncAchievementSlot("p2_1", "place2", p2m1, t2, title, year),
           syncAchievementSlot("p2_2", "place2", p2m2, t2, title, year),
           syncAchievementSlot("p3_1", "place3", p3m1, t3, title, year),
           syncAchievementSlot("p3_2", "place3", p3m2, t3, title, year),
+          syncAchievementSlot("novice_p1_1", "novice_cup", np1m1, nt1, title, year),
+          syncAchievementSlot("novice_p1_2", "novice_cup", np1m2, nt1, title, year),
           syncAchievementSlot("speaker", "speaker", bestSpeaker, "", title, year),
           syncAchievementSlot("judge", "judge", bestJudge, "", title, year)
         ]);
+        try {
+          localStorage.removeItem("kaganat_public_cache_v4");
+          localStorage.removeItem("kaganat_public_cache_v5");
+          localStorage.removeItem("kaganat_rating_cache_v4");
+          localStorage.removeItem("kaganat_rating_cache_v5");
+        } catch (_) {}
 
         adminStatus.className = "status-msg status-ok";
         adminStatus.textContent = "Сакталды! Аталыш жана жыйынтыктар жаңыланды.";
